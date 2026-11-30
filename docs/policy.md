@@ -13,10 +13,12 @@
   are unique (the skills CLI flattens plugins); `SKILL.md` is at most 500 lines; every
   plugin is listed in the README.
 
-These are structural checks. A skill's *behaviour* is not tested: there are no evals
-and no trigger-accuracy check for descriptions, and no scripted smoke run in Claude
-Code or OpenCode. Adding them is the open work below. Until then a skill's quality
-rests on review.
+These are structural checks. A skill's *behaviour* is not tested: there are no evals.
+`evals/triggers.json` holds should/should-not-trigger prompts per skill (the docs gate
+requires two of each); `scripts/eval-triggers.sh` runs them against the descriptions
+with a model, and `scripts/smoke.sh claude|opencode` installs the marketplace and
+checks every skill is listed. Both run from the non-required `evals` CI job (manual
+dispatch), not `make check`. Beyond that a skill's quality rests on review.
 
 ## Review
 
@@ -40,10 +42,6 @@ reads the PR); only typo and docs-only changes may auto-merge. Because consumers
 
 ## Open work
 
-1. Trigger-accuracy check: for each skill, a few prompts that should and should not
-   select it, run against the descriptions with a model (`claude plugin eval` where
-   available), as a non-required CI job.
-2. Scripted smoke run per harness (Claude Code and OpenCode) that installs the
-   marketplace and lists the skills.
-3. Diff `ops-routines` against the repo-local originals (T-747).
-4. Vendor `grilling` (see `inventory.md`).
+1. Diff `ops-routines` against the repo-local originals (T-747); the originals are
+   not in this repo, so it needs a checkout of the consuming repo.
+2. Vendor `grilling` (see `inventory.md`).

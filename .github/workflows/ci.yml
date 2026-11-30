@@ -5,6 +5,7 @@ permissions:
 
 on:
   pull_request:
+  workflow_dispatch:
   push:
     branches: [main]
 
@@ -19,6 +20,28 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: make ${{ matrix.gate }}
+
+  # Not required: needs the harness CLIs and a model, so it runs on demand.
+  evals:
+    name: evals (${{ matrix.job }})
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      matrix:
+        job: [triggers, smoke-claude, smoke-opencode]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: npm install -g @anthropic-ai/claude-code
+        if: matrix.job != 'smoke-opencode'
+      - run: ./scripts/eval-triggers.sh
+        if: matrix.job == 'triggers'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - run: ./scripts/smoke.sh claude
+        if: matrix.job == 'smoke-claude'
+      - run: ./scripts/smoke.sh opencode
+        if: matrix.job == 'smoke-opencode'
 
   # The one required check: the factory runner and auto-merge wait for it.
   ci-pass:
