@@ -37,18 +37,45 @@ test_() {
   for dir in plugins/*/; do
     name=$(basename "$dir")
     grep -qx "$name ./plugins/$name" <<< "$listed" || bad "$name is not in marketplace.json"
+    # Versioning policy (docs/policy.md): plugins float with the commit, so no version field.
+    [ "$(jq 'has("version")' "plugins/$name/.claude-plugin/plugin.json")" = false ] \
+      || bad "plugins/$name: plugin.json must not set version (see docs/policy.md)"
+    # Hook commands must point at scripts that exist.
+    if [ -f "plugins/$name/hooks/hooks.json" ]; then
+      while IFS= read -r script; do
+        [ -f "plugins/$name/scripts/$script" ] || bad "plugins/$name: hook runs missing scripts/$script"
+      done < <(grep -o 'scripts/[A-Za-z0-9_.-]*' "plugins/$name/hooks/hooks.json" | sed 's|scripts/||' | sort -u)
+    fi
+    # A plugin's own tests run as part of the gate.
+    if [ -f "plugins/$name/tests/run.sh" ]; then
+      bash "plugins/$name/tests/run.sh" >/dev/null || bad "plugins/$name tests failed"
+    fi
   done
 }
 
 docs() {
-  # Every SKILL.md opens with frontmatter naming its directory and describing it.
+  # Every SKILL.md opens with frontmatter naming its directory and describing it
+  # with a trigger ("Use ..."), within the 1024-char limit; skill names are unique
+  # because the skills CLI flattens plugins; every plugin is listed in the README.
+  dups=$(git ls-files '*SKILL.md' | xargs -n1 dirname | xargs -n1 basename | sort | uniq -d)
+  [ -z "$dups" ] || bad "duplicate skill names: $dups"
+  while IFS= read -r f; do
+    [ "$(wc -l < "$f")" -le 500 ] || bad "$f is over 500 lines"
+  done < <(git ls-files '*SKILL.md')
+  for dir in plugins/*/; do
+    name=$(basename "$dir")
+    grep -q "\*\*$name\*\*" README.md || bad "README.md does not list plugin $name"
+  done
   while IFS= read -r f; do
     dir=$(basename "$(dirname "$f")")
     front=$(awk 'NR==1 && $0!="---"{exit} NR>1 && $0=="---"{exit} NR>1{print}' "$f")
     [ -n "$front" ] || { bad "$f has no frontmatter"; continue; }
     name=$(sed -n 's/^name:[[:space:]]*//p' <<< "$front")
     [ "$name" = "$dir" ] || bad "$f: name is '$name', not '$dir'"
-    grep -q '^description:[[:space:]]*[^[:space:]]' <<< "$front" || bad "$f has no description"
+    desc=$(sed -n 's/^description:[[:space:]]*//p' <<< "$front")
+    [ -n "$desc" ] || bad "$f has no description"
+    [ "${#desc}" -le 1024 ] || bad "$f: description is over 1024 chars"
+    grep -q '[Uu]se ' <<< "$desc" || bad "$f: description says no when to use it"
   done < <(git ls-files '*SKILL.md')
 }
 
