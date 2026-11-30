@@ -32,13 +32,13 @@ the source of truth, so `grep -r xdoubleu-skills` there.
 
 ## Third-party skills
 
-None are vendored here. The only third-party skill known to be referenced from a
-consumer's docs is `mattpocock-skills:grilling` (in `tools.xdoubleu.com`'s CLAUDE.md);
-`refine-task` and `refine-feature` also say "grill", so `grilling` is the one worth
-carrying. No other `mattpocock-skills` or `claude-plugins-official` skill is referenced
+Only `grilling` is vendored: it is the one third-party skill a consumer's docs
+reference (`mattpocock-skills:grilling` in `tools.xdoubleu.com`'s CLAUDE.md), and
+`refine-task` and `refine-feature` also say "grill". It lives in `plugins/grilling`,
+unmodified, with the upstream MIT licence and source commit (`bbadaa63`) recorded
+there. No other `mattpocock-skills` or `claude-plugins-official` skill is referenced
 by any doc we can see.
 
-Follow-up (needs network, not doable from the sandbox): vendor `grilling` as its own
-plugin after confirming the upstream licence allows it (keep the licence text and
-source commit in the plugin), then drop the unused third-party plugins from repo
-settings and device configs.
+Follow-up (consumer repos, not this one): replace the `mattpocock-skills` and
+`claude-plugins-official` plugins in repo settings and device configs with
+`grilling@xdoubleu-skills`.

@@ -96,6 +96,8 @@ this repo — see `plugins/skill-lifecycle`.
   `red-pr-repair`. Read their MCP tool names, paths and routine names from the
   `ops` block of `.claude/repo.config.json`; keys in
   `plugins/ops-routines/README.md`. A skill whose tools aren't configured stops.
+- **grilling** — vendored, unmodified copy of Matt Pocock's `grilling` skill (MIT;
+  licence and source commit in `plugins/grilling/`).
 - **doc-budgets** — per-file line budgets and a dead-path check for docs,
   configured by `.claude/doc-budgets.json`; `PostToolUse` hook, OpenCode port
   and CI scripts (tag `doc-budgets-vX.Y.Z`). See `plugins/doc-budgets/README.md`.

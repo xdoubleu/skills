@@ -78,5 +78,9 @@
   "start-task": {
     "should": ["Start T-123", "Pick up the next task from the board"],
     "should_not": ["Finish T-123 and open the PR", "Create a new task for the login bug"]
+  },
+  "grilling": {
+    "should": ["Grill me on this plan", "Stress-test my design before I build it"],
+    "should_not": ["Write the implementation for this plan", "Summarize this document"]
   }
 }
