@@ -34,5 +34,7 @@ hook() { echo "{\"tool_input\":{\"file_path\":\"$1\"}}" | CLAUDE_PROJECT_DIR="$t
 check hook-ok 0 hook "$tmp/ok.md"
 check hook-over 2 hook "$tmp/long.md"
 check hook-no-path 0 bash -c "echo '{}' | '$here/scripts/post-edit-lint-docs.sh'"
+mkdir -p "$tmp/bare" && (cd "$tmp/bare" && git init -q .) && printf "a\nb\nc\nd\n" > "$tmp/bare/long.md"
+check hook-no-config 0 bash -c "echo '{\"tool_input\":{\"file_path\":\"$tmp/bare/long.md\"}}' | CLAUDE_PROJECT_DIR=$tmp/bare $here/scripts/post-edit-lint-docs.sh"
 echo "doc-budgets tests: $pass passed, $failn failed"
 [ "$failn" -eq 0 ]
