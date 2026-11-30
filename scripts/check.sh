@@ -77,6 +77,15 @@ docs() {
     [ "${#desc}" -le 1024 ] || bad "$f: description is over 1024 chars"
     grep -q '[Uu]se ' <<< "$desc" || bad "$f: description says no when to use it"
   done < <(git ls-files '*SKILL.md')
+  # Every skill has two or more should and should_not trigger prompts, and no case
+  # names a missing skill (scripts/eval-triggers.sh runs them).
+  skills=$(git ls-files '*SKILL.md' | xargs -n1 dirname | xargs -n1 basename | sort)
+  for s in $skills; do
+    [ "$(jq --arg s "$s" '[(.[$s].should // [] | length), (.[$s].should_not // [] | length)] | min' evals/triggers.json)" -ge 2 ] \
+      || bad "evals/triggers.json: $s needs 2+ should and 2+ should_not prompts"
+  done
+  extra=$(comm -13 <(echo "$skills") <(jq -r 'keys[]' evals/triggers.json | sort))
+  [ -z "$extra" ] || bad "evals/triggers.json names unknown skills: $extra"
 }
 
 case "${1:-}" in

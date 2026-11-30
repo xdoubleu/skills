@@ -1,0 +1,86 @@
+{
+  "git-cleanup": {
+    "should": ["Clean up my merged branches and stale worktrees", "Prune the local branches whose PRs were squash merged"],
+    "should_not": ["Create a new branch for this feature", "Delete the production database branch in Neon"]
+  },
+  "ship-pr": {
+    "should": ["The code is done, open a PR and watch CI", "Ship this"],
+    "should_not": ["Review this PR for bugs", "Write a PR description template for our repo"]
+  },
+  "task-worktree": {
+    "should": ["Set up a fresh worktree before I start on this bug fix", "I'm about to begin a new feature; make me an isolated checkout off main"],
+    "should_not": ["Remove old worktrees that are merged", "Explain how git worktrees work"]
+  },
+  "issue-triage": {
+    "should": ["Triage all open GitHub issues and merge duplicates", "Clean up the backlog: label and prioritize every open issue"],
+    "should_not": ["File one new issue for this crash", "Close issue 42 as fixed"]
+  },
+  "refine-issue": {
+    "should": ["Refine GitHub issue 17 and record the plan in its body", "Help me write up an issue for this idea and grill me on scope"],
+    "should_not": ["Triage the whole backlog", "Fix the bug described in issue 17"]
+  },
+  "dependabot-triage": {
+    "should": ["Triage the open dependabot PRs", "Run the dependency routine"],
+    "should_not": ["Bump lodash in package.json by hand", "Why is my lockfile out of date?"]
+  },
+  "factory-retro": {
+    "should": ["Run the factory retro", "Review recent factory jobs for recurring failures"],
+    "should_not": ["Run a retro on this chat session's tool calls", "Write a sprint retrospective for the team"]
+  },
+  "mobile-review": {
+    "should": ["Review the web UI at phone sizes", "Run the mobile routine and file layout problems"],
+    "should_not": ["Build an iOS app screen", "Make the desktop navbar sticky"]
+  },
+  "monitoring-sweep": {
+    "should": ["Check monitoring: any alerts firing?", "Sweep the metrics for anything trending badly"],
+    "should_not": ["Set up Prometheus from scratch", "Write a postmortem for yesterday's outage"]
+  },
+  "posthog-ux-discovery": {
+    "should": ["Find UX problems from product analytics", "Look for rage clicks and funnel drop-offs and file tasks"],
+    "should_not": ["Add a PostHog capture call to the signup form", "Create a PostHog feature flag"]
+  },
+  "postmortem": {
+    "should": ["Write a postmortem for last night's outage", "We had an incident; write the blameless postmortem and follow-ups"],
+    "should_not": ["Check whether any alerts are firing right now", "Fix the bug that caused the crash"]
+  },
+  "red-pr-repair": {
+    "should": ["Fix the red PRs", "Find open PRs with failing CI and repair them"],
+    "should_not": ["Why does my local test fail?", "Merge the green PRs"]
+  },
+  "sentry-triage": {
+    "should": ["Triage Sentry errors and file a task per root cause", "Check errors in production"],
+    "should_not": ["Install the Sentry SDK in this app", "Triage dependabot PRs"]
+  },
+  "setup-statusline": {
+    "should": ["My status line is out of date, relink it to the plugin script", "Verify settings.json wires up the statusline correctly"],
+    "should_not": ["Change my terminal prompt colors", "Show git status"]
+  },
+  "session-retro": {
+    "should": ["Run a retro on this session's inefficiencies", "How could this session have been done more efficiently?"],
+    "should_not": ["Run the factory retro over recent jobs", "Summarize what we did today"]
+  },
+  "skill-placement-review": {
+    "should": ["I just wrote a new skill; should it go in the marketplace or stay project-local?", "Review where this SKILL.md belongs"],
+    "should_not": ["Write a new skill that formats changelogs", "List the installed plugins"]
+  },
+  "finish-task": {
+    "should": ["The task's code is complete; run the gates and ship it", "Finish T-123"],
+    "should_not": ["Begin T-123", "Slice this feature into tasks"]
+  },
+  "refine-feature": {
+    "should": ["This request is big; grill me and slice it into tasks", "Refine the whole notifications feature into board tasks"],
+    "should_not": ["Refine the wording of task T-5", "Implement the notifications feature"]
+  },
+  "refine-task": {
+    "should": ["Refine T-88: it's vague, add labels, priority and a plan", "Get this task ready before moving it to Ready"],
+    "should_not": ["Break the feature into many tasks", "Start working on T-88"]
+  },
+  "start-task": {
+    "should": ["Start T-123", "Pick up the next task from the board"],
+    "should_not": ["Finish T-123 and open the PR", "Create a new task for the login bug"]
+  },
+  "grilling": {
+    "should": ["Grill me on this plan", "Stress-test my design before I build it"],
+    "should_not": ["Write the implementation for this plan", "Summarize this document"]
+  }
+}
