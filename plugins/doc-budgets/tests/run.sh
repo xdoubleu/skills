@@ -92,5 +92,7 @@ check path-bare-off 0 pcheck 'see `gone.go`'
 echo '{"pathCheck":["p-*.md"],"pathBareNames":true}' > .claude/doc-budgets.json
 check path-bare-on-missing 1 pcheck 'see `gone.go`'
 check path-bare-on-suffix 0 pcheck 'see `m.go`'
+mkdir -p "$tmp/bare" && (cd "$tmp/bare" && git init -q .) && printf "a\nb\nc\nd\n" > "$tmp/bare/long.md"
+check hook-no-config 0 bash -c "echo '{\"tool_input\":{\"file_path\":\"$tmp/bare/long.md\"}}' | CLAUDE_PROJECT_DIR=$tmp/bare $here/scripts/post-edit-lint-docs.sh"
 echo "doc-budgets tests: $pass passed, $failn failed"
 [ "$failn" -eq 0 ]

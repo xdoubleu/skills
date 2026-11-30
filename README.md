@@ -100,6 +100,8 @@ this repo — see `plugins/skill-lifecycle`.
   configured by `.claude/doc-budgets.json`; `PostToolUse` hook, OpenCode port
   and CI scripts (tag `doc-budgets-vX.Y.Z`). See `plugins/doc-budgets/README.md`.
 
+See `docs/inventory.md` for who uses what and `docs/policy.md` for the quality gates and versioning policy.
+
 ## Project-specific wrappers
 
 A project that wants extra project-specific behavior on top of these
