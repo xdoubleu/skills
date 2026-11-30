@@ -1,0 +1,8 @@
+{
+  "name": "grilling",
+  "description": "Vendored copy of Matt Pocock's grilling skill: interview the user round by round about a plan or decision until the design tree is fully visited.",
+  "author": {
+    "name": "Matt Pocock"
+  },
+  "license": "MIT"
+}

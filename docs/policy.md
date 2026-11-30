@@ -46,4 +46,5 @@ reads the PR); only typo and docs-only changes may auto-merge. Because consumers
 2. Scripted smoke run per harness (Claude Code and OpenCode) that installs the
    marketplace and lists the skills.
 3. Diff `ops-routines` against the repo-local originals (T-747).
-4. Vendor `grilling` (see `inventory.md`).
+4. In consumers, drop the unused third-party plugins and add the Renovate pin for
+   `xdoubleu-skills` (see `inventory.md`).

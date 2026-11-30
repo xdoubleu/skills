@@ -59,6 +59,12 @@
       "description": "Config-driven ops routines: sentry-triage, dependabot-triage, monitoring-sweep, postmortem, posthog-ux-discovery, mobile-review, factory-retro, red-pr-repair; tool names, paths and routine names come from .claude/repo.config.json.",
       "source": "./plugins/ops-routines",
       "category": "workflow"
+    },
+    {
+      "name": "grilling",
+      "description": "Vendored copy of Matt Pocock's grilling skill (MIT): round-by-round interview about a plan or decision until nothing is left assumed.",
+      "source": "./plugins/grilling",
+      "category": "workflow"
     }
   ]
 }
