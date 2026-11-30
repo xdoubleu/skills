@@ -34,6 +34,64 @@ hook() { echo "{\"tool_input\":{\"file_path\":\"$1\"}}" | CLAUDE_PROJECT_DIR="$t
 check hook-ok 0 hook "$tmp/ok.md"
 check hook-over 2 hook "$tmp/long.md"
 check hook-no-path 0 bash -c "echo '{}' | '$here/scripts/post-edit-lint-docs.sh'"
+# Word budgets, banned files, unique numbers, comment blocks.
+cat > .claude/doc-budgets.json <<'J'
+{"budgets":[{"glob":"w-*.md","maxWords":5},{"glob":"both-*.md","maxLines":2,"maxWords":50}],
+ "bannedFiles":[{"glob":"docs/spec-*.md","message":"record it in an ADR"}],
+ "uniqueNumbered":["docs/adr-*.md"],
+ "commentBlocks":{"maxLines":3,"globs":["*.code"]},
+ "pathCheck":["p-*.md"],"pathIgnore":["ignored/path.txt"]}
+J
+echo one two three four five > w-ok.md
+echo one two three four five six > w-long.md
+check words-ok 0 "$here/scripts/lint_docs.sh" w-ok.md
+check words-over 1 "$here/scripts/lint_docs.sh" w-long.md
+printf 'a\nb\nc\n' > both-x.md
+check lines-only-when-set 1 "$here/scripts/lint_docs.sh" both-x.md
+echo x > docs/spec-a.md
+check banned-file 1 "$here/scripts/lint_docs.sh" docs/spec-a.md
+check banned-other-ok 0 "$here/scripts/lint_docs.sh" ok.md
+echo x > docs/adr-0001-a.md; echo x > docs/adr-0002-b.md
+check unique-ok 0 "$here/scripts/lint_docs.sh" docs/adr-0001-a.md
+echo x > docs/adr-0001-c.md
+check unique-dup 1 "$here/scripts/lint_docs.sh" docs/adr-0001-a.md
+check unique-dup-other-file-unmatched 0 "$here/scripts/lint_docs.sh" ok.md
+rm docs/adr-0001-c.md docs/spec-a.md
+git add -A >/dev/null && git -c user.email=t@t -c user.name=t commit -qm base
+printf '# one\n# two\n# three\ncode\n' > a.code
+check comment-block-ok 0 env BASE_REF=HEAD "$here/scripts/lint_docs.sh" a.code
+printf 'x\n# one\n# two\n# three\n# four\ncode\n' > a.code
+check comment-block-untracked-long 1 env BASE_REF=HEAD "$here/scripts/lint_docs.sh" a.code
+printf '#!/bin/sh\n# one\n# two\n# three\n' > a.code
+check comment-shebang-not-counted 0 env BASE_REF=HEAD "$here/scripts/lint_docs.sh" a.code
+printf '# a\n# b\n# c\n# d\n# e\n' > old.code
+git add old.code >/dev/null && git -c user.email=t@t -c user.name=t commit -qm old
+check comment-block-existing-ok 0 env BASE_REF=HEAD "$here/scripts/lint_docs.sh" old.code
+check comment-block-vs-old-base 1 env BASE_REF=HEAD~1 "$here/scripts/lint_docs.sh" old.code
+printf '# a\n# b\n# c\n# d\n# e\nmore\n' > old.code
+check comment-block-edit-unchanged 0 env BASE_REF=HEAD "$here/scripts/lint_docs.sh" old.code
+printf 'x\n# a\n# b\n# c\n# d\n# e\nmore\n' > old.code
+check comment-block-no-base 0 env BASE_REF=nonexistent "$here/scripts/lint_docs.sh" old.code
+
+# Path accuracy.
+mkdir -p sub/deep src; echo x > sub/deep/file.go; echo x > src/m.go; echo x > src/n.go
+printf 'ignored-dir/\n' > .gitignore; mkdir ignored-dir; echo x > ignored-dir/z.txt
+git add -A >/dev/null
+pcheck() { printf '%s\n' "$1" > p-doc.md; "$here/scripts/lint_doc_paths.sh" p-doc.md; }
+check path-fenced-skipped 0 pcheck $'```\n`src/nope.go`\n```'
+check path-brace-ok 0 pcheck 'see `src/{m,n}.go`'
+check path-brace-missing 1 pcheck 'see `src/{m,q}.go`'
+check path-gitignored-ok 0 pcheck 'see `ignored-dir/z.txt`'
+check path-suffix-ok 0 pcheck 'see `deep/file.go`'
+check path-unknown-top-skipped 0 pcheck 'see `nowhere/thing`'
+check path-known-ext-checked 1 pcheck 'see `nowhere/thing.go`'
+check path-known-top-checked 1 pcheck 'see `src/nothing`'
+check path-historical-marker 0 pcheck 'see `src/gone.go` <!-- historical -->'
+check path-affects-historical 0 pcheck '- Affects (historical): `src/gone.go`'
+check path-bare-off 0 pcheck 'see `gone.go`'
+echo '{"pathCheck":["p-*.md"],"pathBareNames":true}' > .claude/doc-budgets.json
+check path-bare-on-missing 1 pcheck 'see `gone.go`'
+check path-bare-on-suffix 0 pcheck 'see `m.go`'
 mkdir -p "$tmp/bare" && (cd "$tmp/bare" && git init -q .) && printf "a\nb\nc\nd\n" > "$tmp/bare/long.md"
 check hook-no-config 0 bash -c "echo '{\"tool_input\":{\"file_path\":\"$tmp/bare/long.md\"}}' | CLAUDE_PROJECT_DIR=$tmp/bare $here/scripts/post-edit-lint-docs.sh"
 echo "doc-budgets tests: $pass passed, $failn failed"

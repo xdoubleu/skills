@@ -1,6 +1,6 @@
 # doc-budgets
 
-Keeps docs short: per-file line budgets plus a dead-path check, run on
+Keeps docs short: per-file line and word budgets, banned and duplicate-numbered files, an added-comment-block limit, plus a dead-path check, run on
 every edit (Claude Code hook, OpenCode port) and in CI.
 
 ## Config
@@ -25,6 +25,37 @@ A consuming repo needs only `.claude/doc-budgets.json`:
   spaces, wildcards, URLs or `<>{}$`) must exist.
 - `pathIgnore`: exact tokens to skip.
 
+Optional keys (all independent; omit what you do not need):
+
+```json
+{
+  "budgets": [{ "glob": "docs/*.md", "maxLines": 200, "maxWords": 1500 }],
+  "commentBlocks": { "maxLines": 6, "globs": ["*.go", "*.sh"] },
+  "bannedFiles": [{ "glob": "docs/spec-*.md", "message": "record the decision in an ADR" }],
+  "uniqueNumbered": ["docs/adr-*.md"],
+  "pathExtensions": ["md", "go", "json"],
+  "pathBareNames": false
+}
+```
+
+- `maxWords` in a budget: word limit beside (or instead of) `maxLines`.
+- `commentBlocks`: fail when a diff adds more than `maxLines` consecutive
+  `//` or `#` comment lines (not `#!`) to a file matching `globs`. The diff
+  is against `BASE_REF` (default `origin/main`) plus untracked files, so
+  existing comments never fail; `BASE_REF=HEAD` limits it to uncommitted
+  changes. No resolvable base means no check.
+- `bannedFiles`: files matching `glob` must not exist; `message` is printed.
+- `uniqueNumbered`: two files matching a glob must not share the first digit
+  run in their basename (duplicate ADR numbers).
+- Path check accuracy: fenced code blocks are skipped; `{a,b}` groups are
+  expanded; git-ignored paths pass; a path also passes when it is a suffix of
+  a repo file (subtree-relative). Only tokens under a top-level repo dir or
+  ending in a known extension (`pathExtensions`, default md sh go json yml
+  yaml toml js ts tsx sql nix py html css txt) are checked. Bare names
+  without `/` are checked only with `pathBareNames: true`.
+- Historical opt-out: a line ending in `<!-- historical -->` and lines
+  starting `- Affects (historical):` are skipped by the path check.
+
 No config means no checks.
 
 ## Writing standard
@@ -43,7 +74,7 @@ than raising the budget.
 - **CI at a pinned version** (needs `jq`, preinstalled on GitHub runners):
 
   ```
-  git clone --depth 1 --branch doc-budgets-v1.0.0 https://github.com/xdoubleu/skills /tmp/skills
+  git clone --depth 1 --branch doc-budgets-v1.1.0 https://github.com/xdoubleu/skills /tmp/skills
   /tmp/skills/plugins/doc-budgets/scripts/lint_docs.sh
   /tmp/skills/plugins/doc-budgets/scripts/lint_doc_paths.sh
   ```
