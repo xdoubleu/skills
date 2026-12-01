@@ -22,6 +22,7 @@ marketplace, and as a plain skills source by any other agent through the
 /plugin install doc-budgets@xdoubleu-skills
 /plugin install task-lifecycle@xdoubleu-skills
 /plugin install ops-routines@xdoubleu-skills
+/plugin install grilling@xdoubleu-skills
 ```
 
 ### Any other agent (skills only, via the skills CLI)
