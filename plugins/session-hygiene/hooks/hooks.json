@@ -2,15 +2,6 @@
   "hooks": {
     "Notification": [
       {
-        "matcher": "permission_prompt|idle_prompt|agent_needs_input",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "afplay /System/Library/Sounds/Glass.aiff 2>/dev/null || true"
-          }
-        ]
-      },
-      {
         "matcher": "idle_prompt",
         "hooks": [
           {
