@@ -69,7 +69,7 @@ this repo — see `plugins/skill-lifecycle`.
   marketplace-worthy, and to keep project wrapper skills honest about what
   they delegate to a plugin.
 - **session-hygiene** — the status line script (model/effort/context%/rate
-  limits/worktree badge) plus the compact-idle hooks: a sound +
+  limits/worktree badge) plus the compact-idle hooks: a
   `systemMessage` nudge to `/compact` when idle with high context usage,
   and a hard `UserPromptSubmit` block past a context threshold until you
   do (the block emits `systemMessage` so it's visible on web/mobile, not
