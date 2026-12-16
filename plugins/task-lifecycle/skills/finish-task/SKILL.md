@@ -9,7 +9,7 @@ Generic closing move; wraps `ship-pr` and `session-retro`.
 
 ## Config
 
-Read `.claude/repo.config.json` at the repo root first (schema: this plugin's README). If the file is missing, is not valid JSON, or lacks a key this skill needs, stop and say exactly `repo.config.json: missing key "<dotted.path>"` (or `repo.config.json: invalid JSON` / `not found`). Never guess a default for a required key. Call the board tools by the names under `board.*`; tasks live on the factory board, there is no GitHub-issue mode. Required keys here: `areas`, `board.moveTask`, `board.commentTask`, and `prWaitCommand` outside factory jobs.
+Read `.claude/repo.config.json` at the repo root first (schema: this plugin's README). If the file is missing, is not valid JSON, or lacks a key this skill needs, stop and say exactly `repo.config.json: missing key "<dotted.path>"` (or `repo.config.json: invalid JSON` / `not found`). Never guess a default for a required key. Call the board tools by the names under `board.*`; tasks live on the factory board, there is no GitHub-issue mode. Required keys here: `areas`, `board.moveTask`, `board.commentTask`, and `prWaitCommand` outside factory jobs. The invoking prompt or task context must supply the board task's title and id (for example `T-1400`).
 
 ## 1. Gates
 
@@ -21,7 +21,13 @@ Offline: no `gh`, no push, no `prWaitCommand`. Commit locally. Write `$FACTORY_O
 
 ## 3. Interactive
 
-1. Invoke `ship-pr` (rebase, push, open PR, auto-merge decision).
+1. Invoke `ship-pr` (rebase, push, open PR, auto-merge decision). Ensure the PR
+   body links the board task on its own line, `Task: <task title> (<task id>)`
+   (for example `Task: Fix login (T-142)`), not only in prose or a commit
+   message; if `ship-pr` opened it with `--fill`, edit the body before waiting on
+   CI. Add any repo-specific body lines the calling convention requires.
 2. Wait for CI with `prWaitCommand`; fix and repush on failure.
 3. Invoke `session-retro` as the last step.
-4. After merge, `board.moveTask` the task to `done` and `board.commentTask` the PR link.
+4. Follow the repository's closing convention. Unless the repo says otherwise,
+   after merge `board.moveTask` the task to `done` and `board.commentTask` the PR
+   link; a repo whose factory follows merges itself may move the task for you.
