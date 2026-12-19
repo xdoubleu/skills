@@ -80,7 +80,7 @@ never guesses a default for a required key.
 
 ## Enforcement
 
-`hooks/hooks.json` adds a `PreToolUse` hook on Bash. In a repo with `.claude/repo.config.json` or `.agents/repo.json` it blocks `git push` and `gh pr create` unless `HEAD` carries the stamp `dod` writes to `.git/dod-pass`; any new commit invalidates it. It is off under `FACTORY_JOB`.
+`hooks/hooks.json` adds a `PreToolUse` hook on Bash. In a repo with `.agents/repo.json` (or the legacy `.claude/repo.config.json`) it blocks `git push` and `gh pr create` unless `HEAD` carries the stamp `dod` writes to `.git/dod-pass`; any new commit invalidates it. It is off under `FACTORY_JOB`.
 
 ## Factory jobs
 
