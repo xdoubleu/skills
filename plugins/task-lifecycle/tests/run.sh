@@ -26,6 +26,8 @@ expect 2 "git push origin HEAD"
 echo dirty > f && git add f
 if sh "$here/scripts/dod-mark.sh" 2>/dev/null; then echo "FAIL: marked dirty tree" >&2; exit 1; fi
 FACTORY_JOB=1 expect 0 "git push"
-rm .claude/repo.config.json
+mv .claude/repo.config.json .claude/x; mkdir .agents; echo '{}' > .agents/repo.json
+expect 2 "git push"
+rm -r .agents .claude
 expect 0 "git push"
 echo "dod-gate: ok"
