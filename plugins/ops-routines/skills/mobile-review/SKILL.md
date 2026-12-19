@@ -9,7 +9,7 @@ description: Review freshly-written frontend code for mobile usability — measu
 
 Read `.claude/repo.config.json` at the repo root first (schema: this plugin's README). If the file is missing, is not valid JSON, or lacks a required key, stop and say exactly `repo.config.json: missing key "<dotted.path>"` (or `invalid JSON` / `not found`); never guess. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop. Required here: `ops.web.dir`, `ops.web.viewport`.
 
-Then, if `ops.notesDir` is set, read `<ops.notesDir>/mobile-review.md` when it exists: the repo's own tools, paths, scripts, thresholds and exceptions for this skill. The notes win on repo facts, this skill on procedure.
+Then read the repo's `AGENTS.md`, the `AGENTS.md` of each module in scope, and what they link for this work: the repo's docs, which hold its own tools, paths, thresholds and exceptions. They win on repo facts, this skill on procedure.
 
 This skill runs before `finish-task`. It opens no tasks or PRs: deferred
 findings go on the current task or a `refine-task` follow-up.
@@ -27,7 +27,7 @@ keyboard. Add a 320px pass only for tables and wide numeric readouts.
 
 ## Measure first
 
-If `ops.web.auditCommand` is set, run it with the changed routes. The notes
+If `ops.web.auditCommand` is set, run it with the changed routes. The repo's docs
 say how it signs in, what data it sees, and which flags it takes. Otherwise
 open the routes yourself in a headless browser at the viewport, in both
 themes, and measure:
@@ -50,7 +50,7 @@ alone and mark the findings unmeasured.
 ## Static checks
 
 Greps are leads: confirm each by reading the component and its container.
-The class names assume Tailwind; the notes map them to the repo's primitives.
+The class names assume Tailwind; the repo's docs map them to the repo's primitives.
 
 - **Layout:**
   - fixed widths and heights in px (`w-[`, `min-w-[`, `max-w-[`, `h-[`);
@@ -98,7 +98,7 @@ The class names assume Tailwind; the notes map them to the repo's primitives.
    Each finding has a `file:line`, the measured failure, and the exact class
    or primitive change. There is no finding without a fix.
 5. Close the enforcement gap. A class-string or element pattern gets a lint
-   rule in the same change, in the rules directory the notes name. A problem
+   rule in the same change, in the rules directory the repo's docs name. A problem
    only measurement can catch gets a check in the audit script. Only design
    judgement stays review-only.
 6. Apply the fixes when asked, or when they are small and local; otherwise

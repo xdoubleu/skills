@@ -9,7 +9,7 @@ description: Sweep every currently-open monitoring problem (alert rules, error-t
 
 Read `.claude/repo.config.json` at the repo root first (schema: this plugin's README). If the file is missing, is not valid JSON, or lacks a required key, stop and say exactly `repo.config.json: missing key "<dotted.path>"` (or `invalid JSON` / `not found`); never guess. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop. Required here: `repoId`, `board.listTasks`, `board.createTask`, `ops.tools.alerts`.
 
-Then, if `ops.notesDir` is set, read `<ops.notesDir>/monitoring-sweep.md` when it exists: the repo's own tools, paths, scripts, thresholds and exceptions for this skill. The notes win on repo facts, this skill on procedure.
+Then read the repo's `AGENTS.md`, the `AGENTS.md` of each module in scope, and what they link for this work: the repo's docs, which hold its own tools, paths, thresholds and exceptions. They win on repo facts, this skill on procedure.
 
 This session only triages and dispatches. Isolated subagents work the
 problems.
@@ -38,7 +38,7 @@ The invoking prompt states the mode; the default is interactive.
    - **Alerts first:** `ops.tools.alerts`. A rule in `firing` is the ground
      truth for "something changed".
    - **Errors:** unresolved issues through `ops.tools.errors`, if
-     configured, with each issue mapped to a registered repo. The notes say
+     configured, with each issue mapped to a registered repo. The repo's docs say
      which issue titles mean something other than a code bug. A factory
      `Factory job setup failed: <cause> (<repo>)` issue is a sandbox setup
      failure (empty `node_modules`, unreachable registry, missing tool): its
@@ -48,7 +48,7 @@ The invoking prompt states the mode; the default is interactive.
      `curl -fsS --noproxy '*' "$WARDCASE_PROXY/cred-gh/<path>"` (GET only)
      when `WARDCASE_PROXY` is set.
    - **Every `ops.sweepQueries` query** through `ops.tools.metrics`, flagged
-     over its threshold, plus the extra tools the notes list (storage
+     over its threshold, plus the extra tools the repo's docs list (storage
      orphans, slow transactions).
 2. **Error resolution backstop.** For each unresolved error id, search the
    board with `board.listTasks` (factory: `signal: "<tracker>:<id>"`, which

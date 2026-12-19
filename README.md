@@ -96,7 +96,7 @@ this repo — see `plugins/skill-lifecycle`.
   `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`,
   `factory-retro`, `board-hygiene`, `prod-pentest`. Procedure lives here; tool
   names come from the `ops` block of `.claude/repo.config.json` and repo facts
-  from per-skill notes (`ops.notesDir`); keys in `plugins/ops-routines/README.md`.
+  from the repo's `AGENTS.md` files; keys in `plugins/ops-routines/README.md`.
   A skill whose tools aren't configured stops.
 - **grilling** — vendored, unmodified copy of Matt Pocock's `grilling` skill (MIT;
   licence and source commit in `plugins/grilling/`).

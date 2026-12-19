@@ -11,7 +11,7 @@ the source of truth, so `grep -r xdoubleu-skills` there.
 | git-task-flow | `task-worktree`, `ship-pr` | fresh worktree off main; rebase, push, PR, auto-merge, watch CI | none | `task-lifecycle` start/finish wrap these |
 | task-lifecycle | `start-task`, `finish-task`, `refine-task`, `refine-feature` | board-task flow, gates per area, Checks line | `.claude/repo.config.json` | `refine-task` vs `github-issue-triage:refine-issue` (board vs GitHub issues) |
 | github-issue-triage | `refine-issue`, `issue-triage` | single-issue refinement, bulk triage | `.claude/github-triage.config.json` | `refine-task`, `refine-feature` |
-| ops-routines | `sentry-triage`, `postmortem`, `monitoring-sweep`, `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`, `factory-retro`, `board-hygiene`, `prod-pentest` | ops routines, interactive or unattended | `ops` block of `.claude/repo.config.json` plus `ops.notesDir` notes | `factory-retro` vs `session-retro`; `red-pr-repair` vs `finish-task` CI repair |
+| ops-routines | `sentry-triage`, `postmortem`, `monitoring-sweep`, `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`, `factory-retro`, `board-hygiene`, `prod-pentest` | ops routines, interactive or unattended | `ops` block of `.claude/repo.config.json` plus the repo's `AGENTS.md` files | `factory-retro` vs `session-retro`; `red-pr-repair` vs `finish-task` CI repair |
 | session-retro | `session-retro` | per-session inefficiency retro | none | `factory-retro` (job-level, not session-level) |
 | git-cleanup | `git-cleanup`, SessionStart hook | prune merged worktrees/branches | none | none |
 | skill-lifecycle | `skill-placement-review` | project-local vs marketplace placement | none | none |

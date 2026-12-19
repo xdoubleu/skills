@@ -9,7 +9,7 @@ description: Drive every red or stuck PR in scope (the owner's, factory agent br
 
 Read `.claude/repo.config.json` at the repo root first (schema: this plugin's README). If the file is missing, is not valid JSON, or lacks a required key, stop and say exactly `repo.config.json: missing key "<dotted.path>"` (or `invalid JSON` / `not found`); never guess. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop. Required here: `repoId`, `defaultBranch`, `areas`, `ops.redPr.agentBranchPrefix`.
 
-Then, if `ops.notesDir` is set, read `<ops.notesDir>/red-pr-repair.md` when it exists: the repo's own tools, paths, scripts, thresholds and exceptions for this skill. The notes win on repo facts, this skill on procedure.
+Then read the repo's `AGENTS.md`, the `AGENTS.md` of each module in scope, and what they link for this work: the repo's docs, which hold its own tools, paths, thresholds and exceptions. They win on repo facts, this skill on procedure.
 
 A red default branch blocks deploys, so it always goes first. Always run
 unattended, even when a human invokes this: every decision is "act, or
