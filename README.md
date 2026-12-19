@@ -54,7 +54,7 @@ this repo — see `plugins/agent-hygiene/skills/skill-placement-review`.
   ```
   pointing at a copy of `plugins/agent-hygiene/scripts/statusline.sh`
   (kept in sync by your own dotfiles install step).
-- **task-lifecycle** — `start-task`, `finish-task`, `refine-task`, `refine-feature` for
+- **task-lifecycle** — `dod` (every gate before a push, enforced by a `PreToolUse` hook), `start-task`, `finish-task`, `refine-task`, `refine-feature` for
   factory-board tasks, the git steps they wrap (`task-worktree`: fresh
   worktree off the default branch; `ship-pr`: rebase, push, PR, auto-merge,
   watch CI) and `git-cleanup` (a `SessionStart` hook plus a skill that prune

@@ -13,7 +13,7 @@ Read `.claude/repo.config.json` at the repo root first (schema: this plugin's RE
 
 ## 1. Gates
 
-List changed files (`git diff --name-only origin/<default>...HEAD` plus uncommitted). Match them to `areas[].paths`; every matching area's gates run: `lint`, `test`, `coverage`, `build`, `docs`. A gate listed in config always runs, even for a docs-only diff. Run `factory.finishCommand` instead when set and under `FACTORY_JOB`. Fix failures and rerun; never skip a gate or call it not-needed. A gate whose command cannot run in the environment is reported `not run`, with the reason.
+Invoke `dod`: it runs every matching area's gates (`lint`, `test`, `coverage`, `build`, `docs`) and the repo's `dod.commands`, and reports gates that cannot run as `not run`, with the reason. Under `FACTORY_JOB` run `factory.finishCommand` instead when set. Never skip a gate or call it not-needed.
 
 ## 2. Factory job (`FACTORY_JOB` set)
 
