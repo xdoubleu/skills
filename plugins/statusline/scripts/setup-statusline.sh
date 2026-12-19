@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-SCRIPT_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/statusline.sh"
+SCRIPT_PATH="${STATUSLINE_MARKETPLACE_DIR:-$HOME/.claude/plugins/marketplaces/xdoubleu-skills}/plugins/statusline/scripts/statusline.sh"
 INSTALLED_PATH="$HOME/.claude/statusline.sh"
 SETTINGS_PATH="$HOME/.claude/settings.json"
 

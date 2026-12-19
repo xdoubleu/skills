@@ -43,17 +43,15 @@ this repo — see `plugins/agent-hygiene/skills/skill-placement-review`.
 - **agent-hygiene** — `session-retro` (reflects on a session's own
   tool-call/CI history and ships the smallest fix as its own PR when
   something real turns up), `skill-placement-review` (after creating or
-  editing a skill anywhere: project-specific or marketplace), and the status
-  line script (model/effort/context%/rate
-  limits/worktree badge).
-  **Caveat:** a plugin can't register the top-level `statusLine`
-  settings key for you — that still needs a one-time manual entry in your
-  own `~/.claude/settings.json`:
+  editing a skill anywhere: project-specific or marketplace).
+- **statusline** — the status line (model/effort, context %, 5h/7d limits,
+  repo, every worktree the session visited, and a badge when the session's
+  marketplace version is behind the clone or upstream) plus `setup-statusline`.
+  A plugin can't register `statusLine`, so add it once to
+  `~/.claude/settings.json` and run `setup-statusline` to link the script:
   ```json
   "statusLine": { "type": "command", "command": "~/.claude/statusline.sh" }
   ```
-  pointing at a copy of `plugins/agent-hygiene/scripts/statusline.sh`
-  (kept in sync by your own dotfiles install step).
 - **task-lifecycle** — `dod` (every gate before a push, enforced by a `PreToolUse` hook), `start-task`, `finish-task`, `refine-task`, `refine-feature` for
   factory-board tasks, the git steps they wrap (`task-worktree`: fresh
   worktree off the default branch; `ship-pr`: rebase, push, PR, auto-merge,
