@@ -49,7 +49,7 @@ earlier comments.
         test ran. Re-run the failed jobs once.
      2. **Determinable fix** (dependency conflict, lint, a test updated for
         a bump's behaviour change, a merge conflict). Fix it, verify it
-        locally with the area's `gates` (PR dependencies are untrusted
+        locally with the `dod` skill (PR dependencies are untrusted
         code), commit and push. A conflict resolved while pushing needs the
         same verification: re-run the tests covering the conflicting files,
         and never hand-write placeholder values in generated data. Check

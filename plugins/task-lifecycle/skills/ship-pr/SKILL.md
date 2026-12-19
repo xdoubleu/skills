@@ -6,9 +6,15 @@ description: Rebase a finished branch on the latest default branch, push, open t
 # Ship PR
 
 The closing move of any task, paired with `task-worktree`. Run these steps
-in order — don't skip ahead to opening the PR before this repo's own
-lint/test/build checks pass, and don't stop at "CI is running" as if that
+in order — don't skip ahead to opening the PR before `dod` passes, and don't stop at "CI is running" as if that
 were done.
+
+## 0. Definition of done
+
+Invoke `dod` before the first push and before every later push, including a
+one-line fix to a red PR. A `PreToolUse` hook blocks `git push` and
+`gh pr create` until the current `HEAD` carries a `dod` stamp, so run it again
+after the rebase in step 1 replays upstream commits.
 
 ## 1. Rebase on the latest default branch, then open the PR yourself
 

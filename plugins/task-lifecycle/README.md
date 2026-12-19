@@ -8,7 +8,8 @@ There is no GitHub-issue mode.
 | Skill | Wraps | Does |
 |---|---|---|
 | `start-task` | `task-worktree` | Read the task, move it to In progress, fresh worktree, plan. |
-| `finish-task` | `ship-pr`, `session-retro` | Run the gates for the changed areas, ship, wait for CI, retro, move the task. |
+| `dod` | none | Run every gate for the changed areas plus the repo's extra checks, then stamp `HEAD`; a `PreToolUse` hook blocks `git push` / `gh pr create` without the stamp. |
+| `finish-task` | `dod`, `ship-pr`, `session-retro` | Run the gates for the changed areas, ship, wait for CI, retro, move the task. |
 | `refine-task` | `grilling` | Grill one task's scope, then write its body/labels/priority. |
 | `refine-feature` | `grilling` | Same for a feature: slice it into tasks that each fit one job. |
 
@@ -50,6 +51,10 @@ this plugin. OpenCode: `npx skills add xdoubleu/skills -a opencode --skill start
       }
     }
   ],
+  "dod": {
+    "commands": ["make ci"],
+    "ciOnly": ["Kobo Gateway (macOS)", "Nix Flake"]
+  },
   "factory": { "finishCommand": "make factory/finish" }
 }
 ```
@@ -64,12 +69,18 @@ this plugin. OpenCode: `npx skills add xdoubleu/skills -a opencode --skill start
 | `priorityRule` | yes | One line telling `refine-*` how to choose p0/p1/p2. |
 | `areas[]` | yes | One entry per changed area: `name`, `paths` (globs), `gates`. |
 | `areas[].gates` | yes | Command per gate: `lint`, `test`, `coverage`, `build`, `docs`. Omit a gate the area lacks; a listed gate always runs. |
+| `dod.commands` | no | Repo-wide commands `dod` runs after the area gates (e.g. the repo's full local CI). |
+| `dod.ciOnly` | no | CI checks no local command covers; `dod` lists them as `not run` so a local pass is not mistaken for full coverage. |
 | `prWaitCommand` | no | Overrides the bundled `scripts/pr_wait.sh <pr> [merged\|mergeable]`, which waits for the PR's checks, then its merge. |
 | `factory.finishCommand` | no | Single command that runs every gate offline and prints the `Checks:` line. If absent, the skill runs each area's gates itself. |
 
 A missing file, invalid JSON, or a missing required key stops the skill with
 `repo.config.json: missing key "<dotted.path>"` (or `invalid JSON`). The skill
 never guesses a default for a required key.
+
+## Enforcement
+
+`hooks/hooks.json` adds a `PreToolUse` hook on Bash. In a repo with `.claude/repo.config.json` it blocks `git push` and `gh pr create` unless `HEAD` carries the stamp `dod` writes to `.git/dod-pass`; any new commit invalidates it. It is off under `FACTORY_JOB`.
 
 ## Factory jobs
 

@@ -9,6 +9,16 @@
       "Delete the production database branch in Neon"
     ]
   },
+  "dod": {
+    "should": [
+      "CI is failing on my PR, fix it",
+      "Is this done? Run the gates before I push"
+    ],
+    "should_not": [
+      "Explain what a definition of done is in agile",
+      "Move the task to Done on the board"
+    ]
+  },
   "ship-pr": {
     "should": [
       "The code is done, open a PR and watch CI",
