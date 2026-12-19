@@ -1,6 +1,6 @@
 ---
 name: setup-statusline
-description: Symlink this machine's installed status line (~/.claude/statusline.sh) to the session-hygiene plugin's own script, and verify settings.json wires it up correctly. Use when the status line is out of date, missing, or was installed as a plain copy instead of a symlink, or when setting up session-hygiene on a new machine.
+description: Symlink this machine's installed status line (~/.claude/statusline.sh) to the agent-hygiene plugin's own script, and verify settings.json wires it up correctly. Use when the status line is out of date, missing, or was installed as a plain copy instead of a symlink, or when setting up agent-hygiene on a new machine.
 ---
 
 # Setup Status Line
@@ -19,7 +19,7 @@ sh "${CLAUDE_PLUGIN_ROOT}/scripts/setup-statusline.sh"
 
 If `${CLAUDE_PLUGIN_ROOT}` isn't set in this context, locate `setup-statusline.sh` under this
 plugin's installed directory (typically
-`~/.claude/plugins/marketplaces/xdoubleu-skills/plugins/session-hygiene/scripts/setup-statusline.sh`)
+`~/.claude/plugins/marketplaces/xdoubleu-skills/plugins/agent-hygiene/scripts/setup-statusline.sh`)
 and run it directly instead.
 
 ## Notes

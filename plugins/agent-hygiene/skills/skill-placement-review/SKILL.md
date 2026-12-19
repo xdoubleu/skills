@@ -38,8 +38,8 @@ covers the need, in whole or in part:
   composing (the new skill invokes the existing one for that part) over
   re-implementing it. This is the same delegation pattern already used
   throughout these plugins and their consumers — e.g. `tools.xdoubleu.com`'s
-  `start-task` invokes `task-worktree` + `refine-issue` rather than
-  reimplementing worktree or issue-creation mechanics.
+  `start-task` invokes `task-worktree` rather than reimplementing worktree
+  mechanics.
 - **No overlap**: write the new skill for the part with no existing
   coverage, then continue to Step 1 to decide where it belongs.
 
@@ -70,8 +70,8 @@ don't force a split that isn't there yet.)
 be config-driven (read a small JSON/YAML file at a conventional path in the
 consuming project, falling back to asking the user and writing that file on
 first use) over parameterizing every value inline — see
-`github-issue-triage`'s `.claude/github-triage.config.json` convention for
-the pattern to copy. Continue to Step 2.
+`task-lifecycle`'s `.claude/repo.config.json` convention for the pattern to
+copy. Continue to Step 2.
 
 ## Step 2 — Add or update the plugin in the marketplace
 
@@ -84,8 +84,8 @@ In the `~/github/skills` checkout:
    entry to `.claude-plugin/marketplace.json`'s `plugins` array. Related
    skills (e.g. a single-issue version and a bulk version of the same
    workflow) belong in one plugin with multiple `skills/` entries rather
-   than one plugin each — see `github-issue-triage`'s `refine-issue` +
-   `issue-triage` pairing.
+   than one plugin each — see `task-lifecycle`'s `refine-task` +
+   `refine-feature` pairing.
 3. Change to an existing plugin's skill: just edit the file in place.
    `plugin.json` intentionally has no `version` field, so updates are
    picked up automatically from the new commit SHA — no manifest bump
@@ -107,12 +107,12 @@ lint/build commands, an auto-merge threshold, etc.):
   delegates to the marketplace plugin's skill, adding only the
   project-specific parts — never a full copy of the generic mechanics. See
   `tools.xdoubleu.com`'s `start-task`/`finish-task` for the pattern (they
-  wrap `task-worktree`/`ship-pr` from `git-task-flow`).
+  wrap `task-worktree`/`ship-pr`, both in `task-lifecycle`).
 - Make sure the project's own `.claude/settings.json` declares the
   marketplace and the plugin in `extraKnownMarketplaces`/`enabledPlugins`
   so any contributor gets it without manual setup.
 - If a config-driven plugin needs a config file in that project (e.g.
-  `.claude/github-triage.config.json`), create/update it with that
+  `.claude/repo.config.json`), create/update it with that
   project's real values.
 
 If the skill being edited **already** wraps a marketplace plugin, check for

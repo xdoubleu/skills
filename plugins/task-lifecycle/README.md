@@ -12,7 +12,8 @@ There is no GitHub-issue mode.
 | `refine-task` | `grilling` | Grill one task's scope, then write its body/labels/priority. |
 | `refine-feature` | `grilling` | Same for a feature: slice it into tasks that each fit one job. |
 
-Install `git-task-flow`, `session-retro` and `grilling` (the vendored
+It also ships the git steps the skills wrap (`task-worktree`, `ship-pr`) and
+`git-cleanup`. Install `agent-hygiene` (for `session-retro`) and `grilling` (the vendored
 `grilling@xdoubleu-skills` plugin, not the third-party `mattpocock-skills`) alongside
 this plugin. OpenCode: `npx skills add xdoubleu/skills -a opencode --skill start-task --skill finish-task --skill refine-task --skill refine-feature`.
 

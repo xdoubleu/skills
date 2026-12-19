@@ -1,47 +1,11 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "xdoubleu-skills",
-  "description": "xdoubleu's personal agent-skills marketplace (Claude Code plugins, also installable via `npx skills add xdoubleu/skills`): generic skills for the fresh-worktree/ship-PR task flow, session retrospectives, git cleanup, GitHub issue triage, skill placement, and session hygiene (status line + compact-idle hooks).",
+  "description": "xdoubleu's personal agent-skills marketplace (Claude Code plugins, also installable via `npx skills add xdoubleu/skills`): the factory-board task flow, agent hygiene (session retros, skill placement, status line and compact hooks), doc budgets, ops routines and a vendored grilling skill.",
   "owner": {
     "name": "xdoubleu"
   },
   "plugins": [
-    {
-      "name": "git-task-flow",
-      "description": "Generic fresh-worktree-off-main setup and rebase/push/PR/auto-merge/CI-watch shipping flow for any git+GitHub repo.",
-      "source": "./plugins/git-task-flow",
-      "category": "workflow"
-    },
-    {
-      "name": "session-retro",
-      "description": "Analyze the current session's own tool calls and CI runs for concrete inefficiencies, and ship the smallest fix as its own issue/PR when something real turns up.",
-      "source": "./plugins/session-retro",
-      "category": "workflow"
-    },
-    {
-      "name": "git-cleanup",
-      "description": "Automatically removes local git worktrees and branches for PRs already merged (including squash merges) at the start of every session, plus an on-demand skill for the same cleanup.",
-      "source": "./plugins/git-cleanup",
-      "category": "workflow"
-    },
-    {
-      "name": "github-issue-triage",
-      "description": "Config-driven GitHub issue refinement and bulk triage: summaries, labels, priority, project-board status, duplicate merging, and splitting oversized issues into sub-issues.",
-      "source": "./plugins/github-issue-triage",
-      "category": "workflow"
-    },
-    {
-      "name": "skill-lifecycle",
-      "description": "After a skill is created or substantially edited in any project, decides whether it should stay project-specific or move to/update this marketplace, and keeps project wrapper skills honest about what they delegate.",
-      "source": "./plugins/skill-lifecycle",
-      "category": "workflow"
-    },
-    {
-      "name": "session-hygiene",
-      "description": "Status line (model/effort/context%/rate limits/worktree badge) and the compact-idle hygiene hooks: a systemMessage nudge to /compact when idle with high context usage, and a hard block on new prompts past a context threshold until you do.",
-      "source": "./plugins/session-hygiene",
-      "category": "workflow"
-    },
     {
       "name": "doc-budgets",
       "description": "Doc-budget check: per-file line budgets and a dead-path check for docs, with built-in defaults and an optional .agents/doc-budgets.json, as an edit hook, an OpenCode port and CI-runnable scripts.",
@@ -49,8 +13,14 @@
       "category": "workflow"
     },
     {
+      "name": "agent-hygiene",
+      "description": "Keeps agent sessions and skills healthy: session-retro (find a session's inefficiencies and ship the smallest fix), skill-placement-review (project skill or marketplace), and the status line plus compact-idle hooks.",
+      "source": "./plugins/agent-hygiene",
+      "category": "workflow"
+    },
+    {
       "name": "task-lifecycle",
-      "description": "Config-driven start-task, finish-task, refine-task and refine-feature for repos whose tasks live on the factory board; every repo specific comes from .claude/repo.config.json.",
+      "description": "Task flow for factory-board repos: start-task, finish-task, refine-task, refine-feature, the git steps they wrap (task-worktree, ship-pr) and git-cleanup (SessionStart hook pruning merged worktrees and branches). Repo specifics come from .claude/repo.config.json.",
       "source": "./plugins/task-lifecycle",
       "category": "workflow"
     },

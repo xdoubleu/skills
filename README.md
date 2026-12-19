@@ -13,14 +13,9 @@ marketplace, and as a plain skills source by any other agent through the
 
 ```
 /plugin marketplace add xdoubleu/skills
-/plugin install git-task-flow@xdoubleu-skills
-/plugin install session-retro@xdoubleu-skills
-/plugin install git-cleanup@xdoubleu-skills
-/plugin install github-issue-triage@xdoubleu-skills
-/plugin install skill-lifecycle@xdoubleu-skills
-/plugin install session-hygiene@xdoubleu-skills
-/plugin install doc-budgets@xdoubleu-skills
 /plugin install task-lifecycle@xdoubleu-skills
+/plugin install agent-hygiene@xdoubleu-skills
+/plugin install doc-budgets@xdoubleu-skills
 /plugin install ops-routines@xdoubleu-skills
 /plugin install grilling@xdoubleu-skills
 ```
@@ -34,41 +29,22 @@ keep them fresh with `npx skills update`:
 
 ```
 npx skills add xdoubleu/skills -a opencode --skill ship-pr --skill task-worktree \
-  --skill refine-issue --skill issue-triage --skill session-retro
+  --skill start-task --skill finish-task --skill session-retro
 ```
 
 Hooks and commands are Claude Code plugin mechanics; other agents get the
 skills only and wire their own enforcement (e.g. OpenCode plugins).
 
 Maintain a persistent local clone at `~/github/skills` for editing
-this repo — see `plugins/skill-lifecycle`.
+this repo — see `plugins/agent-hygiene/skills/skill-placement-review`.
 
 ## Plugins
 
-- **git-task-flow** — `task-worktree` (fresh worktree off the default
-  branch) and `ship-pr` (rebase, push, open PR, auto-merge decision, watch
-  CI to green). The generic halves of any project's own start-task/
-  finish-task flow; a project can wrap these with its own project-specific
-  steps (tracking issue creation, lint/coverage/build commands, auto-merge
-  thresholds).
-- **session-retro** — reflects on a session's own tool-call/CI history for
-  concrete inefficiencies and ships the smallest fix as its own issue/PR
-  when something real turns up.
-- **git-cleanup** — automatically removes local worktrees/branches for PRs
-  already merged (including squash merges) at the start of every session
-  (`hooks/hooks.json`, `SessionStart`), plus an on-demand skill for the same
-  cleanup right after a merge.
-- **github-issue-triage** — `refine-issue` (single-issue refinement) and
-  `issue-triage` (bulk pass: dedup, label, prioritize, split oversized
-  issues). Config-driven via `.claude/github-triage.config.json` in the
-  consuming repo — see `plugins/github-issue-triage/skills/refine-issue/SKILL.md`
-  for the config shape; the skill bootstraps that file interactively on
-  first use if it's missing.
-- **skill-lifecycle** — `skill-placement-review`: run after creating or
-  substantially editing a skill anywhere, to decide project-specific vs.
-  marketplace-worthy, and to keep project wrapper skills honest about what
-  they delegate to a plugin.
-- **session-hygiene** — the status line script (model/effort/context%/rate
+- **agent-hygiene** — `session-retro` (reflects on a session's own
+  tool-call/CI history and ships the smallest fix as its own PR when
+  something real turns up), `skill-placement-review` (after creating or
+  editing a skill anywhere: project-specific or marketplace), and the status
+  line script (model/effort/context%/rate
   limits/worktree badge) plus the compact-idle hooks: a
   `systemMessage` nudge to `/compact` when idle with high context usage,
   and a hard `UserPromptSubmit` block past a context threshold until you
@@ -83,13 +59,15 @@ this repo — see `plugins/skill-lifecycle`.
   ```json
   "statusLine": { "type": "command", "command": "~/.claude/statusline.sh" }
   ```
-  pointing at a copy of `plugins/session-hygiene/scripts/statusline.sh`
+  pointing at a copy of `plugins/agent-hygiene/scripts/statusline.sh`
   (kept in sync by your own dotfiles install step). The hooks themselves
   (`hooks/hooks.json`) work automatically once the plugin is installed — no
   manual wiring needed for those.
-
 - **task-lifecycle** — `start-task`, `finish-task`, `refine-task`, `refine-feature` for
-  factory-board tasks. Fully config-driven via `.claude/repo.config.json`
+  factory-board tasks, the git steps they wrap (`task-worktree`: fresh
+  worktree off the default branch; `ship-pr`: rebase, push, PR, auto-merge,
+  watch CI) and `git-cleanup` (a `SessionStart` hook plus a skill that prune
+  merged worktrees and branches, squash merges included). Fully config-driven via `.claude/repo.config.json`
   (gates per area, board tool names, labels, PR wait command); schema in
   `plugins/task-lifecycle/README.md`. Runs offline under `FACTORY_JOB`.
 - **ops-routines** — `sentry-triage`, `postmortem`, `monitoring-sweep`,
@@ -114,5 +92,5 @@ issue creation onto `task-worktree`, and its own lint/coverage/build/
 auto-merge rules onto `ship-pr`) should keep a thin local skill in its own
 `.claude/skills/` that calls into the installed plugin skill by name and
 adds only the project-specific parts — not a full copy of the generic
-mechanics. Use `skill-lifecycle`'s `skill-placement-review` skill to decide
+mechanics. Use `agent-hygiene`'s `skill-placement-review` skill to decide
 this each time a skill is created or edited, anywhere.

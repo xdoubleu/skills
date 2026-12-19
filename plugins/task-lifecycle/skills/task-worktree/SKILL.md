@@ -69,5 +69,5 @@ drift from what was actually tested.
   auto-merge/CI-watch flow.
 - This skill never needs `gh` — branch creation and the local worktree are
   both plain `git`. `gh`'s absence (e.g. Claude Code on the web) only
-  starts to matter once `ship-pr`/`refine-issue` need to reach the GitHub
-  API; see their own "when `gh` isn't available" sections.
+  starts to matter once `ship-pr` needs to reach the GitHub
+  API; see its own "when `gh` isn't available" section.
