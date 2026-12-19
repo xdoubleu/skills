@@ -16,17 +16,9 @@ BADGE=""
 
 MODEL=$(echo "$input" | jq -r '.model.display_name')
 EFFORT=$(echo "$input" | jq -r '.effort.level // empty')
-SESSION_ID=$(echo "$input" | jq -r '.session_id // "default"')
 CTX_PCT=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
 CTX_SIZE=$(echo "$input" | jq -r '.context_window.context_window_size // empty')
 
-# Cache the context percentage per-session so other hooks (e.g. the idle
-# /compact suggestion) can read the same number the status line just showed.
-if [ -n "$CTX_PCT" ]; then
-  CACHE_DIR="$HOME/.claude/cache/context_pct"
-  mkdir -p "$CACHE_DIR" 2>/dev/null
-  echo "$CTX_PCT" > "$CACHE_DIR/$SESSION_ID" 2>/dev/null
-fi
 FIVE_H=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
 FIVE_H_RESET=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
 WEEK=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')

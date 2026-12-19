@@ -45,14 +45,7 @@ this repo — see `plugins/agent-hygiene/skills/skill-placement-review`.
   something real turns up), `skill-placement-review` (after creating or
   editing a skill anywhere: project-specific or marketplace), and the status
   line script (model/effort/context%/rate
-  limits/worktree badge) plus the compact-idle hooks: a
-  `systemMessage` nudge to `/compact` when idle with high context usage,
-  and a hard `UserPromptSubmit` block past a context threshold until you
-  do (the block emits `systemMessage` so it's visible on web/mobile, not
-  just the CLI). A `PreCompact` + `SessionStart(compact)` hook clears the
-  cached context percentage on every compaction — manual or auto — so the
-  block and nudge don't keep firing on a pre-compaction reading that a
-  status-line-less client (web, mobile) would never refresh.
+  limits/worktree badge).
   **Caveat:** a plugin can't register the top-level `statusLine`
   settings key for you — that still needs a one-time manual entry in your
   own `~/.claude/settings.json`:
@@ -60,9 +53,7 @@ this repo — see `plugins/agent-hygiene/skills/skill-placement-review`.
   "statusLine": { "type": "command", "command": "~/.claude/statusline.sh" }
   ```
   pointing at a copy of `plugins/agent-hygiene/scripts/statusline.sh`
-  (kept in sync by your own dotfiles install step). The hooks themselves
-  (`hooks/hooks.json`) work automatically once the plugin is installed — no
-  manual wiring needed for those.
+  (kept in sync by your own dotfiles install step).
 - **task-lifecycle** — `start-task`, `finish-task`, `refine-task`, `refine-feature` for
   factory-board tasks, the git steps they wrap (`task-worktree`: fresh
   worktree off the default branch; `ship-pr`: rebase, push, PR, auto-merge,

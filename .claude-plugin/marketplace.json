@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "xdoubleu-skills",
-  "description": "xdoubleu's personal agent-skills marketplace (Claude Code plugins, also installable via `npx skills add xdoubleu/skills`): the factory-board task flow, agent hygiene (session retros, skill placement, status line and compact hooks), doc budgets, ops routines and a vendored grilling skill.",
+  "description": "xdoubleu's personal agent-skills marketplace (Claude Code plugins, also installable via `npx skills add xdoubleu/skills`): the factory-board task flow, agent hygiene (session retros, skill placement, status line), doc budgets, ops routines and a vendored grilling skill.",
   "owner": {
     "name": "xdoubleu"
   },
@@ -14,7 +14,7 @@
     },
     {
       "name": "agent-hygiene",
-      "description": "Keeps agent sessions and skills healthy: session-retro (find a session's inefficiencies and ship the smallest fix), skill-placement-review (project skill or marketplace), and the status line plus compact-idle hooks.",
+      "description": "Keeps agent sessions and skills healthy: session-retro (find a session's inefficiencies and ship the smallest fix), skill-placement-review (project skill or marketplace), and the status line.",
       "source": "./plugins/agent-hygiene",
       "category": "workflow"
     },
