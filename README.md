@@ -92,11 +92,12 @@ this repo — see `plugins/skill-lifecycle`.
   factory-board tasks. Fully config-driven via `.claude/repo.config.json`
   (gates per area, board tool names, labels, PR wait command); schema in
   `plugins/task-lifecycle/README.md`. Runs offline under `FACTORY_JOB`.
-- **ops-routines** — `sentry-triage`, `dependabot-triage`, `monitoring-sweep`,
-  `postmortem`, `posthog-ux-discovery`, `mobile-review`, `factory-retro`,
-  `red-pr-repair`. Read their MCP tool names, paths and routine names from the
-  `ops` block of `.claude/repo.config.json`; keys in
-  `plugins/ops-routines/README.md`. A skill whose tools aren't configured stops.
+- **ops-routines** — `sentry-triage`, `postmortem`, `monitoring-sweep`,
+  `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`,
+  `factory-retro`, `board-hygiene`, `prod-pentest`. Procedure lives here; tool
+  names come from the `ops` block of `.claude/repo.config.json` and repo facts
+  from per-skill notes (`ops.notesDir`); keys in `plugins/ops-routines/README.md`.
+  A skill whose tools aren't configured stops.
 - **grilling** — vendored, unmodified copy of Matt Pocock's `grilling` skill (MIT;
   licence and source commit in `plugins/grilling/`).
 - **doc-budgets** — per-file line budgets and a dead-path check for docs,

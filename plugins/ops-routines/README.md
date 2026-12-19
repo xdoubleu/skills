@@ -1,64 +1,68 @@
 # ops-routines
 
-Generic versions of eight ops routine skills. No skill names a repo, app, path
-or MCP tool: all of it comes from `.claude/repo.config.json`, the same file
-`task-lifecycle` reads (this plugin adds the `ops` block). A skill whose keys
-or tools are not configured says `repo.config.json: missing key "<path>"` and
-stops.
+Ops routine skills for a repo whose tasks live on the factory board. They run
+interactively, or unattended as the factory's scheduled routines. No skill names
+a repo, app, path or tool: it all comes from `.claude/repo.config.json` (the
+file `task-lifecycle` reads; this plugin adds the `ops` block and
+`board.listRoutines`) and from the repo's per-skill notes.
 
-| Skill | Needs (`ops.*`) | Does |
+| Skill | Needs | Does |
 |---|---|---|
-| `sentry-triage` | `tools.errors` | Group unresolved errors, file/comment one task per root cause. |
-| `dependabot-triage` | `dependabot.prCommand` | Merge safe dependency PRs, task the rest. |
-| `monitoring-sweep` | `tools.alerts`, `tools.metrics` | Sweep alerts and metrics, file tasks, escalate to postmortem. |
-| `postmortem` | `postmortem.dir` | Blameless postmortem document plus action-item tasks. |
-| `posthog-ux-discovery` | `tools.analytics` | Mine analytics for UX friction, file evidence-backed tasks. |
-| `mobile-review` | `web.dir`, `web.viewport`, `web.startCommand` | Review the web UI at phone size. |
-| `factory-retro` | board keys only | Find recurring job failures, file smallest fixes. |
-| `red-pr-repair` | `redPr.listCommand`, `areas`, `prWaitCommand` | Reproduce and fix failing PRs. |
+| `sentry-triage` | `ops.tools.errors` | Root-cause and file each untracked unresolved error. |
+| `postmortem` | board keys | One incident: root cause plus the detection gap, filed first. |
+| `monitoring-sweep` | `ops.tools.alerts` | Sweep every signal, cluster, dispatch a subagent per workstream. |
+| `dependabot-triage` | `areas` | Fix, dismiss or track every security alert. |
+| `red-pr-repair` | `ops.redPr.agentBranchPrefix`, `areas` | Drive red and stuck PRs to green; red default branch first. |
+| `mobile-review` | `ops.web.dir`, `ops.web.viewport` | Measure and read changed web code at phone size. |
+| `posthog-ux-discovery` | `ops.tools.analytics` | Mine PostHog for friction, file evidence-backed tasks. |
+| `factory-retro` | `ops.tools.jobStats` | Cluster job retros and timings, file the gaps. |
+| `board-hygiene` | `board.listRoutines` | Reconcile Backlog, Waiting and Ready. |
+| `prod-pentest` | `ops.pentest.target` | Non-destructive production security checks, one task per finding. |
 
-All also need `repoId` and the `board.*` tools they call (see the
-`task-lifecycle` README). OpenCode: `npx skills add xdoubleu/skills -a opencode --skill sentry-triage --skill dependabot-triage --skill monitoring-sweep --skill postmortem --skill posthog-ux-discovery --skill mobile-review --skill factory-retro --skill red-pr-repair`.
+All of them also need `repoId` and the `board.*` tools they call (see the
+`task-lifecycle` README), and they file through `refine-task`. A skill whose keys
+or tools are missing says `repo.config.json: missing key "<path>"` and stops.
+OpenCode: `npx skills add xdoubleu/skills -a opencode --skill <name> …`.
 
-## Added config keys
+## Config
 
 ```json
+"board": { "listRoutines": "factory_list_routines" },
 "ops": {
+  "notesDir": ".agents/ops",
   "tools": {
-    "errors": "mcp__sentry__get_sentry_issues",
-    "alerts": "mcp__grafana__get_grafana_alerts",
-    "metrics": "mcp__grafana__prom_query",
-    "analytics": "mcp__posthog__query"
+    "errors": "sentry__search_issues",
+    "alerts": "get_alerts",
+    "metrics": "prom_query",
+    "logs": "get_logs",
+    "jobStats": "factory_job_stats",
+    "analytics": "posthog__exec"
   },
   "sweepQueries": [{ "name": "api 5xx rate", "query": "sum(rate(http_5xx[5m]))", "threshold": 1 }],
-  "dependabot": { "prCommand": "gh pr list --author app/dependabot", "mergeCommand": "gh pr merge --squash" },
-  "postmortem": { "dir": "docs/postmortems" },
-  "analytics": { "funnels": ["signup"] },
-  "web": { "dir": "web", "viewport": { "width": 390, "height": 844 }, "startCommand": "npm run dev", "pages": ["/"] },
-  "redPr": { "listCommand": "scripts/red_prs.sh" },
-  "routines": {
-    "sentryTriage": "sentry-triage",
-    "dependabotTriage": "dependabot-triage",
-    "monitoringSweep": "monitoring-sweep",
-    "posthogUxDiscovery": "posthog-ux-discovery",
-    "mobileReview": "mobile-review",
-    "factoryRetro": "factory-retro",
-    "redPrRepair": "red-pr-repair"
-  }
+  "redPr": { "agentBranchPrefix": "agent/", "commentAuthor": "my-routines-bot" },
+  "web": { "dir": "web", "viewport": { "width": 375, "height": 667 }, "auditCommand": "npm --prefix web run mobile:audit:local --" },
+  "pentest": { "target": "https://example.com" }
 }
 ```
 
-| Key | Required by | Meaning |
+| Key | Used by | Meaning |
 |---|---|---|
-| `ops.tools.errors` / `alerts` / `metrics` / `analytics` | see table | Full MCP tool name for each signal. Unavailable in the session counts as not configured. |
-| `ops.sweepQueries[]` | optional | Metric queries `monitoring-sweep` runs, flagged over `threshold`. |
-| `ops.dependabot.prCommand` | `dependabot-triage` | Prints open dependency PRs (number, title, CI state). |
-| `ops.dependabot.mergeCommand` | optional | Merges one PR; without it the skill only reports. |
-| `ops.postmortem.dir` | `postmortem` | Where documents are written. |
-| `ops.analytics.funnels` | optional | Funnel names to focus on. |
-| `ops.web.dir`, `viewport`, `startCommand` | `mobile-review` | Web app dir, `{width, height}`, dev-server command. `pages` optional. |
-| `ops.redPr.listCommand` | `red-pr-repair` | Prints PRs with failing checks (number, branch, check names). |
-| `ops.routines.*` | the runner | Routine name per skill, so a routine schedule can point at it. |
+| `ops.tools.*` | see table | An MCP tool: the full name or its tail, matched case-insensitively against the end of a session tool's name, so `get_alerts` matches `mcp__board__get_alerts`. Absent from the session counts as not configured. |
+| `ops.notesDir` | all, optional | Folder of `<skill>.md` notes: the repo's own tools, scripts, paths, thresholds and exceptions. The notes win on repo facts, the skill on procedure. |
+| `ops.sweepQueries[]` | `monitoring-sweep`, optional | `{name, query, threshold}` run through `ops.tools.metrics`. |
+| `ops.redPr.agentBranchPrefix` | `red-pr-repair` | Branch prefix of factory job PRs. `commentAuthor` (optional) marks the routine's own comments. |
+| `ops.web.dir`, `viewport` | `mobile-review` | The web app and the `{width, height}` to review at. `auditCommand` (optional) measures routes passed after it. |
+| `ops.pentest.target` | `prod-pentest` | The only origin it may probe. |
 
-Skills that need network (`dependabot-triage`, `red-pr-repair`) stop under
-`FACTORY_JOB`; the rest only use the configured MCP tools.
+## Notes, the integration layer
+
+The skills say what to do; the notes say where things are in this repo. A
+note is short, holds facts only (tool names, scripts, paths, labels, thresholds,
+what a signal means here), and never restates the skill's procedure. A skill
+without a note works from config alone.
+
+## Factory jobs
+
+In a factory job (`FACTORY_JOB`), GitHub is read through the wardcase
+credential route, `curl -fsS --noproxy '*' "$WARDCASE_PROXY/cred-gh/<path>"`,
+GET only. The routines file tasks there, and never push or open PRs.

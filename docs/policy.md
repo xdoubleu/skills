@@ -42,7 +42,5 @@ reads the PR); only typo and docs-only changes may auto-merge. Because consumers
 
 ## Open work
 
-1. Diff `ops-routines` against the repo-local originals (T-747); the originals are
-   not in this repo, so it needs a checkout of the consuming repo.
-2. In consumers, drop the unused third-party plugins and add the Renovate pin for
+1. In consumers, drop the unused third-party plugins and add the Renovate pin for
    `xdoubleu-skills` (see `inventory.md`).

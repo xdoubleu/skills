@@ -11,7 +11,7 @@ the source of truth, so `grep -r xdoubleu-skills` there.
 | git-task-flow | `task-worktree`, `ship-pr` | fresh worktree off main; rebase, push, PR, auto-merge, watch CI | none | `task-lifecycle` start/finish wrap these |
 | task-lifecycle | `start-task`, `finish-task`, `refine-task`, `refine-feature` | board-task flow, gates per area, Checks line | `.claude/repo.config.json` | `refine-task` vs `github-issue-triage:refine-issue` (board vs GitHub issues) |
 | github-issue-triage | `refine-issue`, `issue-triage` | single-issue refinement, bulk triage | `.claude/github-triage.config.json` | `refine-task`, `refine-feature` |
-| ops-routines | `sentry-triage`, `dependabot-triage`, `monitoring-sweep`, `postmortem`, `posthog-ux-discovery`, `mobile-review`, `factory-retro`, `red-pr-repair` | unattended ops routines | `ops` block of `.claude/repo.config.json` | `factory-retro` vs `session-retro`; `red-pr-repair` vs `finish-task` CI repair |
+| ops-routines | `sentry-triage`, `postmortem`, `monitoring-sweep`, `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`, `factory-retro`, `board-hygiene`, `prod-pentest` | ops routines, interactive or unattended | `ops` block of `.claude/repo.config.json` plus `ops.notesDir` notes | `factory-retro` vs `session-retro`; `red-pr-repair` vs `finish-task` CI repair |
 | session-retro | `session-retro` | per-session inefficiency retro | none | `factory-retro` (job-level, not session-level) |
 | git-cleanup | `git-cleanup`, SessionStart hook | prune merged worktrees/branches | none | none |
 | skill-lifecycle | `skill-placement-review` | project-local vs marketplace placement | none | none |
@@ -20,10 +20,6 @@ the source of truth, so `grep -r xdoubleu-skills` there.
 
 ## Known risks
 
-- **ops-routines are thin.** The eight skills are 15 lines each, written from task
-  descriptions and never diffed against the repo-local originals they replace (T-747).
-  Until that comparison is done, a consumer should keep its local copy next to the
-  marketplace one, not delete it.
 - **Skills that stop when unconfigured** (`ops-routines`) are safe by design; skills
   that bootstrap their config interactively (`refine-issue`) cannot run unattended.
 - **Harness coverage.** Hooks are Claude Code only. Only `doc-budgets` has an OpenCode

@@ -82,5 +82,13 @@
   "grilling": {
     "should": ["Grill me on this plan", "Stress-test my design before I build it"],
     "should_not": ["Write the implementation for this plan", "Summarize this document"]
+  },
+  "board-hygiene": {
+    "should": ["Tidy the factory board", "Run board hygiene and retire superseded cards"],
+    "should_not": ["Create a new board task for this bug", "Clean up merged git branches"]
+  },
+  "prod-pentest": {
+    "should": ["Pentest prod", "Run the weekly security routine against production"],
+    "should_not": ["Review this diff for security bugs", "Triage the Dependabot alerts"]
   }
 }

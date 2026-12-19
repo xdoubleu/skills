@@ -1,6 +1,6 @@
 {
   "name": "ops-routines",
-  "description": "Config-driven ops routine skills: sentry-triage, dependabot-triage, monitoring-sweep, postmortem, posthog-ux-discovery, mobile-review, factory-retro, red-pr-repair. Every tool name, path and routine name comes from .claude/repo.config.json.",
+  "description": "Ops routine skills for factory-board repos: sentry-triage, postmortem, monitoring-sweep, dependabot-triage, red-pr-repair, mobile-review, posthog-ux-discovery, factory-retro, board-hygiene, prod-pentest. Tools, paths and repo facts come from .claude/repo.config.json and the repo's per-skill notes.",
   "author": {
     "name": "xdoubleu"
   }
