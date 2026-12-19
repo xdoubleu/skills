@@ -9,7 +9,8 @@ defaults='{
     {"glob": "CLAUDE.md", "maxLines": 150}, {"glob": "*/CLAUDE.md", "maxLines": 150},
     {"glob": "docs/*.md", "maxLines": 450}
   ],
-  "pathCheck": ["AGENTS.md", "*/AGENTS.md", "CLAUDE.md", "*/CLAUDE.md"]
+  "pathCheck": ["AGENTS.md", "*/AGENTS.md", "CLAUDE.md", "*/CLAUDE.md"],
+  "commentDocRefs": {"exclude": ["*.md", "docs/*"]}
 }'
 repo_config=""
 for c in ${config_arg:-.agents/doc-budgets.json .claude/doc-budgets.json}; do

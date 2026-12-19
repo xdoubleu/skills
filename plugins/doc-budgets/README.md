@@ -1,12 +1,13 @@
 # doc-budgets
 
-Keeps docs short: per-file line and word budgets, banned and duplicate-numbered files, an added-comment-block limit, plus a dead-path check, run on
+Keeps docs short: per-file line and word budgets, banned and duplicate-numbered files, an added-comment-block limit, no doc pointers in code comments, plus a dead-path check, run on
 every edit (Claude Code hook, OpenCode port) and in CI.
 
 ## Config
 
 Built-in defaults need no config: every `AGENTS.md` and `CLAUDE.md` (any
-depth) gets 150 lines and a path check, every `docs/**/*.md` 450 lines. To
+depth) gets 150 lines and a path check, every `docs/**/*.md` 450 lines, and
+no code comment may point at a doc (`commentDocRefs`). To
 change them, add `.agents/doc-budgets.json` (or `.claude/doc-budgets.json`, or
 `--config FILE`); a key it sets replaces that default, so give the full list:
 
@@ -47,6 +48,10 @@ Optional keys (all independent; omit what you do not need):
   is against `BASE_REF` (default `origin/main`) plus untracked files, so
   existing comments never fail; `BASE_REF=HEAD` limits it to uncommitted
   changes. No resolvable base means no check.
+- `commentDocRefs`: on by default as `{"exclude": ["*.md", "docs/*"]}`. Fails
+  when a comment (`//`, `#`, `/*`, `*`, `--`, `<!--`) in a file not matched by
+  `exclude` names a `docs/…/*.md` path or `adr-NNNN`; strings and URLs pass.
+  Set `false` to turn it off.
 - `bannedFiles`: files matching `glob` must not exist; `message` is printed.
 - `uniqueNumbered`: two files matching a glob must not share the first digit
   run in their basename (duplicate ADR numbers).

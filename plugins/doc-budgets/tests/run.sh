@@ -105,5 +105,15 @@ printf 'a\nb\n' > AGENTS.md; check agents-dir-config 1 "$here/scripts/lint_docs.
 rm -r .agents
 printf 'build/\n' > mod/.gitignore; printf 'see `build/out.js`\n' > mod/AGENTS.md
 check path-doc-relative-ignored 0 "$here/scripts/lint_doc_paths.sh" mod/AGENTS.md
+# Doc pointers in code comments (default on).
+printf 'x := 1 // see docs/engineering/web.md\n' > ref.go; check comment-doc-ref 1 "$here/scripts/lint_docs.sh" ref.go
+printf '# per adr-0042\n' > ref.sh; check comment-adr-ref 1 "$here/scripts/lint_docs.sh" ref.sh
+printf ' * Hidden constraint (docs/x.md).\n' > ref.ts; check comment-block-ref 1 "$here/scripts/lint_docs.sh" ref.ts
+printf 'echo "publish first (docs/x.md)"\n' > ok-str.sh; check string-doc-ref-ok 0 "$here/scripts/lint_docs.sh" ok-str.sh
+printf '// https://example.com/docs/guide.md\n' > ok-url.go; check url-doc-ref-ok 0 "$here/scripts/lint_docs.sh" ok-url.go
+printf 'see docs/x.md\n' > ok-ref.md; check markdown-doc-ref-ok 0 "$here/scripts/lint_docs.sh" ok-ref.md
+mkdir -p .agents; echo '{"commentDocRefs":false}' > .agents/doc-budgets.json
+check comment-doc-ref-off 0 "$here/scripts/lint_docs.sh" ref.go
+rm -r .agents
 echo "doc-budgets tests: $pass passed, $failn failed"
 [ "$failn" -eq 0 ]
