@@ -13,7 +13,9 @@ Then, if `ops.notesDir` is set, read `<ops.notesDir>/red-pr-repair.md` when it e
 
 A red default branch blocks deploys, so it always goes first. Always run
 unattended, even when a human invokes this: every decision is "act, or
-comment why not", never a question.
+comment why not", never a question. As a factory routine it runs the moment
+CI fails (the factory App's `workflow_run` webhook); `monitoring-sweep`
+files tasks for PRs that stay red.
 
 **Scope (the only one; leave every other PR alone):**
 

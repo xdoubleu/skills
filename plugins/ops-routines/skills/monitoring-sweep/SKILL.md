@@ -29,15 +29,20 @@ The invoking prompt states the mode; the default is interactive.
 
 ## Steps
 
-1. **Pull every source.** If the notes name a gather script, run it first: it
-   prints a digest, and whatever it lists as unavailable was not read, which
-   is never the same as clean. Then:
+1. **Pull every source.** In a factory job, run `node <this skill's
+   directory>/gather.mjs` first: it calls every `ops.gather.mcp` tool and
+   GitHub and prints one digest. What it lists under `unavailable` was not
+   read, which is never the same as clean; the runner appends a `Routes:` line
+   to the outcome naming the proxy routes the job had. `context-use.mjs` (same
+   directory) prints this session's context-token use. Then:
    - **Alerts first:** `ops.tools.alerts`. A rule in `firing` is the ground
      truth for "something changed".
    - **Errors:** unresolved issues through `ops.tools.errors`, if
      configured, with each issue mapped to a registered repo. The notes say
-     which issue titles mean something other than a code bug (for example a
-     sandbox setup failure).
+     which issue titles mean something other than a code bug. A factory
+     `Factory job setup failed: <cause> (<repo>)` issue is a sandbox setup
+     failure (empty `node_modules`, unreachable registry, missing tool): its
+     count is jobs hit, and its workstream is the sandbox fix.
    - **GitHub:** red PRs and each head's check runs, the latest default-branch
      run, and open security alerts. Use `gh` interactively, or
      `curl -fsS --noproxy '*' "$WARDCASE_PROXY/cred-gh/<path>"` (GET only)
@@ -46,7 +51,8 @@ The invoking prompt states the mode; the default is interactive.
      over its threshold, plus the extra tools the notes list (storage
      orphans, slow transactions).
 2. **Error resolution backstop.** For each unresolved error id, search the
-   board with `board.listTasks` (the notes give the query form). A task in
+   board with `board.listTasks` (factory: `signal: "<tracker>:<id>"`, which
+   matches task bodies and comments). A task in
    Done or Testing means the fix shipped:
    - last seen more than 3 days ago: the error stopped, so leave it for the
      tracker to resolve;
@@ -62,7 +68,8 @@ The invoking prompt states the mode; the default is interactive.
    - **A lingering PR** is a workstream filed as a task: an open PR in
      `red-pr-repair`'s scope that has been red or stuck (conflict, behind,
      pending, or green with auto-merge unarmed) for over 6 hours, with no
-     open task and no routine comment on its head SHA. If it has either, only
+     open task and no routine comment (by
+     `ops.redPr.commentAuthor`) on its head SHA. If it has either, only
      mention it. Same-shaped failing PRs make one workstream.
    - Each breaching perf signal is one workstream.
    - Security alerts go to `dependabot-triage` as one batch.

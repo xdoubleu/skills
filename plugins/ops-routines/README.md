@@ -39,6 +39,11 @@ OpenCode: `npx skills add xdoubleu/skills -a opencode --skill <name> …`.
     "analytics": "posthog__exec"
   },
   "sweepQueries": [{ "name": "api 5xx rate", "query": "sum(rate(http_5xx[5m]))", "threshold": 1 }],
+  "gather": { "mcp": [
+    { "route": "/mcp", "calls": [{ "key": "alerts", "tool": "get_alerts" }] },
+    { "route": "/mcp-sentry", "calls": [{ "key": "errors", "tool": "search_issues",
+      "args": { "naturalLanguageQuery": "is:unresolved", "limit": 25 } }] }
+  ] },
   "redPr": { "agentBranchPrefix": "agent/", "commentAuthor": "my-routines-bot" },
   "web": { "dir": "web", "viewport": { "width": 375, "height": 667 }, "auditCommand": "npm --prefix web run mobile:audit:local --" },
   "pentest": { "target": "https://example.com" }
@@ -50,6 +55,7 @@ OpenCode: `npx skills add xdoubleu/skills -a opencode --skill <name> …`.
 | `ops.tools.*` | see table | An MCP tool: the full name or its tail, matched case-insensitively against the end of a session tool's name, so `get_alerts` matches `mcp__board__get_alerts`. Absent from the session counts as not configured. |
 | `ops.notesDir` | all, optional | Folder of `<skill>.md` notes: the repo's own tools, scripts, paths, thresholds and exceptions. The notes win on repo facts, the skill on procedure. |
 | `ops.sweepQueries[]` | `monitoring-sweep`, optional | `{name, query, threshold}` run through `ops.tools.metrics`. |
+| `ops.gather.mcp[]` | `monitoring-sweep`, optional | `{route, calls: [{key, tool, args?, path?}]}`: what `gather.mjs` calls on each factory proxy route; `path` picks a field of the result before it is shortened. |
 | `ops.redPr.agentBranchPrefix` | `red-pr-repair` | Branch prefix of factory job PRs. `commentAuthor` (optional) marks the routine's own comments. |
 | `ops.web.dir`, `viewport` | `mobile-review` | The web app and the `{width, height}` to review at. `auditCommand` (optional) measures routes passed after it. |
 | `ops.pentest.target` | `prod-pentest` | The only origin it may probe. |
