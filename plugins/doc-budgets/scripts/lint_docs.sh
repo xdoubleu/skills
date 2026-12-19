@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2034,SC2154 # config_arg and config are shared with config.sh
 # Enforce the doc-budgets config: per-file line/word budgets, banned files,
 # unique numbered files and the added-comment-block limit.
 # Usage: lint_docs.sh [--config FILE] [FILE...]
@@ -6,18 +7,19 @@
 # Run from (or with CWD inside) the consuming repo. Exit 1 on any violation.
 set -euo pipefail
 
-config=".claude/doc-budgets.json"
+config_arg="" # read by config.sh
 files=()
 while [ $# -gt 0 ]; do
   case "$1" in
-    --config) config="$2"; shift 2 ;;
+    --config) config_arg="$2"; shift 2 ;;
     *) files+=("$1"); shift ;;
   esac
 done
 
 root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 cd "$root"
-[ -f "$config" ] || { echo "doc-budgets: no config at $config" >&2; exit 0; }
+# shellcheck source=config.sh
+. "$(dirname "${BASH_SOURCE[0]}")/config.sh"
 
 all=$(git ls-files --cached --others --exclude-standard 2>/dev/null || find . -type f | sed 's|^\./||')
 if [ ${#files[@]} -eq 0 ]; then

@@ -94,5 +94,16 @@ check path-bare-on-missing 1 pcheck 'see `gone.go`'
 check path-bare-on-suffix 0 pcheck 'see `m.go`'
 mkdir -p "$tmp/bare" && (cd "$tmp/bare" && git init -q .) && printf "a\nb\nc\nd\n" > "$tmp/bare/long.md"
 check hook-no-config 0 bash -c "echo '{\"tool_input\":{\"file_path\":\"$tmp/bare/long.md\"}}' | CLAUDE_PROJECT_DIR=$tmp/bare $here/scripts/post-edit-lint-docs.sh"
+# Built-in defaults: no config needed for instruction files.
+rm -f .claude/doc-budgets.json
+seq 1 150 > AGENTS.md; check default-agents-ok 0 "$here/scripts/lint_docs.sh" AGENTS.md
+seq 1 151 > AGENTS.md; check default-agents-over 1 "$here/scripts/lint_docs.sh" AGENTS.md
+mkdir -p mod; seq 1 151 > mod/AGENTS.md; check default-nested-over 1 "$here/scripts/lint_docs.sh" mod/AGENTS.md
+printf 'see `src/gone.go`\n' > AGENTS.md; check default-pathcheck 1 "$here/scripts/lint_doc_paths.sh" AGENTS.md
+mkdir -p .agents; echo '{"budgets":[{"glob":"AGENTS.md","maxLines":1}]}' > .agents/doc-budgets.json
+printf 'a\nb\n' > AGENTS.md; check agents-dir-config 1 "$here/scripts/lint_docs.sh" AGENTS.md
+rm -r .agents
+printf 'build/\n' > mod/.gitignore; printf 'see `build/out.js`\n' > mod/AGENTS.md
+check path-doc-relative-ignored 0 "$here/scripts/lint_doc_paths.sh" mod/AGENTS.md
 echo "doc-budgets tests: $pass passed, $failn failed"
 [ "$failn" -eq 0 ]

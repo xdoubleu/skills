@@ -16,7 +16,7 @@ the source of truth, so `grep -r xdoubleu-skills` there.
 | git-cleanup | `git-cleanup`, SessionStart hook | prune merged worktrees/branches | none | none |
 | skill-lifecycle | `skill-placement-review` | project-local vs marketplace placement | none | none |
 | session-hygiene | `setup-statusline`, hooks | status line, compact nudges | none | none |
-| doc-budgets | PostToolUse hook, OpenCode port, CI scripts | per-file line budgets, dead-path check | `.claude/doc-budgets.json` | none |
+| doc-budgets | PostToolUse hook, OpenCode port, CI scripts | per-file line budgets, dead-path check | built-in defaults; optional `.agents/doc-budgets.json` | none |
 
 ## Known risks
 

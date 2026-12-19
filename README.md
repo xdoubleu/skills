@@ -101,7 +101,7 @@ this repo — see `plugins/skill-lifecycle`.
 - **grilling** — vendored, unmodified copy of Matt Pocock's `grilling` skill (MIT;
   licence and source commit in `plugins/grilling/`).
 - **doc-budgets** — per-file line budgets and a dead-path check for docs,
-  configured by `.claude/doc-budgets.json`; `PostToolUse` hook, OpenCode port
+  with built-in defaults (optional `.agents/doc-budgets.json`); `PostToolUse` hook, OpenCode port
   and CI scripts (tag `doc-budgets-vX.Y.Z`). See `plugins/doc-budgets/README.md`.
 
 See `docs/inventory.md` for who uses what and `docs/policy.md` for the quality gates and versioning policy.

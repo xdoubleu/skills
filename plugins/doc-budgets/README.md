@@ -5,7 +5,10 @@ every edit (Claude Code hook, OpenCode port) and in CI.
 
 ## Config
 
-A consuming repo needs only `.claude/doc-budgets.json`:
+Built-in defaults need no config: every `AGENTS.md` and `CLAUDE.md` (any
+depth) gets 150 lines and a path check, every `docs/**/*.md` 450 lines. To
+change them, add `.agents/doc-budgets.json` (or `.claude/doc-budgets.json`, or
+`--config FILE`); a key it sets replaces that default, so give the full list:
 
 ```json
 {
@@ -48,7 +51,7 @@ Optional keys (all independent; omit what you do not need):
 - `uniqueNumbered`: two files matching a glob must not share the first digit
   run in their basename (duplicate ADR numbers).
 - Path check accuracy: fenced code blocks are skipped; `{a,b}` groups are
-  expanded; git-ignored paths pass; a path also passes when it is a suffix of
+  expanded; git-ignored paths pass (relative to the root or the doc); a path also passes when it is a suffix of
   a repo file (subtree-relative). Only tokens under a top-level repo dir or
   ending in a known extension (`pathExtensions`, default md sh go json yml
   yaml toml js ts tsx sql nix py html css txt) are checked. Bare names
@@ -56,7 +59,6 @@ Optional keys (all independent; omit what you do not need):
 - Historical opt-out: a line ending in `<!-- historical -->` and lines
   starting `- Affects (historical):` are skipped by the path check.
 
-No config means no checks.
 
 ## Writing standard
 

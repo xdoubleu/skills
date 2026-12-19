@@ -44,7 +44,7 @@
     },
     {
       "name": "doc-budgets",
-      "description": "Doc-budget check: per-file line budgets and a dead-path check for docs, config-driven via .claude/doc-budgets.json, as an edit hook, an OpenCode port and CI-runnable scripts.",
+      "description": "Doc-budget check: per-file line budgets and a dead-path check for docs, with built-in defaults and an optional .agents/doc-budgets.json, as an edit hook, an OpenCode port and CI-runnable scripts.",
       "source": "./plugins/doc-budgets",
       "category": "workflow"
     },
