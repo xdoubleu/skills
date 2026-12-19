@@ -30,4 +30,14 @@ mv .claude/repo.config.json .claude/x; mkdir .agents; echo '{}' > .agents/repo.j
 expect 2 "git push"
 rm -r .agents .claude
 expect 0 "git push"
+# The repo the command targets is checked, not the shell's.
+mkdir other && (cd other && git init -q . && git -c user.email=t@t -c user.name=t commit -q --allow-empty -m one && mkdir .agents && echo '{}' > .agents/repo.json)
+mkdir .agents && echo '{}' > .agents/repo.json
+expect 2 "git -C other push"
+expect 2 "cd other && git push"
+(cd other && sh "$here/scripts/dod-mark.sh" >/dev/null)
+expect 0 "git -C other push"
+expect 0 "cd other && git push origin main"
+expect 0 "cd $tmp/other && git push"
+expect 2 "git push"
 echo "dod-gate: ok"
