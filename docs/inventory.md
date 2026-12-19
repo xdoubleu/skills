@@ -1,6 +1,6 @@
 # Inventory
 
-Five plugins, 19 skills. Consumers are the repos and harnesses that install them:
+Six plugins, 19 skills. Consumers are the repos and harnesses that install them:
 `wardcase` (via its `[[marketplace]]` config, which feeds every harness and every
 unattended factory job), `tools.xdoubleu.com`, and device configs (floating
 `xdoubleu-skills`). Per-repo usage is not recorded here; the consumer's own config is
@@ -9,7 +9,8 @@ the source of truth, so `grep -r xdoubleu-skills` there.
 | Plugin | Skills / hooks | What it does | Config it reads | Overlaps |
 |---|---|---|---|---|
 | task-lifecycle | `dod`, `start-task`, `finish-task`, `refine-task`, `refine-feature`, `task-worktree`, `ship-pr`, `git-cleanup` (+ SessionStart and PreToolUse hooks) | board-task flow, gates per area, Checks line; worktree, PR, CI watch; prune merged branches | `.claude/repo.config.json` (`start`/`finish`/`refine` only) | `finish-task` CI repair vs `red-pr-repair` |
-| agent-hygiene | `session-retro`, `skill-placement-review`, `setup-statusline`, hooks | per-session retro, skill placement, status line, compact nudges | none | `session-retro` vs `factory-retro` (session, not job) |
+| agent-hygiene | `session-retro`, `skill-placement-review`, hooks | per-session retro, skill placement, compact nudges | none | `session-retro` vs `factory-retro` (session, not job) |
+| statusline | `setup-statusline` (+ SessionStart hook) | status line: model, context, limits, repo, session worktrees, stale-marketplace badge | none | none |
 | ops-routines | `sentry-triage`, `postmortem`, `monitoring-sweep`, `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`, `factory-retro`, `board-hygiene`, `prod-pentest` | ops routines, interactive or unattended | `ops` block of `.claude/repo.config.json` plus the repo's `AGENTS.md` files | `factory-retro` vs `session-retro`; `red-pr-repair` vs `finish-task` CI repair |
 | doc-budgets | PostToolUse hook, OpenCode port, CI scripts | per-file line budgets, dead-path check | built-in defaults; optional `.agents/doc-budgets.json` | none |
 
