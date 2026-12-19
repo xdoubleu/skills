@@ -1,28 +1,30 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2034,SC2154 # config_arg and config are shared with config.sh
 # Fail when a doc names a repo path in backticks that does not exist.
 # Checks files matched by the config's "pathCheck" globs (default: none).
 # A backticked token is a path when it has no spaces, wildcards, URLs or
 # placeholders (<>$), and either starts with a top-level repo dir or ends in a
 # known extension ("pathExtensions"). {a,b} groups are expanded. A path exists
-# when it is relative to the repo root or the doc, git-ignored, or a suffix of
+# when it is relative to the repo root or the doc, git-ignored (either way), or a suffix of
 # a repo file (subtree-relative). Bare names (no "/") are checked only with
 # "pathBareNames": true. Skipped: fenced code blocks, lines ending in the
 # `<!-- historical -->` marker, "- Affects (historical):" lines, "pathIgnore".
 # Usage: lint_doc_paths.sh [--config FILE] [FILE...]
 set -euo pipefail
 
-config=".claude/doc-budgets.json"
+config_arg="" # read by config.sh
 files=()
 while [ $# -gt 0 ]; do
   case "$1" in
-    --config) config="$2"; shift 2 ;;
+    --config) config_arg="$2"; shift 2 ;;
     *) files+=("$1"); shift ;;
   esac
 done
 
 root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 cd "$root"
-[ -f "$config" ] || { echo "doc-budgets: no config at $config" >&2; exit 0; }
+# shellcheck source=config.sh
+. "$(dirname "${BASH_SOURCE[0]}")/config.sh"
 
 globs=$(jq -r '.pathCheck[]? ' "$config")
 [ -n "$globs" ] || exit 0
@@ -52,6 +54,7 @@ expand() {
 exists() { # path, doc
   [ -e "$1" ] || [ -e "$(dirname "$2")/$1" ] && return 0
   git check-ignore -q -- "$1" 2>/dev/null && return 0
+  git check-ignore -q -- "$(dirname "$2")/$1" 2>/dev/null && return 0
   local p=${1%/}
   grep -qF -- "/$p" <<< "$all" && return 0
   grep -q -- "^$(printf '%s' "$p" | sed 's/[][\.^$*+?(){}|/]/\\&/g')" <<< "$all" && return 0

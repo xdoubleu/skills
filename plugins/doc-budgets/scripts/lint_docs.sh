@@ -1,23 +1,26 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2034,SC2154 # config_arg and config are shared with config.sh
 # Enforce the doc-budgets config: per-file line/word budgets, banned files,
-# unique numbered files and the added-comment-block limit.
+# unique numbered files, the added-comment-block limit and doc pointers in
+# code comments.
 # Usage: lint_docs.sh [--config FILE] [FILE...]
 # With no FILEs, checks every tracked or untracked (not ignored) file.
 # Run from (or with CWD inside) the consuming repo. Exit 1 on any violation.
 set -euo pipefail
 
-config=".claude/doc-budgets.json"
+config_arg="" # read by config.sh
 files=()
 while [ $# -gt 0 ]; do
   case "$1" in
-    --config) config="$2"; shift 2 ;;
+    --config) config_arg="$2"; shift 2 ;;
     *) files+=("$1"); shift ;;
   esac
 done
 
 root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 cd "$root"
-[ -f "$config" ] || { echo "doc-budgets: no config at $config" >&2; exit 0; }
+# shellcheck source=config.sh
+. "$(dirname "${BASH_SOURCE[0]}")/config.sh"
 
 all=$(git ls-files --cached --others --exclude-standard 2>/dev/null || find . -type f | sed 's|^\./||')
 if [ ${#files[@]} -eq 0 ]; then
@@ -132,5 +135,28 @@ if [ -n "$cmax" ]; then
       done <<< "$long"
     done
   fi
+fi
+
+# Doc pointers in code comments: a comment never sends the reader to a doc
+# (a docs/...md path or an ADR number); it states the constraint itself.
+if [ "$(jq -r '.commentDocRefs // false | type' "$config")" = object ]; then
+  rexcl=$(jq -r '.commentDocRefs.exclude[]?' "$config")
+  for f in "${files[@]}"; do
+    f=${f#"$root"/}
+    [ -f "$f" ] || continue
+    matches_any "$f" "$rexcl" && continue
+    grep -qIE 'docs/|adr-[0-9]' "$f" 2>/dev/null || continue
+    hits=$(awk '
+      match($0, /(^|[ \t])(\/\/|#|\/\*|\*|--|<!--)( |$)/) {
+        if (substr($0, RSTART) ~ /^[ \t]*#!/) next
+        c = substr($0, RSTART + RLENGTH)
+        if (c ~ /(^|[^\/A-Za-z0-9._-])docs\/[^ )]*\.md/ || c ~ /adr-[0-9][0-9][0-9][0-9]/) print NR
+      }' "$f")
+    while IFS= read -r l; do
+      [ -n "$l" ] || continue
+      echo "doc-budgets: $f:$l: a comment points at a doc; state the constraint instead" >&2
+      fail=1
+    done <<< "$hits"
+  done
 fi
 exit $fail

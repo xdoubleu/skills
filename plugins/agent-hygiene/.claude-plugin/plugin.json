@@ -1,0 +1,7 @@
+{
+  "name": "agent-hygiene",
+  "description": "Keeps agent sessions and skills healthy: session-retro (find a session's inefficiencies and ship the smallest fix), skill-placement-review (project skill or marketplace), and the status line.",
+  "author": {
+    "name": "xdoubleu"
+  }
+}

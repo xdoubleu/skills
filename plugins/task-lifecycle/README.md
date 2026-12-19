@@ -12,7 +12,8 @@ There is no GitHub-issue mode.
 | `refine-task` | `grilling` | Grill one task's scope, then write its body/labels/priority. |
 | `refine-feature` | `grilling` | Same for a feature: slice it into tasks that each fit one job. |
 
-Install `git-task-flow`, `session-retro` and `grilling` (the vendored
+It also ships the git steps the skills wrap (`task-worktree`, `ship-pr`) and
+`git-cleanup`. Install `agent-hygiene` (for `session-retro`) and `grilling` (the vendored
 `grilling@xdoubleu-skills` plugin, not the third-party `mattpocock-skills`) alongside
 this plugin. OpenCode: `npx skills add xdoubleu/skills -a opencode --skill start-task --skill finish-task --skill refine-task --skill refine-feature`.
 
@@ -49,7 +50,6 @@ this plugin. OpenCode: `npx skills add xdoubleu/skills -a opencode --skill start
       }
     }
   ],
-  "prWaitCommand": "scripts/pr_wait.sh",
   "factory": { "finishCommand": "make factory/finish" }
 }
 ```
@@ -64,7 +64,7 @@ this plugin. OpenCode: `npx skills add xdoubleu/skills -a opencode --skill start
 | `priorityRule` | yes | One line telling `refine-*` how to choose p0/p1/p2. |
 | `areas[]` | yes | One entry per changed area: `name`, `paths` (globs), `gates`. |
 | `areas[].gates` | yes | Command per gate: `lint`, `test`, `coverage`, `build`, `docs`. Omit a gate the area lacks; a listed gate always runs. |
-| `prWaitCommand` | yes (outside factory jobs) | Command that blocks until the PR's CI is green or fails. |
+| `prWaitCommand` | no | Overrides the bundled `scripts/pr_wait.sh <pr> [merged\|mergeable]`, which waits for the PR's checks, then its merge. |
 | `factory.finishCommand` | no | Single command that runs every gate offline and prints the `Checks:` line. If absent, the skill runs each area's gates itself. |
 
 A missing file, invalid JSON, or a missing required key stops the skill with
@@ -74,7 +74,7 @@ never guesses a default for a required key.
 ## Factory jobs
 
 When `FACTORY_JOB` is set, `finish-task` runs the gates offline, never calls
-`gh` or `prWaitCommand`, and does not push: it commits, writes the outcome to
+`gh` or the PR wait, and does not push: it commits, writes the outcome to
 `$FACTORY_OUTCOME_PATH` (first line = PR title) and ends it with a single
 `Checks: lint=pass, test=pass, ...` line the runner parses.
 

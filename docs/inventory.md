@@ -1,6 +1,6 @@
 # Inventory
 
-Nine plugins, 20 skills. Consumers are the repos and harnesses that install them:
+Five plugins, 19 skills. Consumers are the repos and harnesses that install them:
 `wardcase` (via its `[[marketplace]]` config, which feeds every harness and every
 unattended factory job), `tools.xdoubleu.com`, and device configs (floating
 `xdoubleu-skills`). Per-repo usage is not recorded here; the consumer's own config is
@@ -8,24 +8,14 @@ the source of truth, so `grep -r xdoubleu-skills` there.
 
 | Plugin | Skills / hooks | What it does | Config it reads | Overlaps |
 |---|---|---|---|---|
-| git-task-flow | `task-worktree`, `ship-pr` | fresh worktree off main; rebase, push, PR, auto-merge, watch CI | none | `task-lifecycle` start/finish wrap these |
-| task-lifecycle | `start-task`, `finish-task`, `refine-task`, `refine-feature` | board-task flow, gates per area, Checks line | `.claude/repo.config.json` | `refine-task` vs `github-issue-triage:refine-issue` (board vs GitHub issues) |
-| github-issue-triage | `refine-issue`, `issue-triage` | single-issue refinement, bulk triage | `.claude/github-triage.config.json` | `refine-task`, `refine-feature` |
-| ops-routines | `sentry-triage`, `dependabot-triage`, `monitoring-sweep`, `postmortem`, `posthog-ux-discovery`, `mobile-review`, `factory-retro`, `red-pr-repair` | unattended ops routines | `ops` block of `.claude/repo.config.json` | `factory-retro` vs `session-retro`; `red-pr-repair` vs `finish-task` CI repair |
-| session-retro | `session-retro` | per-session inefficiency retro | none | `factory-retro` (job-level, not session-level) |
-| git-cleanup | `git-cleanup`, SessionStart hook | prune merged worktrees/branches | none | none |
-| skill-lifecycle | `skill-placement-review` | project-local vs marketplace placement | none | none |
-| session-hygiene | `setup-statusline`, hooks | status line, compact nudges | none | none |
-| doc-budgets | PostToolUse hook, OpenCode port, CI scripts | per-file line budgets, dead-path check | `.claude/doc-budgets.json` | none |
+| task-lifecycle | `start-task`, `finish-task`, `refine-task`, `refine-feature`, `task-worktree`, `ship-pr`, `git-cleanup` (+ SessionStart hook) | board-task flow, gates per area, Checks line; worktree, PR, CI watch; prune merged branches | `.claude/repo.config.json` (`start`/`finish`/`refine` only) | `finish-task` CI repair vs `red-pr-repair` |
+| agent-hygiene | `session-retro`, `skill-placement-review`, `setup-statusline`, hooks | per-session retro, skill placement, status line, compact nudges | none | `session-retro` vs `factory-retro` (session, not job) |
+| ops-routines | `sentry-triage`, `postmortem`, `monitoring-sweep`, `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`, `factory-retro`, `board-hygiene`, `prod-pentest` | ops routines, interactive or unattended | `ops` block of `.claude/repo.config.json` plus the repo's `AGENTS.md` files | `factory-retro` vs `session-retro`; `red-pr-repair` vs `finish-task` CI repair |
+| doc-budgets | PostToolUse hook, OpenCode port, CI scripts | per-file line budgets, dead-path check | built-in defaults; optional `.agents/doc-budgets.json` | none |
 
 ## Known risks
 
-- **ops-routines are thin.** The eight skills are 15 lines each, written from task
-  descriptions and never diffed against the repo-local originals they replace (T-747).
-  Until that comparison is done, a consumer should keep its local copy next to the
-  marketplace one, not delete it.
-- **Skills that stop when unconfigured** (`ops-routines`) are safe by design; skills
-  that bootstrap their config interactively (`refine-issue`) cannot run unattended.
+- **Skills that stop when unconfigured** (`ops-routines`) are safe by design.
 - **Harness coverage.** Hooks are Claude Code only. Only `doc-budgets` has an OpenCode
   port; every other plugin's hooks do nothing under OpenCode. Skills reach OpenCode via
   `npx skills add`.
