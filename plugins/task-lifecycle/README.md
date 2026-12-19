@@ -71,7 +71,7 @@ this plugin. OpenCode: `npx skills add xdoubleu/skills -a opencode --skill start
 | `areas[].gates` | yes | Command per gate: `lint`, `test`, `coverage`, `build`, `docs`. Omit a gate the area lacks; a listed gate always runs. |
 | `dod.commands` | no | Repo-wide commands `dod` runs after the area gates (e.g. the repo's full local CI). |
 | `dod.ciOnly` | no | CI checks no local command covers; `dod` lists them as `not run` so a local pass is not mistaken for full coverage. |
-| `autoMerge` | no | `never`: agents never arm auto-merge or merge; every PR waits for the owner's review (a hook blocks `gh pr merge`). Absent: `ship-pr`'s size rule decides. |
+| `autoMerge` | no | `never`: agents never arm auto-merge or merge; every PR waits for the owner's review. Absent: `ship-pr`'s size rule decides. |
 | `prWaitCommand` | no | Overrides the bundled `scripts/pr_wait.sh <pr> [merged\|mergeable]`, which waits for the PR's checks, then its merge. |
 | `factory.finishCommand` | no | Single command that runs every gate offline and prints the `Checks:` line. If absent, the skill runs each area's gates itself. |
 
@@ -81,7 +81,7 @@ never guesses a default for a required key.
 
 ## Enforcement
 
-`hooks/hooks.json` adds a `PreToolUse` hook on Bash. In a repo with `.agents/repo.json` (or the legacy `.claude/repo.config.json`) it blocks `git push` and `gh pr create` unless `HEAD` carries the stamp `dod` writes to `.git/dod-pass`; any new commit invalidates it. It is off under `FACTORY_JOB`. A second hook blocks `gh pr merge` when the config sets `"autoMerge": "never"`.
+`hooks/hooks.json` adds a `PreToolUse` hook on Bash. In a repo with `.agents/repo.json` (or the legacy `.claude/repo.config.json`) it blocks `git push` and `gh pr create` unless `HEAD` carries the stamp `dod` writes to `.git/dod-pass`; any new commit invalidates it. It is off under `FACTORY_JOB`.
 
 ## Factory jobs
 

@@ -31,19 +31,3 @@ expect 2 "git push"
 rm -r .agents .claude
 expect 0 "git push"
 echo "dod-gate: ok"
-
-# automerge-gate.sh blocks agent merges when the repo config says autoMerge: never.
-git init -q merge && cd merge
-mg() { printf '{"tool_input":{"command":"%s"}}' "$1" | sh "$here/scripts/automerge-gate.sh" 2>/dev/null; }
-mexpect() { local code=0; mg "$2" || code=$?; [ "$code" = "$1" ] || { echo "FAIL: automerge '$2' exit $code, want $1" >&2; exit 1; }; }
-mexpect 0 "gh pr merge --auto --squash"
-mkdir .agents && echo '{"autoMerge":"small"}' > .agents/repo.json
-mexpect 0 "gh pr merge --auto --squash"
-echo '{"autoMerge":"never"}' > .agents/repo.json
-mexpect 2 "gh pr merge --auto --squash"
-mexpect 2 "gh pr create --fill && gh pr merge 12 --squash"
-mexpect 2 "gh -R o/r pr merge 12"
-mexpect 0 "gh pr create --fill"
-mexpect 0 "gh pr view 12"
-FACTORY_JOB=1 mexpect 2 "gh pr merge --auto"
-echo "automerge-gate: ok"

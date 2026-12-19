@@ -60,7 +60,7 @@ a bare `#123` or "Related to #123" leaves it open even after merge.
 
 If `.claude/repo.config.json` (or `.agents/repo.json`) sets `"autoMerge": "never"`,
 never arm auto-merge and never merge: open a non-draft PR, wait for `mergeable`
-in step 3, and hand it to the owner for review. A hook blocks `gh pr merge` there.
+in step 3, and hand it to the owner for review.
 
 Otherwise, whether a change is safe to auto-merge is repo-specific — the calling
 context (a project's own finish-task-style skill or CLAUDE.md) should supply
