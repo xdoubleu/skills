@@ -1,6 +1,6 @@
 #!/bin/sh
 # PreToolUse hook: block `git push` / `gh pr create` unless HEAD carries a dod stamp.
-# Active only in repos with .agents/repo.json (or the legacy .claude/repo.config.json); never in factory jobs.
+# Active only in repos with .agents/repo.json; never in factory jobs.
 input=$(cat)
 [ -z "${FACTORY_JOB:-}" ] || exit 0
 cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // empty' 2>/dev/null) || exit 0
@@ -14,7 +14,7 @@ dir=$(printf '%s' "$cmd" | grep -Eo 'git[[:space:]]+-C[[:space:]]+[^[:space:];&|
 case "$dir" in "~") dir=$HOME ;; "~/"*) dir="$HOME/${dir#"~/"}" ;; esac
 [ -z "$dir" ] || cd "$dir" 2>/dev/null || true
 root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
-[ -f "$root/.agents/repo.json" ] || [ -f "$root/.claude/repo.config.json" ] || exit 0
+[ -f "$root/.agents/repo.json" ] || exit 0
 stamp=$(git rev-parse --git-path dod-pass)
 if [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$(git rev-parse HEAD)" ]; then
   exit 0

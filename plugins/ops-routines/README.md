@@ -2,7 +2,7 @@
 
 Ops routine skills for a repo whose tasks live on the factory board. They run
 interactively, or unattended as the factory's scheduled routines. No skill names
-a repo, app, path or tool: it all comes from `.claude/repo.config.json` (the
+a repo, app, path or tool: it all comes from `.agents/repo.json` (the
 file `task-lifecycle` reads; this plugin adds the `ops` block and
 `board.listRoutines`) and from the repo's own `AGENTS.md` files and docs.
 
@@ -22,7 +22,7 @@ file `task-lifecycle` reads; this plugin adds the `ops` block and
 
 All of them also need `repoId` and the `board.*` tools they call (see the
 `task-lifecycle` README), and they file through `refine-task`. A skill whose keys
-or tools are missing says `repo.config.json: missing key "<path>"` and stops.
+or tools are missing says `repo.json: missing key "<path>"` and stops.
 OpenCode: `npx skills add xdoubleu/skills -a opencode --skill <name> …`.
 
 ## Config

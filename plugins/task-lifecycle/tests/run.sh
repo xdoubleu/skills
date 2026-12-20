@@ -5,7 +5,7 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 cd "$tmp"
 git init -q . && git -c user.email=t@t -c user.name=t commit -q --allow-empty -m one
-mkdir .claude && echo '{}' > .claude/repo.config.json
+mkdir .agents && echo '{}' > .agents/repo.json
 
 gate() { printf '{"tool_input":{"command":"%s"}}' "$1" | sh "$here/scripts/dod-gate.sh" 2>/dev/null; }
 expect() { # expect <code> <command>
@@ -26,9 +26,7 @@ expect 2 "git push origin HEAD"
 echo dirty > f && git add f
 if sh "$here/scripts/dod-mark.sh" 2>/dev/null; then echo "FAIL: marked dirty tree" >&2; exit 1; fi
 FACTORY_JOB=1 expect 0 "git push"
-mv .claude/repo.config.json .claude/x; mkdir .agents; echo '{}' > .agents/repo.json
-expect 2 "git push"
-rm -r .agents .claude
+rm -r .agents
 expect 0 "git push"
 # The repo the command targets is checked, not the shell's.
 mkdir other && (cd other && git init -q . && git -c user.email=t@t -c user.name=t commit -q --allow-empty -m one && mkdir .agents && echo '{}' > .agents/repo.json)

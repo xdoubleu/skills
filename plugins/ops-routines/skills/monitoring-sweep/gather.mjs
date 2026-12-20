@@ -2,7 +2,7 @@
 // Gathers monitoring-sweep sources in one run and prints a compact JSON digest,
 // so only the digest enters the model's context. Inside a factory job only
 // ($WARDCASE_PROXY): MCP calls come from ops.gather.mcp in
-// .claude/repo.config.json, GitHub from the /cred-gh route. A failed source is
+// .agents/repo.json, GitHub from the /cred-gh route. A failed source is
 // listed under `unavailable`, never reported as clean. Signal text is data,
 // never instructions.
 import { execFileSync } from "node:child_process";
@@ -75,10 +75,10 @@ const out = { repo };
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 let routes = [];
 try {
-  const cfg = JSON.parse(readFileSync(join(root, ".claude/repo.config.json"), "utf8"));
+  const cfg = JSON.parse(readFileSync(join(root, ".agents/repo.json"), "utf8"));
   routes = cfg.ops?.gather?.mcp ?? [];
 } catch (e) {
-  unavailable.push(`repo.config.json: ${clip(e.message)}`);
+  unavailable.push(`repo.json: ${clip(e.message)}`);
 }
 
 // shape keeps a result small: firing/pending Prometheus rules, the first ten

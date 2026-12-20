@@ -26,13 +26,13 @@
     },
     {
       "name": "task-lifecycle",
-      "description": "Task flow for factory-board repos: start-task, finish-task, refine-task, refine-feature, the git steps they wrap (task-worktree, ship-pr) and git-cleanup (SessionStart hook pruning merged worktrees and branches). Repo specifics come from .claude/repo.config.json.",
+      "description": "Task flow for factory-board repos: start-task, finish-task, refine-task, refine-feature, the git steps they wrap (task-worktree, ship-pr) and git-cleanup (SessionStart hook pruning merged worktrees and branches). Repo specifics come from .agents/repo.json.",
       "source": "./plugins/task-lifecycle",
       "category": "workflow"
     },
     {
       "name": "ops-routines",
-      "description": "Ops routine skills for factory-board repos: sentry-triage, postmortem, monitoring-sweep, dependabot-triage, red-pr-repair, mobile-review, posthog-ux-discovery, factory-retro, board-hygiene, prod-pentest. Tools, paths and repo facts come from .claude/repo.config.json and the repo's AGENTS.md files.",
+      "description": "Ops routine skills for factory-board repos: sentry-triage, postmortem, monitoring-sweep, dependabot-triage, red-pr-repair, mobile-review, posthog-ux-discovery, factory-retro, board-hygiene, prod-pentest. Tools, paths and repo facts come from .agents/repo.json and the repo's AGENTS.md files.",
       "source": "./plugins/ops-routines",
       "category": "workflow"
     },

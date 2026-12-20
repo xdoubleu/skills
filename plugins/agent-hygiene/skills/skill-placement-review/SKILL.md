@@ -70,7 +70,7 @@ don't force a split that isn't there yet.)
 be config-driven (read a small JSON/YAML file at a conventional path in the
 consuming project, falling back to asking the user and writing that file on
 first use) over parameterizing every value inline — see
-`task-lifecycle`'s `.claude/repo.config.json` convention for the pattern to
+`task-lifecycle`'s `.agents/repo.json` convention for the pattern to
 copy. Continue to Step 2.
 
 ## Step 2 — Add or update the plugin in the marketplace
@@ -112,7 +112,7 @@ lint/build commands, an auto-merge threshold, etc.):
   marketplace and the plugin in `extraKnownMarketplaces`/`enabledPlugins`
   so any contributor gets it without manual setup.
 - If a config-driven plugin needs a config file in that project (e.g.
-  `.claude/repo.config.json`), create/update it with that
+  `.agents/repo.json`), create/update it with that
   project's real values.
 
 If the skill being edited **already** wraps a marketplace plugin, check for

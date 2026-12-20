@@ -57,13 +57,13 @@ this repo — see `plugins/agent-hygiene/skills/skill-placement-review`.
   factory-board tasks, the git steps they wrap (`task-worktree`: fresh
   worktree off the default branch; `ship-pr`: rebase, push, PR, auto-merge,
   watch CI) and `git-cleanup` (a `SessionStart` hook plus a skill that prune
-  merged worktrees and branches, squash merges included). Fully config-driven via `.claude/repo.config.json`
+  merged worktrees and branches, squash merges included). Fully config-driven via `.agents/repo.json`
   (gates per area, board tool names, labels, PR wait command); schema in
   `plugins/task-lifecycle/README.md`. Runs offline under `FACTORY_JOB`.
 - **ops-routines** — `sentry-triage`, `postmortem`, `monitoring-sweep`,
   `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`,
   `factory-retro`, `board-hygiene`, `prod-pentest`. Procedure lives here; tool
-  names come from the `ops` block of `.claude/repo.config.json` and repo facts
+  names come from the `ops` block of `.agents/repo.json` and repo facts
   from the repo's `AGENTS.md` files; keys in `plugins/ops-routines/README.md`.
   A skill whose tools aren't configured stops.
 - **grilling** — vendored, unmodified copy of Matt Pocock's `grilling` skill (MIT;

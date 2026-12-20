@@ -1,6 +1,6 @@
 ---
 name: start-task
-description: Begin a task from the factory board — read it, move it to In progress, create a fresh worktree, and plan. Use when asked to "start T-123" or to pick up a board task. Reads .claude/repo.config.json.
+description: Begin a task from the factory board — read it, move it to In progress, create a fresh worktree, and plan. Use when asked to "start T-123" or to pick up a board task. Reads .agents/repo.json.
 ---
 
 # Start Task
@@ -9,7 +9,7 @@ Generic opening move for a board task; wraps `task-worktree`.
 
 ## Config
 
-Read `.claude/repo.config.json` at the repo root first (schema: this plugin's README). If the file is missing, is not valid JSON, or lacks a key this skill needs, stop and say exactly `repo.config.json: missing key "<dotted.path>"` (or `repo.config.json: invalid JSON` / `not found`). Never guess a default for a required key. Call the board tools by the names under `board.*`; tasks live on the factory board, there is no GitHub-issue mode. Required keys here: `repoId`, `board.getTask`, `board.moveTask`, `board.commentTask`.
+Read `.agents/repo.json` at the repo root first (schema: this plugin's README). If the file is missing, is not valid JSON, or lacks a key this skill needs, stop and say exactly `repo.json: missing key "<dotted.path>"` (or `repo.json: invalid JSON` / `not found`). Never guess a default for a required key. Call the board tools by the names under `board.*`; tasks live on the factory board, there is no GitHub-issue mode. Required keys here: `repoId`, `board.getTask`, `board.moveTask`, `board.commentTask`.
 
 1. Fetch the task with `board.getTask`. Read the body, comments and linked jobs.
 2. Fit check: if it clearly cannot be done in one job (several areas, or a migration plus new API plus UI), do not start. Slice it with `board.createTask` (Backlog, `repoId`) and comment the ids on the task.
