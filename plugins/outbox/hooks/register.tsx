@@ -28,8 +28,12 @@ function found(tool: string, input: Record<string, unknown>, out: string): Item[
 
   if (tool === 'Bash') {
     const cmd = text(input.command)
-    const wt = cmd.match(/git\s+worktree\s+add\s+(?:-\S+\s+(?:\S+\s+)?)*([^\s;&|]+)/)
-    if (wt?.[1]) add('worktree', wt[1])
+    // Only -b, -B and --reason take a value; other flags stand alone.
+    const wt = cmd.match(
+      /git\s+(?:-C\s+(\S+)\s+)?worktree\s+add\s+(?:(?:-[bB]|--reason)\s+\S+\s+|-\S+\s+)*([^\s;&|]+)/,
+    )
+    const cd = cmd.match(/^\s*cd\s+([^\s;&|]+)\s*&&/)?.[1]
+    if (wt?.[2]) add('worktree', [cd, wt[1], wt[2]].filter(Boolean).join('\u0000'))
     if (/gh\s+pr\s+create/.test(cmd))
       for (const url of out.match(/https:\/\/github\.com\/[^\s"\\]+\/pull\/\d+/g) ?? [])
         add('pr', url, url.replace(/^https:\/\/github\.com\//, ''))
@@ -49,6 +53,23 @@ function found(tool: string, input: Record<string, unknown>, out: string): Item[
     if (id) add('task', id[0], `${id[0]} ${text(input.title)}`.trim())
   }
   return got
+}
+
+// Makes a recorded worktree path absolute: its parts are the command's leading
+// `cd`, its `git -C` and the path, each relative to the one before, the first
+// to the session's directory.
+async function absolute($: EngineInterface, parts: string): Promise<string> {
+  const r = await $.process.run(
+    [
+      'sh',
+      '-c',
+      'for p in "$@"; do case $p in "~"*) p="$HOME${p#"~"}";; esac; cd "$p" || exit 1; done; pwd -P',
+      'sh',
+      ...parts.split('\u0000'),
+    ],
+    { cwd: await $.session.cwd(), timeoutMs: 10000 },
+  )
+  return r.exitCode === 0 && r.stdout.trim() ? r.stdout.trim() : parts.split('\u0000').pop()!
 }
 
 // Live status for PRs and worktrees; the rest keep what was found.
@@ -79,7 +100,8 @@ async function refresh($: EngineInterface) {
             ['git', '-C', it.key.slice(9), 'status', '--porcelain', '--branch'],
             { timeoutMs: 10000 },
           )
-          if (r.exitCode !== 0) return { ...it, status: 'removed' }
+          if (r.exitCode !== 0)
+            return (await $.fs.exists(it.key.slice(9))) ? it : { ...it, status: 'removed' }
           const [head, ...rest] = r.stdout.trim().split('\n')
           const ahead = (head ?? "").match(/ahead (\d+)/)?.[1]
           const parts = [rest.filter(Boolean).length ? 'dirty' : 'clean']
@@ -116,7 +138,15 @@ export const register: Register = on => {
   on('tool.call', async ($, e, next) => {
     const ran = await next(e)
     if (ran.deny !== undefined || ran.isError) return ran
-    const got = found(e.tool, e as unknown as Record<string, unknown>, text(ran.result ?? ran.content))
+    const got = await Promise.all(
+      found(e.tool, e as unknown as Record<string, unknown>, text(ran.result ?? ran.content)).map(
+        async g => {
+          if (g.kind !== 'worktree') return g
+          const path = await absolute($, g.key.slice(9))
+          return { ...g, key: `worktree:${path}`, label: path.replace(/^\/Users\/[^/]+/, '~') }
+        },
+      ),
+    )
     if (got.length) {
       await update($, items, list => [
         ...list,
