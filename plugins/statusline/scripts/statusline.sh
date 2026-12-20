@@ -33,18 +33,6 @@ STALE=""
 LOADED=$(cat "$STATE_DIR/$SESSION.loaded" 2>/dev/null)
 if [ -n "$LOADED" ] && [ -d "$MARKET_DIR/.git" ]; then
   LOCAL=$(git -C "$MARKET_DIR" rev-parse HEAD 2>/dev/null)
-  # A marketplace update reloads plugins in place without a new SessionStart, so
-  # adopt the installed version for this project once it matches the local clone.
-  INSTALLED=$(jq -r --arg top "${TOP:-}" '
-    .plugins["statusline@xdoubleu-skills"] // []
-    | map(select(.scope == "user" or .projectPath == $top))
-    | (map(select(.scope == "project")) + map(select(.scope == "user")))[0].version // empty
-  ' "$HOME/.claude/plugins/installed_plugins.json" 2>/dev/null)
-  if [ -n "$INSTALLED" ] && [ -n "$LOCAL" ] && [ "${LOCAL#"$INSTALLED"}" != "$LOCAL" ] \
-      && [ "$INSTALLED" != "$LOADED" ]; then
-    LOADED=$INSTALLED
-    echo "$LOADED" > "$STATE_DIR/$SESSION.loaded"
-  fi
   REMOTE_FILE="$STATE_DIR/upstream-head"
   if [ -z "$(find "$REMOTE_FILE" -mmin -10 2>/dev/null)" ]; then
     touch "$REMOTE_FILE"
