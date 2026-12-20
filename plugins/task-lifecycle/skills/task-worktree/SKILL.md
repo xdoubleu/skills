@@ -22,13 +22,16 @@ changes since you last looked.
 
 Worktrees live in one place per repo, never as siblings of the checkout and
 never under the repo's own `.claude/worktrees/`. Resolve the path, then
-create it:
+create it, with one command:
 
 ```bash
-git fetch origin <default>
-wt=$("scripts/worktree-path.sh" <descriptive-branch-name>)
-git worktree add "$wt" -b <descriptive-branch-name> origin/<default>
+wt=$(scripts/new-worktree.sh <descriptive-branch-name> [<default>])
 ```
+
+It fetches the default branch, resolves the path (`scripts/worktree-path.sh`),
+runs `git worktree add` off `origin/<default>` and prints the path. Always use
+it: never run `git worktree add` yourself or pick a path (a sibling folder next
+to the checkout, `.claude/worktrees/`), even when it looks like a one-liner.
 
 The root is `worktreeRoot` from `.agents/repo.json` if set, else
 `<parent of the main checkout>/_worktrees/<repo>`. Use only plain `git`
