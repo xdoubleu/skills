@@ -18,6 +18,7 @@ marketplace, and as a plain skills source by any other agent through the
 /plugin install doc-budgets@xdoubleu-skills
 /plugin install ops-routines@xdoubleu-skills
 /plugin install grilling@xdoubleu-skills
+/plugin install outbox@xdoubleu-skills
 ```
 
 ### Any other agent (skills only, via the skills CLI)
@@ -67,6 +68,8 @@ this repo — see `plugins/agent-hygiene/skills/skill-placement-review`.
   A skill whose tools aren't configured stops.
 - **grilling** — vendored, unmodified copy of Matt Pocock's `grilling` skill (MIT;
   licence and source commit in `plugins/grilling/`).
+- **outbox** — Claude Code mod (hooks module, not a skill): a pane listing this session's
+  worktrees, PRs with CI state, artifacts, board tasks and docs; `/outbox` opens it.
 - **doc-budgets** — per-file line budgets and a dead-path check for docs,
   with built-in defaults (optional `.agents/doc-budgets.json`); `PostToolUse` hook, OpenCode port
   and CI scripts (tag `doc-budgets-vX.Y.Z`). See `plugins/doc-budgets/README.md`.

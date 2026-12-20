@@ -41,6 +41,12 @@
       "description": "Vendored copy of Matt Pocock's grilling skill (MIT): round-by-round interview about a plan or decision until nothing is left assumed.",
       "source": "./plugins/grilling",
       "category": "workflow"
+    },
+    {
+      "name": "outbox",
+      "description": "Session outbox pane: worktrees, PRs with CI state, artifacts, board tasks and docs this session delivered (/outbox).",
+      "source": "./plugins/outbox",
+      "category": "workflow"
     }
   ]
 }

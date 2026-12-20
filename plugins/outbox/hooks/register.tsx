@@ -1,0 +1,155 @@
+import { atom, read, update } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
+
+import type { Item, Kind } from '../types'
+
+const PANE = 'outbox'
+const items = atom({ plugin: 'outbox', key: 'items' } as const, [], {
+  shape: 'items-1',
+})
+
+const ORDER: Kind[] = ['pr', 'worktree', 'task', 'artifact', 'doc']
+const HEADINGS: Record<Kind, string> = {
+  pr: 'PRs',
+  worktree: 'Worktrees',
+  task: 'Board tasks',
+  artifact: 'Artifacts',
+  doc: 'Docs written',
+}
+
+const text = (v: unknown): string =>
+  typeof v === 'string' ? v : JSON.stringify(v ?? '')
+
+// Finds what a finished tool call delivered, from its input and output.
+function found(tool: string, input: Record<string, unknown>, out: string): Item[] {
+  const got: Item[] = []
+  const add = (kind: Kind, key: string, label = key) =>
+    got.push({ key: `${kind}:${key}`, kind, label, status: '' })
+
+  if (tool === 'Bash') {
+    const cmd = text(input.command)
+    const wt = cmd.match(/git\s+worktree\s+add\s+(?:-\S+\s+(?:\S+\s+)?)*([^\s;&|]+)/)
+    if (wt?.[1]) add('worktree', wt[1])
+    if (/gh\s+pr\s+create/.test(cmd))
+      for (const url of out.match(/https:\/\/github\.com\/[^\s"\\]+\/pull\/\d+/g) ?? [])
+        add('pr', url, url.replace(/^https:\/\/github\.com\//, ''))
+  } else if (tool === 'EnterWorktree') {
+    const path = out.match(/\/[^\s"\\]*worktrees?\/[^\s"\\]+/)
+    if (path) add('worktree', path[0])
+  } else if (tool === 'Write' || tool === 'Edit') {
+    const file = text(input.file_path)
+    if (file.endsWith('.md') && !file.includes('/.claude/') && tool === 'Write')
+      add('doc', file, file.replace(/^\/Users\/[^/]+/, '~'))
+  } else if (/publish_(version|files)$/.test(tool)) {
+    const url = out.match(/https:\/\/claude\.ai\/[^\s"\\]+/)
+    const title = text(input.title) || text(input.slug)
+    if (url) add('artifact', url[0], title || url[0])
+  } else if (/factory_create_task$/.test(tool)) {
+    const id = out.match(/\bT-\d+\b/)
+    if (id) add('task', id[0], `${id[0]} ${text(input.title)}`.trim())
+  }
+  return got
+}
+
+// Live status for PRs and worktrees; the rest keep what was found.
+async function refresh($: EngineInterface) {
+  const list: Item[] = await read($, items)
+  const next = await Promise.all(
+    list.map(async (it): Promise<Item> => {
+      try {
+        if (it.kind === 'pr') {
+          const r = await $.process.run(
+            ['gh', 'pr', 'view', it.key.slice(3), '--json', 'state,statusCheckRollup'],
+            { timeoutMs: 20000 },
+          )
+          if (r.exitCode !== 0) return it
+          const pr = JSON.parse(r.stdout)
+          const checks: { conclusion?: string; status?: string }[] = pr.statusCheckRollup ?? []
+          const ci = checks.some(c => c.conclusion === 'FAILURE')
+            ? 'CI red'
+            : checks.some(c => c.status && c.status !== 'COMPLETED')
+              ? 'CI running'
+              : checks.length
+                ? 'CI green'
+                : 'no CI'
+          return { ...it, status: pr.state === 'OPEN' ? ci : pr.state.toLowerCase() }
+        }
+        if (it.kind === 'worktree') {
+          const r = await $.process.run(
+            ['git', '-C', it.key.slice(9), 'status', '--porcelain', '--branch'],
+            { timeoutMs: 10000 },
+          )
+          if (r.exitCode !== 0) return { ...it, status: 'removed' }
+          const [head, ...rest] = r.stdout.trim().split('\n')
+          const ahead = (head ?? "").match(/ahead (\d+)/)?.[1]
+          const parts = [rest.filter(Boolean).length ? 'dirty' : 'clean']
+          if (ahead) parts.push(`${ahead} ahead`)
+          return { ...it, status: parts.join(', ') }
+        }
+      } catch {
+        // keep the last known status
+      }
+      return it
+    }),
+  )
+  await update($, items, cur =>
+    cur.map(it => next.find(n => n.key === it.key) ?? it),
+  )
+}
+
+export const register: Register = on => {
+  on('session.start', async ($, e, next) => {
+    await $.command.register({
+      name: 'outbox',
+      description: "Show this session's deliverables in a pane",
+    })
+    $.clock.every(60000, () => refresh($))
+    return next(e)
+  })
+
+  on('command.run', { command: 'outbox' }, async $ => {
+    await $.ui.open({ id: PANE, title: 'Outbox' })
+    void refresh($)
+    return { text: 'Outbox pane opened.' }
+  })
+
+  on('tool.call', async ($, e, next) => {
+    const ran = await next(e)
+    if (ran.deny !== undefined || ran.isError) return ran
+    const got = found(e.tool, e as unknown as Record<string, unknown>, text(ran.result ?? ran.content))
+    if (got.length) {
+      await update($, items, list => [
+        ...list,
+        ...got.filter(g => !list.some(l => l.key === g.key)),
+      ])
+      void $.ui.open({ id: PANE, title: 'Outbox' })
+      void refresh($)
+    }
+    return ran
+  })
+
+  on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
+    const { Box, Text } = $.ui.resolve(e)
+    const list: Item[] = await read($, items)
+    if (list.length === 0)
+      return <Text dimColor>Nothing delivered yet this session.</Text>
+
+    return (
+      <Box flexDirection="column" gap={1}>
+        {ORDER.filter(k => list.some(i => i.kind === k)).map(kind => (
+          <Box flexDirection="column">
+            <Text bold>{HEADINGS[kind]}</Text>
+            {list
+              .filter(i => i.kind === kind)
+              .map(i => (
+                <Text>
+                  {i.label}
+                  {i.status ? <Text dimColor> · {i.status}</Text> : null}
+                </Text>
+              ))}
+          </Box>
+        ))}
+      </Box>
+    )
+  })
+}
