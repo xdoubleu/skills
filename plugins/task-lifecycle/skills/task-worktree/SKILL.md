@@ -26,29 +26,22 @@ create it:
 
 ```bash
 git fetch origin <default>
-wt=$("${CLAUDE_PLUGIN_ROOT}/skills/task-worktree/scripts/worktree-path.sh" <descriptive-branch-name>)
+wt=$("<this skill's folder>/scripts/worktree-path.sh" <descriptive-branch-name>)
 git worktree add "$wt" -b <descriptive-branch-name> origin/<default>
 ```
 
 The root is `worktreeRoot` from `.agents/repo.json` if set, else
-`<parent of the main checkout>/_worktrees/<repo>`. Then switch into it with
-`EnterWorktree({ path: "$wt" })` if that tool is available (don't let
-`EnterWorktree` pick its own location), or use the path directly otherwise.
+`<parent of the main checkout>/_worktrees/<repo>`. Use only plain `git`
+for this: no agent-specific worktree tool (Claude Code's `EnterWorktree`
+and the like), so the flow is the same in Claude Code and OpenCode. Work in
+`$wt` by its absolute path from here on.
 
-**If `EnterWorktree` errors that it "cannot create a worktree from a
-subagent with a cwd override"**, the session's working directory is already
-pinned to some other worktree (e.g. subagent isolation, or a bridged/shared
-worktree the orchestrator manages). Do **not** work around this by running
-`git checkout -b <branch>` in place inside that pinned directory — a shared
-or orchestrator-managed worktree can have its branch switched back out from
-under you by a concurrent process at any point (observed in practice: a
-`git checkout -b` there was silently reverted to the worktree's original
-branch mid-session, costing several tool calls — `git reflog`, `git worktree
-list`, restoring an unrelated file some other branch had modified — just to
-notice and recover). Instead, use `git worktree add` with the **absolute**
-path `worktree-path.sh` prints, exactly as the snippet above shows, and use that absolute path for every subsequent tool call. Never
-reuse or branch-switch a directory this session did not create itself via
-`EnterWorktree`/`git worktree add`.
+Never `git checkout -b <branch>` in place in a directory this session did
+not create itself with `git worktree add` — a shared or orchestrator-managed
+worktree can have its branch switched back out from under you by a
+concurrent process at any point (observed in practice: a `git checkout -b`
+there was silently reverted mid-session, costing several tool calls to
+notice and recover).
 
 **After switching, every subsequent file-editing tool call's absolute path
 must be rebased onto the new worktree directory** — don't keep reusing an

@@ -25,7 +25,7 @@ A gate that cannot run here (needs docker, nix, macOS, secrets) is `not run: <re
 Only when every runnable gate passed and the worktree has no uncommitted tracked changes:
 
 ```bash
-sh "${CLAUDE_PLUGIN_ROOT}/skills/dod/scripts/dod-mark.sh"
+sh "<this skill's folder>/scripts/dod-mark.sh"
 ```
 
 It stamps the current `HEAD`. The task-lifecycle `PreToolUse` hook blocks `git push` and `gh pr create` unless the stamp matches `HEAD`, so any new commit, including a rebase, needs a fresh run.

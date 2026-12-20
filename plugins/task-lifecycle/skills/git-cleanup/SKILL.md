@@ -18,13 +18,11 @@ land.
 Run the script bundled with this plugin:
 
 ```bash
-sh "${CLAUDE_PLUGIN_ROOT}/skills/git-cleanup/scripts/git-cleanup.sh"
+sh "<this skill's folder>/scripts/git-cleanup.sh"
 ```
 
-If `${CLAUDE_PLUGIN_ROOT}` isn't set in this context, locate
-`git-cleanup.sh` under this plugin's installed directory (typically
-`~/.claude/plugins/marketplaces/xdoubleu-skills/plugins/task-lifecycle/skills/git-cleanup/scripts/git-cleanup.sh`)
-and run it directly instead.
+"This skill's folder" is the directory holding this `SKILL.md`, wherever
+the agent (Claude Code, OpenCode, …) installed it.
 
 ## Notes
 
