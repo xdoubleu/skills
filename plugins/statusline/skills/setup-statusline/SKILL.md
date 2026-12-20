@@ -10,10 +10,8 @@ a symlink into the marketplace clone (`~/.claude/plugins/marketplaces/xdoubleu-s
 clone rather than a versioned cache directory keeps the script current after every `/plugin update`.
 
 ```bash
-sh "<this skill's folder>/scripts/setup-statusline.sh"
+sh "scripts/setup-statusline.sh"
 ```
-
-"This skill's folder" is the directory holding this `SKILL.md`.
 
 ## Notes
 

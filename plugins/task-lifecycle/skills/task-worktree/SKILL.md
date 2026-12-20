@@ -26,7 +26,7 @@ create it:
 
 ```bash
 git fetch origin <default>
-wt=$("<this skill's folder>/scripts/worktree-path.sh" <descriptive-branch-name>)
+wt=$("scripts/worktree-path.sh" <descriptive-branch-name>)
 git worktree add "$wt" -b <descriptive-branch-name> origin/<default>
 ```
 

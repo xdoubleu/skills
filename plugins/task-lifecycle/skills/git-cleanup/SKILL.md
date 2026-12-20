@@ -18,11 +18,8 @@ land.
 Run the script bundled with this plugin:
 
 ```bash
-sh "<this skill's folder>/scripts/git-cleanup.sh"
+sh "scripts/git-cleanup.sh"
 ```
-
-"This skill's folder" is the directory holding this `SKILL.md`, wherever
-the agent (Claude Code, OpenCode, …) installed it.
 
 ## Notes
 

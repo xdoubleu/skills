@@ -5,6 +5,6 @@ description: Load and check the repo's `.agents/repo.json` (board tool names, la
 
 # Repo Config
 
-Run `<this skill's folder>/scripts/repo-config.sh <key> ...` from the repo, one argument per required key as a dotted path (`board.getTask`). It prints the config as JSON, or exits 1 with one line: `repo.json: not found`, `repo.json: invalid JSON` or `repo.json: missing key "<path>"`.
+Run `scripts/repo-config.sh <key> ...` from the repo, one argument per required key as a dotted path (`board.getTask`). It prints the config as JSON, or exits 1 with one line: `repo.json: not found`, `repo.json: invalid JSON` or `repo.json: missing key "<path>"`.
 
 On failure, the calling skill stops and says that line exactly. Never guess a default for a missing key. The schema is in this plugin's README.
