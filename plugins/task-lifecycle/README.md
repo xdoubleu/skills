@@ -72,10 +72,10 @@ this plugin. OpenCode: `npx skills add xdoubleu/skills -a opencode --skill start
 | `dod.commands` | no | Repo-wide commands `dod` runs after the area gates (e.g. the repo's full local CI). |
 | `dod.ciOnly` | no | CI checks no local command covers; `dod` lists them as `not run` so a local pass is not mistaken for full coverage. |
 | `autoMerge` | no | `never`: agents never arm auto-merge or merge; every PR waits for the owner's review. Absent: `ship-pr`'s size rule decides. |
-| `prWaitCommand` | no | Overrides the bundled `scripts/pr_wait.sh <pr> [merged\|mergeable]`, which waits for the PR's checks, then its merge. |
+| `prWaitCommand` | no | Overrides the bundled `skills/finish-task/pr_wait.sh <pr> [merged\|mergeable]`, which waits for the PR's checks, then its merge. |
 | `factory.finishCommand` | no | Single command that runs every gate offline and prints the `Checks:` line. If absent, the skill runs each area's gates itself. |
 
-Every skill loads it through `repo-config` (`scripts/repo-config.sh <key> ...`): a
+Every skill loads it through `repo-config` (`skills/repo-config/repo-config.sh <key> ...`): a
 missing file, invalid JSON or a missing required key stops the skill with
 `repo.json: missing key "<dotted.path>"` (or `invalid JSON` / `not found`).
 

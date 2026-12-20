@@ -218,5 +218,15 @@
       "Review this diff for security bugs",
       "Triage the Dependabot alerts"
     ]
+  },
+  "repo-config": {
+    "should": [
+      "Which board tools does this repo's agent config name?",
+      "Check that .agents/repo.json has the keys the ops skills need"
+    ],
+    "should_not": [
+      "Edit the tsconfig.json compiler options",
+      "Set up my Claude Code settings.json permissions"
+    ]
   }
 }

@@ -26,7 +26,7 @@ Offline: no `gh`, no push, no PR wait. Commit locally. Write `$FACTORY_OUTCOME_P
    (for example `Task: Fix login (T-142)`), not only in prose or a commit
    message; if `ship-pr` opened it with `--fill`, edit the body before waiting on
    CI. Add any repo-specific body lines the calling convention requires.
-2. Wait for CI with `bash "${CLAUDE_PLUGIN_ROOT}/scripts/pr_wait.sh" <pr>` (or the repo's `prWaitCommand` if set; exit 0 merged, 1 a check failed, 2 closed or conflicting); fix and repush on failure.
+2. Wait for CI with `bash "${CLAUDE_PLUGIN_ROOT}/skills/finish-task/pr_wait.sh" <pr>` (or the repo's `prWaitCommand` if set; exit 0 merged, 1 a check failed, 2 closed or conflicting); fix and repush on failure.
 3. Invoke `session-retro` as the last step.
 4. Follow the repository's closing convention. Unless the repo says otherwise,
    after merge `board.moveTask` the task to `done` and `board.commentTask` the PR

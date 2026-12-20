@@ -7,7 +7,7 @@ cd "$tmp"
 git init -q . && git -c user.email=t@t -c user.name=t commit -q --allow-empty -m one
 mkdir .agents && echo '{}' > .agents/repo.json
 
-gate() { printf '{"tool_input":{"command":"%s"}}' "$1" | sh "$here/scripts/dod-gate.sh" 2>/dev/null; }
+gate() { printf '{"tool_input":{"command":"%s"}}' "$1" | sh "$here/skills/dod/dod-gate.sh" 2>/dev/null; }
 expect() { # expect <code> <command>
   local code=0; gate "$2" || code=$?
   [ "$code" = "$1" ] || { echo "FAIL: '$2' exit $code, want $1" >&2; exit 1; }
@@ -19,12 +19,12 @@ expect 0 "git commit -m push"
 expect 2 "git push -u origin HEAD"
 expect 2 "git -C x push"
 expect 2 "make lint && gh pr create --fill"
-sh "$here/scripts/dod-mark.sh" >/dev/null
+sh "$here/skills/dod/dod-mark.sh" >/dev/null
 expect 0 "git push origin HEAD"
 git -c user.email=t@t -c user.name=t commit -q --allow-empty -m two
 expect 2 "git push origin HEAD"
 echo dirty > f && git add f
-if sh "$here/scripts/dod-mark.sh" 2>/dev/null; then echo "FAIL: marked dirty tree" >&2; exit 1; fi
+if sh "$here/skills/dod/dod-mark.sh" 2>/dev/null; then echo "FAIL: marked dirty tree" >&2; exit 1; fi
 FACTORY_JOB=1 expect 0 "git push"
 rm -r .agents
 expect 0 "git push"
@@ -33,7 +33,7 @@ mkdir other && (cd other && git init -q . && git -c user.email=t@t -c user.name=
 mkdir .agents && echo '{}' > .agents/repo.json
 expect 2 "git -C other push"
 expect 2 "cd other && git push"
-(cd other && sh "$here/scripts/dod-mark.sh" >/dev/null)
+(cd other && sh "$here/skills/dod/dod-mark.sh" >/dev/null)
 expect 0 "git -C other push"
 expect 0 "cd other && git push origin main"
 expect 0 "cd $tmp/other && git push"
@@ -41,7 +41,7 @@ expect 2 "git push"
 echo "dod-gate: ok"
 
 # repo-config.sh checks the config and the keys asked for.
-cfg() { sh "$here/scripts/repo-config.sh" "$@" 2>&1; }
+cfg() { sh "$here/skills/repo-config/repo-config.sh" "$@" 2>&1; }
 cd "$tmp" && rm -rf .agents && mkdir .agents
 [ "$(cfg)" = "repo.json: not found" ] || { echo "FAIL: repo-config missing file" >&2; exit 1; }
 echo '{' > .agents/repo.json

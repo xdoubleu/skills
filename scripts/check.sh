@@ -43,8 +43,8 @@ test_() {
     # Hook commands must point at scripts that exist.
     if [ -f "plugins/$name/hooks/hooks.json" ]; then
       while IFS= read -r script; do
-        [ -f "plugins/$name/scripts/$script" ] || bad "plugins/$name: hook runs missing scripts/$script"
-      done < <(grep -o 'scripts/[A-Za-z0-9_.-]*' "plugins/$name/hooks/hooks.json" | sed 's|scripts/||' | sort -u)
+        [ -f "plugins/$name/$script" ] || bad "plugins/$name: hook runs missing $script"
+      done < <(grep -oE '(scripts|skills/[A-Za-z0-9_-]+)/[A-Za-z0-9_.-]+\.(sh|mjs|js)' "plugins/$name/hooks/hooks.json" | sort -u)
     fi
     # A plugin's own tests run as part of the gate.
     if [ -f "plugins/$name/tests/run.sh" ]; then
