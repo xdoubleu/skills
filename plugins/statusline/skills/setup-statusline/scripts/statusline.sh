@@ -40,7 +40,8 @@ if [ -n "$LOADED" ] && [ -d "$MARKET_DIR/.git" ]; then
         && [ -s "$REMOTE_FILE.tmp" ] && mv "$REMOTE_FILE.tmp" "$REMOTE_FILE" ) >/dev/null 2>&1 &
   fi
   REMOTE=$(cat "$REMOTE_FILE" 2>/dev/null)
-  if [ -n "$REMOTE" ] && [ "${REMOTE#"$LOADED"}" = "$REMOTE" ] && [ "$REMOTE" != "$LOCAL" ]; then
+  if [ -n "$REMOTE" ] && [ "${REMOTE#"$LOADED"}" = "$REMOTE" ] && [ "$REMOTE" != "$LOCAL" ] \
+     && ! git -C "$MARKET_DIR" merge-base --is-ancestor "$REMOTE" HEAD 2>/dev/null; then
     STALE=$(printf '\033[31m⚠ skills %s→%s: /plugin update\033[0m' "${LOADED:0:7}" "${REMOTE:0:7}")
   elif [ -n "$LOCAL" ] && [ "${LOCAL#"$LOADED"}" = "$LOCAL" ]; then
     STALE=$(printf '\033[33m⚠ skills %s→%s: restart\033[0m' "${LOADED:0:7}" "${LOCAL:0:7}")
