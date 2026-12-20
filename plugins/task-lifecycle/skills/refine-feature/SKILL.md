@@ -9,7 +9,7 @@ Feature-level refinement; wraps `grilling`, then applies `refine-task` to each s
 
 ## Config
 
-Read `.agents/repo.json` at the repo root first (schema: this plugin's README). If the file is missing, is not valid JSON, or lacks a key this skill needs, stop and say exactly `repo.json: missing key "<dotted.path>"` (or `repo.json: invalid JSON` / `not found`). Never guess a default for a required key. Call the board tools by the names under `board.*`; tasks live on the factory board, there is no GitHub-issue mode. Required keys here: `repoId`, `board.createTask`, `board.updateTask`, `board.commentTask`, `board.moveTask`, `labels`, `priorityRule`.
+Load config with `task-lifecycle:repo-config`, required keys: `repoId`, `board.createTask`, `board.updateTask`, `board.commentTask`, `board.moveTask`, `labels`, `priorityRule`. Call the board tools by the names under `board.*`; tasks live on the factory board, there is no GitHub-issue mode.
 
 1. Invoke `grilling` on the feature: goal, users, non-goals, risks, order of delivery.
 2. Slice it so each task fits one job (one area, one concern; never a migration plus RPCs plus UI together). Each slice is created with `board.createTask` in Backlog with label `epic:<slug>`, a type and scope from the config, and a priority by `priorityRule`.

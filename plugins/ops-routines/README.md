@@ -21,8 +21,8 @@ file `task-lifecycle` reads; this plugin adds the `ops` block and
 | `ops.pentest.target` | Non-destructive production security checks, one task per finding. |
 
 All of them also need `repoId` and the `board.*` tools they call (see the
-`task-lifecycle` README), and they file through `refine-task`. A skill whose keys
-or tools are missing says `repo.json: missing key "<path>"` and stops.
+`task-lifecycle` README), load them through `task-lifecycle:repo-config`, and file
+through `refine-task`. A skill whose keys or tools are missing stops.
 OpenCode: `npx skills add xdoubleu/skills -a opencode --skill <name> …`.
 
 ## Config

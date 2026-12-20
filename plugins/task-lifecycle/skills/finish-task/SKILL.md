@@ -9,7 +9,7 @@ Generic closing move; wraps `ship-pr` and `session-retro`.
 
 ## Config
 
-Read `.agents/repo.json` at the repo root first (schema: this plugin's README). If the file is missing, is not valid JSON, or lacks a key this skill needs, stop and say exactly `repo.json: missing key "<dotted.path>"` (or `repo.json: invalid JSON` / `not found`). Never guess a default for a required key. Call the board tools by the names under `board.*`; tasks live on the factory board, there is no GitHub-issue mode. Required keys here: `areas`, `board.moveTask` and `board.commentTask`. The invoking prompt or task context must supply the board task's title and id (for example `T-1400`).
+Load config with `task-lifecycle:repo-config`, required keys: `areas`, `board.moveTask` and `board.commentTask`. Call the board tools by the names under `board.*`; tasks live on the factory board, there is no GitHub-issue mode. The invoking prompt or task context must supply the board task's title and id (for example `T-1400`).
 
 ## 1. Gates
 

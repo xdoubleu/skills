@@ -75,9 +75,9 @@ this plugin. OpenCode: `npx skills add xdoubleu/skills -a opencode --skill start
 | `prWaitCommand` | no | Overrides the bundled `scripts/pr_wait.sh <pr> [merged\|mergeable]`, which waits for the PR's checks, then its merge. |
 | `factory.finishCommand` | no | Single command that runs every gate offline and prints the `Checks:` line. If absent, the skill runs each area's gates itself. |
 
-A missing file, invalid JSON, or a missing required key stops the skill with
-`repo.json: missing key "<dotted.path>"` (or `invalid JSON`). The skill
-never guesses a default for a required key.
+Every skill loads it through `repo-config` (`scripts/repo-config.sh <key> ...`): a
+missing file, invalid JSON or a missing required key stops the skill with
+`repo.json: missing key "<dotted.path>"` (or `invalid JSON` / `not found`).
 
 ## Enforcement
 

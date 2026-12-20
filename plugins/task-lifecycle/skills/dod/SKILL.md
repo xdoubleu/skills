@@ -9,7 +9,7 @@ The one definition of "ready to push". `ship-pr`, `finish-task` and `red-pr-repa
 
 ## Config
 
-Read `.agents/repo.json` (schema: this plugin's README). Missing file, invalid JSON or no `areas`: stop and say exactly `repo.json: missing key "areas"` (or `invalid JSON` / `not found`). Never guess a gate.
+Load config with `repo-config`, required key: `areas`. Never guess a gate.
 
 ## 1. Run
 

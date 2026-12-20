@@ -39,3 +39,14 @@ expect 0 "cd other && git push origin main"
 expect 0 "cd $tmp/other && git push"
 expect 2 "git push"
 echo "dod-gate: ok"
+
+# repo-config.sh checks the config and the keys asked for.
+cfg() { sh "$here/scripts/repo-config.sh" "$@" 2>&1; }
+cd "$tmp" && rm -rf .agents && mkdir .agents
+[ "$(cfg)" = "repo.json: not found" ] || { echo "FAIL: repo-config missing file" >&2; exit 1; }
+echo '{' > .agents/repo.json
+[ "$(cfg)" = "repo.json: invalid JSON" ] || { echo "FAIL: repo-config invalid JSON" >&2; exit 1; }
+echo '{"repoId":"r","board":{"getTask":"t"}}' > .agents/repo.json
+[ "$(cfg repoId board.getTask | jq -r .repoId)" = r ] || { echo "FAIL: repo-config keys present" >&2; exit 1; }
+[ "$(cfg board.moveTask)" = 'repo.json: missing key "board.moveTask"' ] || { echo "FAIL: repo-config missing key" >&2; exit 1; }
+echo "repo-config: ok"
