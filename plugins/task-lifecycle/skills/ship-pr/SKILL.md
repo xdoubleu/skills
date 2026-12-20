@@ -184,9 +184,8 @@ conceptually; only the mechanics change:
   names have churned across server releases (recent ones consolidated many
   single-purpose PR tools into fewer general ones, e.g. a `pull_request_write`-
   style tool with a `method`/`action` parameter) — don't hardcode a name
-  here; discover what's actually mounted this run (`ToolSearch` with a
-  query like `"select:mcp__github__*"` or a keyword search for "pull
-  request"). Pass the same fields `--fill` would have inferred: title, body
+  here; discover what's actually mounted this run (list or search the
+  available tools for "pull request"). Pass the same fields `--fill` would have inferred: title, body
   (including the closing keyword for the tracking issue — `Fixes #123`),
   base branch, head branch, and explicitly a non-draft flag.
 - **Auto-merge (step 2)** — look for an auto-merge-eligible parameter on the

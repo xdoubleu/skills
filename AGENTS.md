@@ -2,6 +2,8 @@
 
 A marketplace of Claude Code plugins (`plugins/<name>/`, listed in `.claude-plugin/marketplace.json`), also installable with `npx skills add xdoubleu/skills`. Skills must stay generic: anything repo-specific comes from the consuming repo's config.
 
+Skills must work in both Claude Code and OpenCode: use plain shell (`git`, `gh`) and MCP tools, never a Claude Code-only tool (`EnterWorktree`, `ToolSearch`, `Monitor`, …), and call a skill's scripts by a path relative to its `SKILL.md` (`scripts/…`; the agent resolves it against the skill's folder), never through `${CLAUDE_PLUGIN_ROOT}`. Mods (`plugins/outbox`, `plugins/statusline`'s script) are Claude Code UI and exempt.
+
 ## Gates
 
 ```bash

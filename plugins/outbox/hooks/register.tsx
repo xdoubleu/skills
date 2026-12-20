@@ -23,8 +23,11 @@ const text = (v: unknown): string =>
 // Finds what a finished tool call delivered, from its input and output.
 function found(tool: string, input: Record<string, unknown>, out: string): Item[] {
   const got: Item[] = []
-  const add = (kind: Kind, key: string, label = key) =>
-    got.push({ key: `${kind}:${key}`, kind, label, status: '' })
+  // One item per key: an output can name the same URL twice (gh's own hints repeat it).
+  const add = (kind: Kind, key: string, label = key) => {
+    if (!got.some(g => g.key === `${kind}:${key}`))
+      got.push({ key: `${kind}:${key}`, kind, label, status: '' })
+  }
 
   if (tool === 'Bash') {
     const cmd = text(input.command)
@@ -35,7 +38,7 @@ function found(tool: string, input: Record<string, unknown>, out: string): Item[
     const cd = cmd.match(/^\s*cd\s+([^\s;&|]+)\s*&&/)?.[1]
     if (wt?.[2]) add('worktree', [cd, wt[1], wt[2]].filter(Boolean).join('\u0000'))
     if (/gh\s+pr\s+create/.test(cmd))
-      for (const url of out.match(/https:\/\/github\.com\/[^\s"\\]+\/pull\/\d+/g) ?? [])
+      for (const url of out.match(/https:\/\/github\.com\/[^\s"\\/]+\/[^\s"\\/]+\/pull\/\d+/g) ?? [])
         add('pr', url, url.replace(/^https:\/\/github\.com\//, ''))
   } else if (tool === 'EnterWorktree') {
     const path = out.match(/\/[^\s"\\]*worktrees?\/[^\s"\\]+/)
@@ -115,7 +118,9 @@ async function refresh($: EngineInterface) {
     }),
   )
   await update($, items, cur =>
-    cur.map(it => next.find(n => n.key === it.key) ?? it),
+    cur
+      .filter((it, i) => cur.findIndex(c => c.key === it.key) === i)
+      .map(it => next.find(n => n.key === it.key) ?? it),
   )
 }
 
@@ -159,7 +164,9 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text } = $.ui.resolve(e)
+    const { Box, Text, Link } = $.ui.resolve(e)
+    // PRs and artifacts are keyed by their URL: draw them as links.
+    const url = (i: Item) => (i.kind === 'pr' || i.kind === 'artifact' ? i.key.slice(i.kind.length + 1) : '')
     const list: Item[] = await read($, items)
     if (list.length === 0)
       return <Text dimColor>Nothing delivered yet this session.</Text>
@@ -173,7 +180,7 @@ export const register: Register = on => {
               .filter(i => i.kind === kind)
               .map(i => (
                 <Text>
-                  {i.label}
+                  {url(i) ? <Link href={url(i)} label={i.label} /> : i.label}
                   {i.status ? <Text dimColor> · {i.status}</Text> : null}
                 </Text>
               ))}
