@@ -20,16 +20,20 @@ changes since you last looked.
 
 ## 2. Create a completely fresh worktree
 
-Prefer the `EnterWorktree` tool if available. Otherwise:
+Worktrees live in one place per repo, never as siblings of the checkout and
+never under the repo's own `.claude/worktrees/`. Resolve the path, then
+create it:
 
 ```bash
 git fetch origin <default>
-git worktree add ../<descriptive-branch-name> -b <descriptive-branch-name> origin/<default>
+wt=$("${CLAUDE_PLUGIN_ROOT}/skills/task-worktree/scripts/worktree-path.sh" <descriptive-branch-name>)
+git worktree add "$wt" -b <descriptive-branch-name> origin/<default>
 ```
 
-then switch into it (`EnterWorktree({ path: "<new-worktree-path>" })` if that
-tool is available, or note the path for the session to use directly
-otherwise).
+The root is `worktreeRoot` from `.agents/repo.json` if set, else
+`<parent of the main checkout>/_worktrees/<repo>`. Then switch into it with
+`EnterWorktree({ path: "$wt" })` if that tool is available (don't let
+`EnterWorktree` pick its own location), or use the path directly otherwise.
 
 **If `EnterWorktree` errors that it "cannot create a worktree from a
 subagent with a cwd override"**, the session's working directory is already
@@ -41,10 +45,8 @@ under you by a concurrent process at any point (observed in practice: a
 `git checkout -b` there was silently reverted to the worktree's original
 branch mid-session, costing several tool calls — `git reflog`, `git worktree
 list`, restoring an unrelated file some other branch had modified — just to
-notice and recover). Instead, use `git worktree add` with an **absolute**
-path outside that pinned directory (e.g. under the repo's own
-`.claude/worktrees/`, or a sibling of it) exactly as the snippet above
-shows, and use that absolute path for every subsequent tool call. Never
+notice and recover). Instead, use `git worktree add` with the **absolute**
+path `worktree-path.sh` prints, exactly as the snippet above shows, and use that absolute path for every subsequent tool call. Never
 reuse or branch-switch a directory this session did not create itself via
 `EnterWorktree`/`git worktree add`.
 
