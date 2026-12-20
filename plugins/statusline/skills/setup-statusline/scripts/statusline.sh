@@ -34,6 +34,10 @@ LOADED=$(cat "$STATE_DIR/$SESSION.loaded" 2>/dev/null)
 if [ -n "$LOADED" ] && [ -d "$MARKET_DIR/.git" ]; then
   LOCAL=$(git -C "$MARKET_DIR" rev-parse HEAD 2>/dev/null)
   REMOTE_FILE="$STATE_DIR/upstream-head"
+  # The clone is shallow: a cached upstream older than the clone isn't in it, so the
+  # ancestor check below can't vouch for it. A fetch since the cache was written voids it.
+  FRESHER=$(find "$MARKET_DIR/.git/FETCH_HEAD" "$MARKET_DIR/.git/HEAD" -newer "$REMOTE_FILE" 2>/dev/null)
+  [ -n "$FRESHER" ] && rm -f "$REMOTE_FILE"
   if [ -z "$(find "$REMOTE_FILE" -mmin -10 2>/dev/null)" ]; then
     touch "$REMOTE_FILE"
     ( git -C "$MARKET_DIR" ls-remote origin HEAD 2>/dev/null | head -1 | cut -f1 > "$REMOTE_FILE.tmp" \

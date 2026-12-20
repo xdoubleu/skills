@@ -78,7 +78,7 @@ this plugin. OpenCode: `npx skills add xdoubleu/skills -a opencode --skill start
 
 Every skill loads it through `repo-config` (`skills/repo-config/scripts/repo-config.sh <key> ...`): a
 missing file, invalid JSON or a missing required key stops the skill with
-`repo.json: missing key "<dotted.path>"` (or `invalid JSON` / `not found`).
+`repo.json: missing key "<dotted.path>"` (or `invalid JSON` / `not found` / `ambiguous`). From a multi-repo workspace folder it uses the single child repo whose config has every requested key and adds `_root` (its path).
 
 ## Enforcement
 
