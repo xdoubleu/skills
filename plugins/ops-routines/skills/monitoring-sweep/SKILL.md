@@ -30,11 +30,11 @@ The invoking prompt states the mode; the default is interactive.
 ## Steps
 
 1. **Pull every source.** In a factory job, run `node <this skill's
-   directory>/gather.mjs` first: it calls every `ops.gather.mcp` tool and
+   directory>/scripts/gather.mjs` first: it calls every `ops.gather.mcp` tool and
    GitHub and prints one digest. What it lists under `unavailable` was not
    read, which is never the same as clean; the runner appends a `Routes:` line
-   to the outcome naming the proxy routes the job had. `context-use.mjs` (same
-   directory) prints this session's context-token use. Then:
+   to the outcome naming the proxy routes the job had. `scripts/context-use.mjs`
+   prints this session's context-token use. Then:
    - **Alerts first:** `ops.tools.alerts`. A rule in `firing` is the ground
      truth for "something changed".
    - **Errors:** unresolved issues through `ops.tools.errors`, if

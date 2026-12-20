@@ -74,7 +74,7 @@ this repo — see `plugins/agent-hygiene/skills/skill-placement-review`.
   with built-in defaults (optional `.agents/doc-budgets.json`); `PostToolUse` hook, OpenCode port
   and CI scripts (tag `doc-budgets-vX.Y.Z`). See `plugins/doc-budgets/README.md`.
 
-See `docs/inventory.md` for who uses what and `docs/policy.md` for the quality gates and versioning policy.
+See `docs/structure.md` for the plugin and skill layout, `docs/inventory.md` for who uses what and `docs/policy.md` for the quality gates and versioning policy.
 
 ## Project-specific wrappers
 

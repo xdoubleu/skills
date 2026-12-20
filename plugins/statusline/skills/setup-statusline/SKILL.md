@@ -10,11 +10,11 @@ a symlink into the marketplace clone (`~/.claude/plugins/marketplaces/xdoubleu-s
 clone rather than a versioned cache directory keeps the script current after every `/plugin update`.
 
 ```bash
-sh "${CLAUDE_PLUGIN_ROOT}/skills/setup-statusline/setup-statusline.sh"
+sh "${CLAUDE_PLUGIN_ROOT}/skills/setup-statusline/scripts/setup-statusline.sh"
 ```
 
 Without `${CLAUDE_PLUGIN_ROOT}`, run
-`~/.claude/plugins/marketplaces/xdoubleu-skills/plugins/statusline/skills/setup-statusline/setup-statusline.sh`.
+`~/.claude/plugins/marketplaces/xdoubleu-skills/plugins/statusline/skills/setup-statusline/scripts/setup-statusline.sh`.
 
 ## Notes
 

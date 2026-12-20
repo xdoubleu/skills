@@ -11,6 +11,11 @@ lint() {
   while IFS= read -r f; do
     jq empty "$f" 2>/dev/null || bad "$f is not valid JSON"
   done < <(git ls-files '*.json')
+  # Skill code lives in skills/<skill>/scripts/, never loose beside SKILL.md.
+  while IFS= read -r f; do
+    bad "$f: move into its skill's scripts/ folder"
+  done < <(git ls-files 'plugins/*/skills/*/*.sh' 'plugins/*/skills/*/*.mjs' 'plugins/*/skills/*/*.js' \
+    | grep -vE '^plugins/[^/]+/skills/[^/]+/scripts/' || true)
   scripts=$(git ls-files '*.sh')
   for f in $scripts; do
     [ -x "$f" ] || bad "$f is not executable"
@@ -37,14 +42,14 @@ test_() {
   for dir in plugins/*/; do
     name=$(basename "$dir")
     grep -qx "$name ./plugins/$name" <<< "$listed" || bad "$name is not in marketplace.json"
-    # Versioning policy (docs/policy.md): plugins float with the commit, so no version field.
+    # Plugins float with the commit, so no version field.
     [ "$(jq 'has("version")' "plugins/$name/.claude-plugin/plugin.json")" = false ] \
       || bad "plugins/$name: plugin.json must not set version (see docs/policy.md)"
     # Hook commands must point at scripts that exist.
     if [ -f "plugins/$name/hooks/hooks.json" ]; then
       while IFS= read -r script; do
         [ -f "plugins/$name/$script" ] || bad "plugins/$name: hook runs missing $script"
-      done < <(grep -oE '(scripts|skills/[A-Za-z0-9_-]+)/[A-Za-z0-9_.-]+\.(sh|mjs|js)' "plugins/$name/hooks/hooks.json" | sort -u)
+      done < <(grep -oE '(skills/[A-Za-z0-9_-]+/)?scripts/[A-Za-z0-9_.-]+\.(sh|mjs|js)' "plugins/$name/hooks/hooks.json" | sort -u)
     fi
     # A plugin's own tests run as part of the gate.
     if [ -f "plugins/$name/tests/run.sh" ]; then
