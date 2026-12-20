@@ -2,7 +2,7 @@
 
 Generic start / finish / refine skills for repos whose tasks live on the
 factory board (the `factory_*` MCP tools). No skill hard-codes a repo: a repo
-with only `.claude/repo.config.json` can run `start-task` and `finish-task`.
+with only `.agents/repo.json` can run `start-task` and `finish-task`.
 There is no GitHub-issue mode.
 
 | Skill | Wraps | Does |
@@ -18,7 +18,7 @@ It also ships the git steps the skills wrap (`task-worktree`, `ship-pr`) and
 `grilling@xdoubleu-skills` plugin, not the third-party `mattpocock-skills`) alongside
 this plugin. OpenCode: `npx skills add xdoubleu/skills -a opencode --skill start-task --skill finish-task --skill refine-task --skill refine-feature`.
 
-## Config: `.claude/repo.config.json`
+## Config: `.agents/repo.json`
 
 ```json
 {
@@ -72,16 +72,16 @@ this plugin. OpenCode: `npx skills add xdoubleu/skills -a opencode --skill start
 | `dod.commands` | no | Repo-wide commands `dod` runs after the area gates (e.g. the repo's full local CI). |
 | `dod.ciOnly` | no | CI checks no local command covers; `dod` lists them as `not run` so a local pass is not mistaken for full coverage. |
 | `autoMerge` | no | `never`: agents never arm auto-merge or merge; every PR waits for the owner's review. Absent: `ship-pr`'s size rule decides. |
-| `prWaitCommand` | no | Overrides the bundled `scripts/pr_wait.sh <pr> [merged\|mergeable]`, which waits for the PR's checks, then its merge. |
+| `prWaitCommand` | no | Overrides the bundled `skills/finish-task/scripts/pr_wait.sh <pr> [merged\|mergeable]`, which waits for the PR's checks, then its merge. |
 | `factory.finishCommand` | no | Single command that runs every gate offline and prints the `Checks:` line. If absent, the skill runs each area's gates itself. |
 
-A missing file, invalid JSON, or a missing required key stops the skill with
-`repo.config.json: missing key "<dotted.path>"` (or `invalid JSON`). The skill
-never guesses a default for a required key.
+Every skill loads it through `repo-config` (`skills/repo-config/scripts/repo-config.sh <key> ...`): a
+missing file, invalid JSON or a missing required key stops the skill with
+`repo.json: missing key "<dotted.path>"` (or `invalid JSON` / `not found`).
 
 ## Enforcement
 
-`hooks/hooks.json` adds a `PreToolUse` hook on Bash. In a repo with `.agents/repo.json` (or the legacy `.claude/repo.config.json`) it blocks `git push` and `gh pr create` unless `HEAD` carries the stamp `dod` writes to `.git/dod-pass`; any new commit invalidates it. It is off under `FACTORY_JOB`.
+`hooks/hooks.json` adds a `PreToolUse` hook on Bash. In a repo with `.agents/repo.json` it blocks `git push` and `gh pr create` unless `HEAD` carries the stamp `dod` writes to `.git/dod-pass`; any new commit invalidates it. It is off under `FACTORY_JOB`.
 
 ## Factory jobs
 

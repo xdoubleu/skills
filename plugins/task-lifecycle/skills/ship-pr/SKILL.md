@@ -58,7 +58,7 @@ a bare `#123` or "Related to #123" leaves it open even after merge.
 
 ## 2. Decide on auto-merge
 
-If `.claude/repo.config.json` (or `.agents/repo.json`) sets `"autoMerge": "never"`,
+If `.agents/repo.json` sets `"autoMerge": "never"`,
 never arm auto-merge and never merge: open a non-draft PR, wait for `mergeable`
 in step 3, and hand it to the owner for review.
 

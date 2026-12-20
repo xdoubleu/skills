@@ -1,13 +1,13 @@
 ---
 name: monitoring-sweep
-description: Sweep every currently-open monitoring problem (alert rules, error-tracker issues, lingering red PRs, breaching perf signals, security alerts, orphaned storage), cluster them into workstreams, and dispatch one isolated subagent per workstream to root-cause it, then close the loop on the signal. Use when asked to "check monitoring", "look into open issues", "fix what's flagged", "any alerts?" or "do a monitoring sweep". Reads .claude/repo.config.json.
+description: Sweep every currently-open monitoring problem (alert rules, error-tracker issues, lingering red PRs, breaching perf signals, security alerts, orphaned storage), cluster them into workstreams, and dispatch one isolated subagent per workstream to root-cause it, then close the loop on the signal. Use when asked to "check monitoring", "look into open issues", "fix what's flagged", "any alerts?" or "do a monitoring sweep". Reads .agents/repo.json.
 ---
 
 # monitoring-sweep
 
 ## Config
 
-Read `.claude/repo.config.json` at the repo root first (schema: this plugin's README). If the file is missing, is not valid JSON, or lacks a required key, stop and say exactly `repo.config.json: missing key "<dotted.path>"` (or `invalid JSON` / `not found`); never guess. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop. Required here: `repoId`, `board.listTasks`, `board.createTask`, `ops.tools.alerts`.
+Load config with `task-lifecycle:repo-config`, required keys: `repoId`, `board.listTasks`, `board.createTask`, `ops.tools.alerts`. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop.
 
 Then read the repo's `AGENTS.md`, the `AGENTS.md` of each module in scope, and what they link for this work: the repo's docs, which hold its own tools, paths, thresholds and exceptions. They win on repo facts, this skill on procedure.
 
@@ -30,11 +30,11 @@ The invoking prompt states the mode; the default is interactive.
 ## Steps
 
 1. **Pull every source.** In a factory job, run `node <this skill's
-   directory>/gather.mjs` first: it calls every `ops.gather.mcp` tool and
+   directory>/scripts/gather.mjs` first: it calls every `ops.gather.mcp` tool and
    GitHub and prints one digest. What it lists under `unavailable` was not
    read, which is never the same as clean; the runner appends a `Routes:` line
-   to the outcome naming the proxy routes the job had. `context-use.mjs` (same
-   directory) prints this session's context-token use. Then:
+   to the outcome naming the proxy routes the job had. `scripts/context-use.mjs`
+   prints this session's context-token use. Then:
    - **Alerts first:** `ops.tools.alerts`. A rule in `firing` is the ground
      truth for "something changed".
    - **Errors:** unresolved issues through `ops.tools.errors`, if

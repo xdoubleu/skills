@@ -9,7 +9,7 @@ The one definition of "ready to push". `ship-pr`, `finish-task` and `red-pr-repa
 
 ## Config
 
-Read `.agents/repo.json`, or the legacy `.claude/repo.config.json` when that is absent (same file; schema: this plugin's README). Missing file, invalid JSON or no `areas`: stop and say exactly `repo.config.json: missing key "areas"` (or `invalid JSON` / `not found`). Never guess a gate.
+Load config with `repo-config`, required key: `areas`. Never guess a gate.
 
 ## 1. Run
 
@@ -25,7 +25,7 @@ A gate that cannot run here (needs docker, nix, macOS, secrets) is `not run: <re
 Only when every runnable gate passed and the worktree has no uncommitted tracked changes:
 
 ```bash
-sh "${CLAUDE_PLUGIN_ROOT}/scripts/dod-mark.sh"
+sh "${CLAUDE_PLUGIN_ROOT}/skills/dod/scripts/dod-mark.sh"
 ```
 
 It stamps the current `HEAD`. The task-lifecycle `PreToolUse` hook blocks `git push` and `gh pr create` unless the stamp matches `HEAD`, so any new commit, including a rebase, needs a fresh run.
