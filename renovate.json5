@@ -1,0 +1,16 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    'helpers:pinGitHubActionDigests',
+  ],
+  timezone: 'Europe/Brussels',
+  labels: [
+    'dependencies',
+  ],
+  minimumReleaseAge: '3 days',
+  // Renovate merges on green CI itself; GitHub's "Allow auto-merge" stays off.
+  automerge: true,
+  automergeType: 'pr',
+  platformAutomerge: false,
+}
