@@ -6,15 +6,6 @@ mkdir -p "$STATE_DIR"
 
 j() { echo "$input" | jq -r "$1 // empty"; }
 SESSION=$(j '.session_id')
-CWD=$(j '.workspace.current_dir'); [ -n "$CWD" ] || CWD=$(j '.cwd')
-
-# Repo only. The worktrees a session has been in are listed in the outbox pane
-# (/outbox); a status line row per worktree made the line far too long.
-REPO=""
-if [ -n "$CWD" ] && git -C "$CWD" rev-parse --show-toplevel >/dev/null 2>&1; then
-  COMMON=$(cd "$CWD" && cd "$(git rev-parse --git-common-dir)" && pwd)
-  REPO=$(basename "$(dirname "$COMMON")")
-fi
 
 # Marketplace staleness: loaded (this session) vs installed (local clone) vs upstream.
 STALE=""
@@ -43,7 +34,6 @@ fi
 MODEL=$(j '.model.display_name')
 EFFORT=$(j '.effort.level')
 CTX_PCT=$(j '.context_window.used_percentage')
-CTX_SIZE=$(j '.context_window.context_window_size')
 FIVE_H=$(j '.rate_limits.five_hour.used_percentage')
 FIVE_H_RESET=$(j '.rate_limits.five_hour.resets_at')
 WEEK=$(j '.rate_limits.seven_day.used_percentage')
@@ -59,12 +49,11 @@ fi
 
 CTX=""
 if [ -n "$CTX_PCT" ]; then
-  if [ "${CTX_SIZE:-0}" -ge 1000000 ]; then SIZE="$((CTX_SIZE / 1000000))M"; else SIZE="$((${CTX_SIZE:-0} / 1000))k"; fi
-  CTX="ctx: $(printf '%.0f' "$CTX_PCT")% of $SIZE"
+  CTX="ctx: $(printf '%.0f' "$CTX_PCT")%"
 fi
 
-LINE="[$MODEL${EFFORT:+/$EFFORT}]"
-[ -n "$REPO" ] && LINE="$LINE $(printf '\033[38;5;108m%s\033[0m' "$REPO")"
+LINE="model: $MODEL"
+[ -n "$EFFORT" ] && LINE="$LINE | effort: $EFFORT"
 [ -n "$CTX" ] && LINE="$LINE | $CTX"
 [ -n "$LIMITS" ] && LINE="$LINE | $LIMITS"
 [ -n "$STALE" ] && LINE="$LINE | $STALE"
