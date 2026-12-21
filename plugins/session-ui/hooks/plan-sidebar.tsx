@@ -32,16 +32,15 @@ export function registerPlanSidebar(on: Parameters<Register>[0]) {
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const { Box, Text } = $.ui.resolve(e)
+    const { Box, Text, Markdown } = $.ui.resolve(e)
     const path: string = await read($, planPath)
     const body = path ? await $.fs.read(path).catch(() => '') : ''
     if (!body) return <Text dimColor>No plan yet.</Text>
+    // Markdown draws the plan the way Claude's replies are drawn; the pane scrolls.
     return (
-      <Box flexDirection="column">
-        <Text dimColor>{path.replace(/^\/Users\/[^/]+/, '~')}</Text>
-        {body.split('\n').map(line => (
-          <Text bold={line.startsWith('#')}>{line}</Text>
-        ))}
+      <Box flexDirection="column" gap={1}>
+        <Text dimColor wrap="truncate-start">{path.replace(/^\/Users\/[^/]+/, '~')}</Text>
+        <Markdown text={body} />
       </Box>
     )
   })
