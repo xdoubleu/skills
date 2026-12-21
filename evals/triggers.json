@@ -248,5 +248,15 @@
       "Edit the tsconfig.json compiler options",
       "Set up my Claude Code settings.json permissions"
     ]
+  },
+  "implement-work": {
+    "should": [
+      "Implement this plan slice by slice with subagents, tests first",
+      "Carry out the refactor in orchestrator style with reviewers"
+    ],
+    "should_not": [
+      "Fix the typo in the README",
+      "Write a plan for this change and wait"
+    ]
   }
 }
