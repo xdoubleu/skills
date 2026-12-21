@@ -6,15 +6,6 @@ mkdir -p "$STATE_DIR"
 
 j() { echo "$input" | jq -r "$1 // empty"; }
 SESSION=$(j '.session_id')
-CWD=$(j '.workspace.current_dir'); [ -n "$CWD" ] || CWD=$(j '.cwd')
-
-# Repo only. The worktrees a session has been in are listed in the outbox pane
-# (/outbox); a status line row per worktree made the line far too long.
-REPO=""
-if [ -n "$CWD" ] && git -C "$CWD" rev-parse --show-toplevel >/dev/null 2>&1; then
-  COMMON=$(cd "$CWD" && cd "$(git rev-parse --git-common-dir)" && pwd)
-  REPO=$(basename "$(dirname "$COMMON")")
-fi
 
 # Marketplace staleness: loaded (this session) vs installed (local clone) vs upstream.
 STALE=""
@@ -63,7 +54,6 @@ fi
 
 LINE="model: $MODEL"
 [ -n "$EFFORT" ] && LINE="$LINE | effort: $EFFORT"
-[ -n "$REPO" ] && LINE="$LINE | repo: $REPO"
 [ -n "$CTX" ] && LINE="$LINE | $CTX"
 [ -n "$LIMITS" ] && LINE="$LINE | $LIMITS"
 [ -n "$STALE" ] && LINE="$LINE | $STALE"
