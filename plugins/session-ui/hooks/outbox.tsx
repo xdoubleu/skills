@@ -45,7 +45,8 @@ function found(tool: string, input: Record<string, unknown>, out: string): Item[
     if (path) add('worktree', path[0])
   } else if (tool === 'Write' || tool === 'Edit') {
     const file = text(input.file_path)
-    if (file.endsWith('.md') && !file.includes('/.claude/') && tool === 'Write')
+    // A doc inside a worktree ships through its PR, which is the deliverable; skip it.
+    if (file.endsWith('.md') && !file.includes('/.claude/') && !file.includes('/_worktrees/') && tool === 'Write')
       add('doc', file, file.replace(/^\/Users\/[^/]+/, '~'))
   } else if (/publish_(version|files)$/.test(tool)) {
     const url = out.match(/https:\/\/claude\.ai\/[^\s"\\]+/)
@@ -56,6 +57,17 @@ function found(tool: string, input: Record<string, unknown>, out: string): Item[
     if (id) add('task', id[0], `${id[0]} ${text(input.title)}`.trim())
   }
   return got
+}
+
+// The repo an item belongs to, for grouping: from the PR URL, or from the path
+// (`_worktrees/<repo>/...` or `github/<repo>/...`); everything else is "other".
+function repoOf(i: Item): string {
+  const k = i.key.slice(i.kind.length + 1)
+  if (i.kind === 'pr') return k.match(/github\.com\/[^/]+\/([^/]+)\/pull/)?.[1] ?? 'other'
+  if (i.kind === 'worktree' || i.kind === 'doc')
+    return k.match(/\/_worktrees\/([^/]+)\//)?.[1] ?? k.match(/\/github\/([^/]+)/)?.[1] ?? 'other'
+  if (i.kind === 'task') return 'board'
+  return 'other'
 }
 
 // Makes a recorded worktree path absolute: its parts are the command's leading
@@ -176,17 +188,16 @@ export function registerOutbox(on: Parameters<Register>[0]) {
 
     return (
       <Box flexDirection="column" gap={1}>
-        {ORDER.filter(k => list.some(i => i.kind === k)).map(kind => (
+        {[...new Set(list.map(repoOf))].sort().map(repo => (
           <Box flexDirection="column">
-            <Text bold>{HEADINGS[kind]}</Text>
-            {list
-              .filter(i => i.kind === kind)
-              .map(i => (
-                <Text>
-                  {url(i) ? <Link href={url(i)} label={i.label} /> : i.label}
-                  {i.status ? <Text dimColor> · {i.status}</Text> : null}
-                </Text>
-              ))}
+            <Text bold>{repo}</Text>
+            {ORDER.flatMap(kind => list.filter(i => i.kind === kind && repoOf(i) === repo)).map(i => (
+              <Text>
+                <Text dimColor>{HEADINGS[i.kind]} </Text>
+                {url(i) ? <Link href={url(i)} label={i.label} /> : i.label}
+                {i.status ? <Text dimColor> · {i.status}</Text> : null}
+              </Text>
+            ))}
           </Box>
         ))}
       </Box>
