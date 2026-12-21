@@ -1,7 +1,0 @@
-{
-  "name": "statusline",
-  "description": "Claude Code status line: model/effort, context use, 5h and 7d limits, repo, the session's worktrees, and a badge when the session's xdoubleu-skills version is behind the installed or upstream marketplace. Wired in once with setup-statusline.",
-  "author": {
-    "name": "xdoubleu"
-  }
-}

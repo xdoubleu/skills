@@ -19,9 +19,9 @@
       "category": "workflow"
     },
     {
-      "name": "statusline",
-      "description": "Claude Code status line: model/effort, context use, 5h and 7d limits, repo, the session's worktrees, and a badge when the session's xdoubleu-skills version is behind the installed or upstream marketplace. Wired in once with setup-statusline.",
-      "source": "./plugins/statusline",
+      "name": "claude-code-ui",
+      "description": "Claude Code-only UI: the status line (setup-statusline), the outbox pane (/outbox) and a plan sidebar showing plan-for-review.md.",
+      "source": "./plugins/claude-code-ui",
       "category": "workflow"
     },
     {
@@ -40,12 +40,6 @@
       "name": "grilling",
       "description": "Vendored copy of Matt Pocock's grilling skill (MIT): round-by-round interview about a plan or decision until nothing is left assumed.",
       "source": "./plugins/grilling",
-      "category": "workflow"
-    },
-    {
-      "name": "outbox",
-      "description": "Session outbox pane: worktrees, PRs with CI state, artifacts, board tasks and docs this session delivered (/outbox).",
-      "source": "./plugins/outbox",
       "category": "workflow"
     }
   ]

@@ -22,5 +22,6 @@
         ]
       }
     ]
-  }
+  },
+  "modules": ["./outbox.tsx", "./plan-sidebar.tsx"]
 }
