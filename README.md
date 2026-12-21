@@ -39,7 +39,7 @@ this repo — see `plugins/core/skills/skill-placement-review`.
 
 - **core** — every portable skill and hook (skills are `core:<skill>`; index
   in `plugins/core/README.md`):
-  - task lifecycle: `plan` (on request: a ~25-line plan in `plan-for-review.md`, then wait), `dod` (every gate before a push, enforced by a `PreToolUse` hook), `start-task`, `finish-task`, `refine-task`, `refine-feature` for
+  - task lifecycle: `plan` (on request: a ~25-line plan in `plan-for-review.md`, then wait), `capture-context` (writes the user's added context and decisions down in the same turn), `dod` (every gate before a push, enforced by a `PreToolUse` hook), `start-task`, `finish-task`, `refine-task`, `refine-feature` for
     factory-board tasks, the git steps they wrap (`task-worktree`: fresh
     worktree off the default branch; `ship-pr`: rebase, push, PR, auto-merge,
     watch CI) and `git-cleanup` (a `SessionStart` hook plus a skill that prune

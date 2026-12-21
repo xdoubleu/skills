@@ -5,7 +5,7 @@ Every portable skill and hook of this marketplace, in one plugin (skills are
 
 | Area | Skills / hooks | Docs |
 |---|---|---|
-| Task lifecycle | `plan`, `dod`, `start-task`, `finish-task`, `refine-task`, `refine-feature`, `task-worktree`, `ship-pr`, `git-cleanup`, `repo-config`; SessionStart and PreToolUse hooks | below |
+| Task lifecycle | `plan`, `capture-context`, `dod`, `start-task`, `finish-task`, `refine-task`, `refine-feature`, `task-worktree`, `ship-pr`, `git-cleanup`, `repo-config`; SessionStart and PreToolUse hooks | below |
 | Ops routines | `sentry-triage`, `postmortem`, `monitoring-sweep`, `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`, `factory-retro`, `board-hygiene`, `prod-pentest` | `ops-routines.md` |
 | Agent hygiene | `session-retro`, `skill-placement-review` | their `SKILL.md` |
 | Grilling | `grilling` (vendored, MIT) | `skills/grilling/VENDORED.md` |
@@ -88,6 +88,7 @@ It also ships the git steps the skills wrap (`task-worktree`, `ship-pr`) and
 | `autoMerge` | no | `never`: agents never arm auto-merge or merge; every PR waits for the owner's review. Absent: `ship-pr`'s size rule decides. |
 | `prWaitCommand` | no | Overrides the bundled `skills/finish-task/scripts/pr_wait.sh <pr> [merged\|mergeable]`, which waits for the PR's checks, then its merge. |
 | `worktreeRoot` | no | Where `task-worktree` puts this repo's worktrees; `~` and `{repo}` expand, relative paths are from the repo root. Default `<parent of the main checkout>/_worktrees/<repo>` (e.g. `~/github/_worktrees/tools`). |
+| `decisionLog` | no | Path of the decision log `capture-context` appends to (`~` expands). Absent: it writes to the plan or doc the session is working from. |
 | `factory.finishCommand` | no | Single command that runs every gate offline and prints the `Checks:` line. If absent, the skill runs each area's gates itself. |
 
 Every skill loads it through `repo-config` (`skills/repo-config/scripts/repo-config.sh <key> ...`): a

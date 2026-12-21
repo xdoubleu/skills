@@ -199,6 +199,16 @@
       "Grill me on this plan"
     ]
   },
+  "capture-context": {
+    "should": [
+      "Actually we decided to fold wardkeep into the api first, then refactor",
+      "No, I want to work orchestrator-style, same as at work"
+    ],
+    "should_not": [
+      "What does this function do?",
+      "Run the tests again"
+    ]
+  },
   "grilling": {
     "should": [
       "Grill me on this plan",
