@@ -8,24 +8,12 @@ j() { echo "$input" | jq -r "$1 // empty"; }
 SESSION=$(j '.session_id')
 CWD=$(j '.workspace.current_dir'); [ -n "$CWD" ] || CWD=$(j '.cwd')
 
-# Repo and worktrees: every worktree this session has been in, current one starred.
-REPO=""; WT_SEG=""
-if [ -n "$CWD" ] && TOP=$(git -C "$CWD" rev-parse --show-toplevel 2>/dev/null); then
+# Repo only. The worktrees a session has been in are listed in the outbox pane
+# (/outbox); a status line row per worktree made the line far too long.
+REPO=""
+if [ -n "$CWD" ] && git -C "$CWD" rev-parse --show-toplevel >/dev/null 2>&1; then
   COMMON=$(cd "$CWD" && cd "$(git rev-parse --git-common-dir)" && pwd)
-  MAIN_TOP=$(dirname "$COMMON")
-  REPO=$(basename "$MAIN_TOP")
-  if [ -n "$SESSION" ]; then
-    WT_FILE="$STATE_DIR/$SESSION.worktrees"
-    grep -qxF "$TOP" "$WT_FILE" 2>/dev/null || echo "$TOP" >> "$WT_FILE"
-    LIST=""
-    while IFS= read -r wt; do
-      [ -d "$wt" ] || continue
-      [ "$wt" = "$MAIN_TOP" ] && name="main" || name=$(basename "$wt")
-      [ "$wt" = "$TOP" ] && name="*$name"
-      LIST="${LIST:+$LIST, }$name"
-    done < "$WT_FILE"
-    [ "$LIST" != "*main" ] && WT_SEG="[$LIST]"
-  fi
+  REPO=$(basename "$(dirname "$COMMON")")
 fi
 
 # Marketplace staleness: loaded (this session) vs installed (local clone) vs upstream.
@@ -76,7 +64,7 @@ if [ -n "$CTX_PCT" ]; then
 fi
 
 LINE="[$MODEL${EFFORT:+/$EFFORT}]"
-[ -n "$REPO" ] && LINE="$LINE $(printf '\033[38;5;108m%s%s\033[0m' "$REPO" "${WT_SEG:+ $WT_SEG}")"
+[ -n "$REPO" ] && LINE="$LINE $(printf '\033[38;5;108m%s\033[0m' "$REPO")"
 [ -n "$CTX" ] && LINE="$LINE | $CTX"
 [ -n "$LIMITS" ] && LINE="$LINE | $LIMITS"
 [ -n "$STALE" ] && LINE="$LINE | $STALE"
