@@ -10,7 +10,7 @@ the source of truth, so `grep -r xdoubleu-skills` there.
 |---|---|---|---|---|
 | task-lifecycle | `plan`, `dod`, `start-task`, `finish-task`, `refine-task`, `refine-feature`, `task-worktree`, `ship-pr`, `git-cleanup`, `repo-config` (+ SessionStart and PreToolUse hooks) | board-task flow, gates per area, Checks line; worktree, PR, CI watch; prune merged branches | `.agents/repo.json` (`start`/`finish`/`refine` only) | `finish-task` CI repair vs `red-pr-repair` |
 | agent-hygiene | `session-retro`, `skill-placement-review`, hooks | per-session retro, skill placement, compact nudges | none | `session-retro` vs `factory-retro` (session, not job) |
-| claude-code-ui | `setup-statusline` (+ SessionStart hook), `outbox` and `plan-sidebar` mods | Claude Code-only UI: status line, outbox pane, plan sidebar | none | none |
+| claude-code-ui | `setup-statusline` (+ SessionStart hook), `plugin-authoring`, `outbox` and `plan-sidebar` mods | Claude Code-only UI: status line, outbox pane, plan sidebar | none | none |
 | ops-routines | `sentry-triage`, `postmortem`, `monitoring-sweep`, `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`, `factory-retro`, `board-hygiene`, `prod-pentest` | ops routines, interactive or unattended | `ops` block of `.agents/repo.json` plus the repo's `AGENTS.md` files | `factory-retro` vs `session-retro`; `red-pr-repair` vs `finish-task` CI repair |
 | doc-budgets | PostToolUse hook, OpenCode port, CI scripts | per-file line budgets, dead-path check | built-in defaults; optional `.agents/doc-budgets.json` | none |
 
