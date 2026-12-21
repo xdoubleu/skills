@@ -11,7 +11,7 @@ the source of truth, so `grep -r xdoubleu-skills` there.
 
 | Area (in `core`) | Skills / hooks | What it does | Config it reads | Overlaps |
 |---|---|---|---|---|
-| task lifecycle | `plan`, `capture-context`, `dod`, `start-task`, `finish-task`, `refine-task`, `refine-feature`, `task-worktree`, `ship-pr`, `git-cleanup`, `repo-config` (+ SessionStart and PreToolUse hooks) | board-task flow, gates per area, Checks line; worktree, PR, CI watch; prune merged branches | `.agents/repo.json` (`start`/`finish`/`refine` only) | `finish-task` CI repair vs `red-pr-repair` |
+| task lifecycle | `plan`, `implement-work`, `capture-context`, `dod`, `start-task`, `finish-task`, `refine-task`, `refine-feature`, `task-worktree`, `ship-pr`, `git-cleanup`, `repo-config` (+ SessionStart and PreToolUse hooks) | board-task flow, gates per area, Checks line; worktree, PR, CI watch; prune merged branches | `.agents/repo.json` (`start`/`finish`/`refine` only) | `finish-task` CI repair vs `red-pr-repair` |
 | agent hygiene | `session-retro`, `skill-placement-review` | per-session retro, skill placement | none | `session-retro` vs `factory-retro` (session, not job) |
 | ops routines | `sentry-triage`, `postmortem`, `monitoring-sweep`, `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`, `factory-retro`, `board-hygiene`, `prod-pentest` | ops routines, interactive or unattended | `ops` block of `.agents/repo.json` plus the repo's `AGENTS.md` files | `factory-retro` vs `session-retro`; `red-pr-repair` vs `finish-task` CI repair |
 | grilling | `grilling` (vendored) | round-by-round interview | none | none |
