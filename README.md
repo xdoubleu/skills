@@ -53,7 +53,7 @@ this repo — see `plugins/agent-hygiene/skills/skill-placement-review`.
   ```json
   "statusLine": { "type": "command", "command": "~/.claude/statusline.sh" }
   ```
-- **task-lifecycle** — `dod` (every gate before a push, enforced by a `PreToolUse` hook), `start-task`, `finish-task`, `refine-task`, `refine-feature` for
+- **task-lifecycle** — `plan` (on request: a ~25-line plan in `plan-for-review.md`, then wait), `dod` (every gate before a push, enforced by a `PreToolUse` hook), `start-task`, `finish-task`, `refine-task`, `refine-feature` for
   factory-board tasks, the git steps they wrap (`task-worktree`: fresh
   worktree off the default branch; `ship-pr`: rebase, push, PR, auto-merge,
   watch CI) and `git-cleanup` (a `SessionStart` hook plus a skill that prune

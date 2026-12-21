@@ -189,6 +189,16 @@
       "Create a new task for the login bug"
     ]
   },
+  "plan": {
+    "should": [
+      "Make a plan for this before changing anything",
+      "What's your plan for migrating the auth module?"
+    ],
+    "should_not": [
+      "Go ahead and implement it",
+      "Grill me on this plan"
+    ]
+  },
   "grilling": {
     "should": [
       "Grill me on this plan",
