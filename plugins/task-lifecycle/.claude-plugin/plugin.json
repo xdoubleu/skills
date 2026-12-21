@@ -1,7 +1,0 @@
-{
-  "name": "task-lifecycle",
-  "description": "Task flow for factory-board repos: start-task, finish-task, dod (gates before any push, enforced by a hook), refine-task, refine-feature, the git steps they wrap (task-worktree, ship-pr) and git-cleanup (SessionStart hook pruning merged worktrees and branches). Repo specifics come from .agents/repo.json.",
-  "author": {
-    "name": "xdoubleu"
-  }
-}

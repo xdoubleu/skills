@@ -1,0 +1,7 @@
+{
+  "name": "core",
+  "description": "xdoubleu's core agent workflow: the factory-board task flow (plan, dod, start/finish/refine, task-worktree, ship-pr, git-cleanup, repo-config), ops routines, agent hygiene (session-retro, skill-placement-review), the vendored grilling skill (MIT, Matt Pocock) and the doc-budgets edit hook. Repo specifics come from .agents/repo.json.",
+  "author": {
+    "name": "xdoubleu"
+  }
+}

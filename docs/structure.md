@@ -18,7 +18,10 @@ plugins/<plugin>/
 - The plugin-level `scripts/` is only for code no skill runs (a hook's own helper).
 - Another plugin's script is never called by path: invoke its skill
   (`<plugin>:<skill>`) instead, since plugins install independently.
-- Repo config is read through `task-lifecycle:repo-config`, never by a skill's own
+- Portable skills all live in `plugins/core`; a separate plugin is only for one
+  harness (`plugins/claude-code-ui`). `core` may have several `tests/*.sh`;
+  `tests/run.sh` runs them all.
+- Repo config is read through `core:repo-config`, never by a skill's own
   prose; the file is `.agents/repo.json` in the consuming repo.
 
 `make check` enforces the layout: no code file sits directly in `skills/<skill>/`, and

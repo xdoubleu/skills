@@ -13,11 +13,7 @@ marketplace, and as a plain skills source by any other agent through the
 
 ```
 /plugin marketplace add xdoubleu/skills
-/plugin install task-lifecycle@xdoubleu-skills
-/plugin install agent-hygiene@xdoubleu-skills
-/plugin install doc-budgets@xdoubleu-skills
-/plugin install ops-routines@xdoubleu-skills
-/plugin install grilling@xdoubleu-skills
+/plugin install core@xdoubleu-skills
 /plugin install claude-code-ui@xdoubleu-skills
 ```
 
@@ -37,14 +33,34 @@ Hooks and commands are Claude Code plugin mechanics; other agents get the
 skills only and wire their own enforcement (e.g. OpenCode plugins).
 
 Maintain a persistent local clone at `~/github/skills` for editing
-this repo — see `plugins/agent-hygiene/skills/skill-placement-review`.
+this repo — see `plugins/core/skills/skill-placement-review`.
 
 ## Plugins
 
-- **agent-hygiene** — `session-retro` (reflects on a session's own
-  tool-call/CI history and ships the smallest fix as its own PR when
-  something real turns up), `skill-placement-review` (after creating or
-  editing a skill anywhere: project-specific or marketplace).
+- **core** — every portable skill and hook (skills are `core:<skill>`; index
+  in `plugins/core/README.md`):
+  - task lifecycle: `plan` (on request: a ~25-line plan in `plan-for-review.md`, then wait), `dod` (every gate before a push, enforced by a `PreToolUse` hook), `start-task`, `finish-task`, `refine-task`, `refine-feature` for
+    factory-board tasks, the git steps they wrap (`task-worktree`: fresh
+    worktree off the default branch; `ship-pr`: rebase, push, PR, auto-merge,
+    watch CI) and `git-cleanup` (a `SessionStart` hook plus a skill that prune
+    merged worktrees and branches, squash merges included). Fully config-driven via `.agents/repo.json`
+    (gates per area, board tool names, labels, PR wait command); schema in
+    `plugins/core/README.md`. Runs offline under `FACTORY_JOB`.
+  - ops routines: `sentry-triage`, `postmortem`, `monitoring-sweep`,
+    `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`,
+    `factory-retro`, `board-hygiene`, `prod-pentest`. Procedure lives here; tool
+    names come from the `ops` block of `.agents/repo.json` and repo facts
+    from the repo's `AGENTS.md` files; keys in `plugins/core/ops-routines.md`.
+    A skill whose tools aren't configured stops.
+  - agent hygiene: `session-retro` (reflects on a session's own
+    tool-call/CI history and ships the smallest fix as its own PR when
+    something real turns up), `skill-placement-review` (after creating or
+    editing a skill anywhere: project-specific or marketplace).
+  - `grilling`: vendored, unmodified copy of Matt Pocock's skill (MIT;
+    licence and source commit in `plugins/core/skills/grilling/`).
+  - doc budgets: per-file line budgets and a dead-path check for docs,
+    with built-in defaults (optional `.agents/doc-budgets.json`); `PostToolUse` hook, OpenCode port
+    and CI scripts (tag `doc-budgets-vX.Y.Z`). See `plugins/core/doc-budgets.md`.
 - **claude-code-ui** — Claude Code-only UI (an OpenCode equivalent would be a
   separate plugin). The `outbox` pane (`/outbox`: this session's worktrees, PRs
   with CI state, artifacts, board tasks and docs), a plan sidebar (shows
@@ -57,24 +73,6 @@ this repo — see `plugins/agent-hygiene/skills/skill-placement-review`.
   ```json
   "statusLine": { "type": "command", "command": "~/.claude/statusline.sh" }
   ```
-- **task-lifecycle** — `plan` (on request: a ~25-line plan in `plan-for-review.md`, then wait), `dod` (every gate before a push, enforced by a `PreToolUse` hook), `start-task`, `finish-task`, `refine-task`, `refine-feature` for
-  factory-board tasks, the git steps they wrap (`task-worktree`: fresh
-  worktree off the default branch; `ship-pr`: rebase, push, PR, auto-merge,
-  watch CI) and `git-cleanup` (a `SessionStart` hook plus a skill that prune
-  merged worktrees and branches, squash merges included). Fully config-driven via `.agents/repo.json`
-  (gates per area, board tool names, labels, PR wait command); schema in
-  `plugins/task-lifecycle/README.md`. Runs offline under `FACTORY_JOB`.
-- **ops-routines** — `sentry-triage`, `postmortem`, `monitoring-sweep`,
-  `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`,
-  `factory-retro`, `board-hygiene`, `prod-pentest`. Procedure lives here; tool
-  names come from the `ops` block of `.agents/repo.json` and repo facts
-  from the repo's `AGENTS.md` files; keys in `plugins/ops-routines/README.md`.
-  A skill whose tools aren't configured stops.
-- **grilling** — vendored, unmodified copy of Matt Pocock's `grilling` skill (MIT;
-  licence and source commit in `plugins/grilling/`).
-- **doc-budgets** — per-file line budgets and a dead-path check for docs,
-  with built-in defaults (optional `.agents/doc-budgets.json`); `PostToolUse` hook, OpenCode port
-  and CI scripts (tag `doc-budgets-vX.Y.Z`). See `plugins/doc-budgets/README.md`.
 
 See `docs/structure.md` for the plugin and skill layout, `docs/inventory.md` for who uses what and `docs/policy.md` for the quality gates and versioning policy.
 
@@ -86,5 +84,5 @@ issue creation onto `task-worktree`, and its own lint/coverage/build/
 auto-merge rules onto `ship-pr`) should keep a thin local skill in its own
 `.claude/skills/` that calls into the installed plugin skill by name and
 adds only the project-specific parts — not a full copy of the generic
-mechanics. Use `agent-hygiene`'s `skill-placement-review` skill to decide
+mechanics. Use `core:skill-placement-review` skill to decide
 this each time a skill is created or edited, anywhere.
