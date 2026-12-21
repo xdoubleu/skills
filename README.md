@@ -18,7 +18,7 @@ marketplace, and as a plain skills source by any other agent through the
 /plugin install doc-budgets@xdoubleu-skills
 /plugin install ops-routines@xdoubleu-skills
 /plugin install grilling@xdoubleu-skills
-/plugin install outbox@xdoubleu-skills
+/plugin install claude-code-ui@xdoubleu-skills
 ```
 
 ### Any other agent (skills only, via the skills CLI)
@@ -45,7 +45,11 @@ this repo — see `plugins/agent-hygiene/skills/skill-placement-review`.
   tool-call/CI history and ships the smallest fix as its own PR when
   something real turns up), `skill-placement-review` (after creating or
   editing a skill anywhere: project-specific or marketplace).
-- **statusline** — the status line (model/effort, context %, 5h/7d limits,
+- **claude-code-ui** — Claude Code-only UI (an OpenCode equivalent would be a
+  separate plugin). The `outbox` pane (`/outbox`: this session's worktrees, PRs
+  with CI state, artifacts, board tasks and docs), a plan sidebar (shows
+  `plan-for-review.md` when the `plan` skill writes it; `/plan-sidebar`), and
+  the status line (model/effort, context %, 5h/7d limits,
   repo, every worktree the session visited, and a badge when the session's
   marketplace version is behind the clone or upstream) plus `setup-statusline`.
   A plugin can't register `statusLine`, so add it once to
@@ -68,8 +72,6 @@ this repo — see `plugins/agent-hygiene/skills/skill-placement-review`.
   A skill whose tools aren't configured stops.
 - **grilling** — vendored, unmodified copy of Matt Pocock's `grilling` skill (MIT;
   licence and source commit in `plugins/grilling/`).
-- **outbox** — Claude Code mod (hooks module, not a skill): a pane listing this session's
-  worktrees, PRs with CI state, artifacts, board tasks and docs; `/outbox` opens it.
 - **doc-budgets** — per-file line budgets and a dead-path check for docs,
   with built-in defaults (optional `.agents/doc-budgets.json`); `PostToolUse` hook, OpenCode port
   and CI scripts (tag `doc-budgets-vX.Y.Z`). See `plugins/doc-budgets/README.md`.

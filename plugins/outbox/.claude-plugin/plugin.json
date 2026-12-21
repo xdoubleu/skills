@@ -1,7 +1,0 @@
-{
-  "name": "outbox",
-  "description": "Pane listing this session's deliverables: worktrees, PRs with CI state, artifacts, board tasks, md docs",
-  "author": { "name": "xdoubleu" },
-  "license": "MIT",
-  "types": "./types/index.d.ts"
-}

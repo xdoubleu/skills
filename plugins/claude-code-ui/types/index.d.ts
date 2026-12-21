@@ -3,6 +3,6 @@ export type Item = { key: string; kind: Kind; label: string; status: string }
 
 declare module 'claude-code' {
   interface PluginState {
-    outbox: { items: Shaped<Item[]> }
+    'claude-code-ui': { outbox: Shaped<Item[]>; plan: Shaped<string> }
   }
 }
