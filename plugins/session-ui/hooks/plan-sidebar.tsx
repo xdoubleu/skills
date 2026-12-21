@@ -4,7 +4,7 @@ import type { EngineInterface, Register } from 'claude-code'
 // Shows the plan skill's plan-for-review.md in a pane whenever it is written.
 const PANE = 'plan'
 const FILE = 'plan-for-review.md'
-const planPath = atom({ plugin: 'claude-code-ui', key: 'plan' } as const, '', { shape: 'plan-1' })
+const planPath = atom({ plugin: 'session-ui', key: 'plan' } as const, '', { shape: 'plan-1' })
 
 const show = async ($: EngineInterface) => {
   if (await read($, planPath)) await $.ui.open({ id: PANE, title: 'Plan for review' })

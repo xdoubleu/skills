@@ -19,7 +19,7 @@ the source of truth, so `grep -r xdoubleu-skills` there.
 
 | Plugin | Skills / hooks | What it does |
 |---|---|---|
-| claude-code-ui | `setup-statusline` (+ SessionStart hook), `outbox` and `plan-sidebar` mods | Claude Code-only UI: status line, outbox pane, plan sidebar |
+| session-ui | `setup-statusline` (+ SessionStart hook), `outbox` and `plan-sidebar` mods | Claude Code-only UI: status line, outbox pane, plan sidebar |
 
 ## Known risks
 

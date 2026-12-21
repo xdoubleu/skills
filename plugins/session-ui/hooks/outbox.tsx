@@ -4,7 +4,7 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { Item, Kind } from '../types'
 
 const PANE = 'outbox'
-const items = atom({ plugin: 'claude-code-ui', key: 'outbox' } as const, [], {
+const items = atom({ plugin: 'session-ui', key: 'outbox' } as const, [], {
   shape: 'items-1',
 })
 

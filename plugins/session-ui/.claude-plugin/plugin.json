@@ -1,5 +1,5 @@
 {
-  "name": "claude-code-ui",
+  "name": "session-ui",
   "description": "Claude Code-only UI: the status line (setup-statusline), the outbox pane (/outbox) and a plan sidebar that shows plan-for-review.md when the plan skill writes it.",
   "author": { "name": "xdoubleu" },
   "license": "MIT",
