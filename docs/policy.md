@@ -38,7 +38,7 @@ reads the PR); only typo and docs-only changes may auto-merge. Because consumers
   consumer's marketplace config and the `git-refs` datasource for
   `https://github.com/xdoubleu/skills`. The PR is the review point.
 - **Release tags** only where a consumer runs the scripts from CI rather than as a
-  plugin: `doc-budgets-vX.Y.Z` (see its README). Other plugins need no tags.
+  plugin: `doc-budgets-vX.Y.Z` (see `plugins/core/doc-budgets.md`). Nothing else needs tags.
 
 ## Open work
 

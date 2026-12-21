@@ -1,45 +1,21 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "xdoubleu-skills",
-  "description": "xdoubleu's personal agent-skills marketplace (Claude Code plugins, also installable via `npx skills add xdoubleu/skills`): the factory-board task flow, agent hygiene (session retros, skill placement), a status line, doc budgets, ops routines and a vendored grilling skill.",
+  "description": "xdoubleu's personal agent-skills marketplace (Claude Code plugins, also installable via `npx skills add xdoubleu/skills`): one core plugin (factory-board task flow, ops routines, agent hygiene, doc budgets, a vendored grilling skill) and Claude Code-only UI.",
   "owner": {
     "name": "xdoubleu"
   },
   "plugins": [
     {
-      "name": "doc-budgets",
-      "description": "Doc-budget check: per-file line budgets and a dead-path check for docs, with built-in defaults and an optional .agents/doc-budgets.json, as an edit hook, an OpenCode port and CI-runnable scripts.",
-      "source": "./plugins/doc-budgets",
-      "category": "workflow"
-    },
-    {
-      "name": "agent-hygiene",
-      "description": "Keeps agent sessions and skills healthy: session-retro (find a session's inefficiencies and ship the smallest fix) and skill-placement-review (project skill or marketplace).",
-      "source": "./plugins/agent-hygiene",
+      "name": "core",
+      "description": "Core agent workflow: the factory-board task flow (plan, dod, start/finish/refine, task-worktree, ship-pr, git-cleanup, repo-config), ops routines, session-retro and skill-placement-review, the vendored grilling skill (MIT) and the doc-budgets edit hook. Repo specifics come from .agents/repo.json.",
+      "source": "./plugins/core",
       "category": "workflow"
     },
     {
       "name": "claude-code-ui",
       "description": "Claude Code-only UI: the status line (setup-statusline), the outbox pane (/outbox) and a plan sidebar showing plan-for-review.md.",
       "source": "./plugins/claude-code-ui",
-      "category": "workflow"
-    },
-    {
-      "name": "task-lifecycle",
-      "description": "Task flow for factory-board repos: start-task, finish-task, refine-task, refine-feature, the git steps they wrap (task-worktree, ship-pr) and git-cleanup (SessionStart hook pruning merged worktrees and branches). Repo specifics come from .agents/repo.json.",
-      "source": "./plugins/task-lifecycle",
-      "category": "workflow"
-    },
-    {
-      "name": "ops-routines",
-      "description": "Ops routine skills for factory-board repos: sentry-triage, postmortem, monitoring-sweep, dependabot-triage, red-pr-repair, mobile-review, posthog-ux-discovery, factory-retro, board-hygiene, prod-pentest. Tools, paths and repo facts come from .agents/repo.json and the repo's AGENTS.md files.",
-      "source": "./plugins/ops-routines",
-      "category": "workflow"
-    },
-    {
-      "name": "grilling",
-      "description": "Vendored copy of Matt Pocock's grilling skill (MIT): round-by-round interview about a plan or decision until nothing is left assumed.",
-      "source": "./plugins/grilling",
       "category": "workflow"
     }
   ]
