@@ -4,7 +4,7 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { Item, Kind } from '../types'
 
 const PANE = 'outbox'
-const items = atom({ plugin: 'claude-code-ui', key: 'outbox' } as const, [], {
+const items = atom({ plugin: 'session-ui', key: 'outbox' } as const, [], {
   shape: 'items-1',
 })
 
@@ -124,43 +124,46 @@ async function refresh($: EngineInterface) {
   )
 }
 
-export const register: Register = on => {
-  on('session.start', async ($, e, next) => {
-    await $.command.register({
-      name: 'outbox',
-      description: "Show this session's deliverables in a pane",
-    })
-    $.clock.every(60000, () => refresh($))
-    return next(e)
+// session.start and tool.call are registered once, in register.tsx: the validator
+// refuses two unmatched handlers for the same event.
+export async function startOutbox($: EngineInterface) {
+  await $.command.register({
+    name: 'outbox',
+    description: "Show this session's deliverables in a pane",
   })
+  $.clock.every(60000, () => refresh($))
+}
 
+// Adds what a finished tool call delivered (worktrees, PRs, artifacts) to the pane.
+export async function trackOutbox(
+  $: EngineInterface,
+  e: { tool: string },
+  ran: { result?: unknown; content?: unknown },
+) {
+  const got = await Promise.all(
+    found(e.tool, e as unknown as Record<string, unknown>, text(ran.result ?? ran.content)).map(
+      async g => {
+        if (g.kind !== 'worktree') return g
+        const path = await absolute($, g.key.slice(9))
+        return { ...g, key: `worktree:${path}`, label: path.replace(/^\/Users\/[^/]+/, '~') }
+      },
+    ),
+  )
+  if (got.length) {
+    await update($, items, list => [
+      ...list,
+      ...got.filter(g => !list.some(l => l.key === g.key)),
+    ])
+    void $.ui.open({ id: PANE, title: 'Outbox' })
+    void refresh($)
+  }
+}
+
+export function registerOutbox(on: Parameters<Register>[0]) {
   on('command.run', { command: 'outbox' }, async $ => {
     await $.ui.open({ id: PANE, title: 'Outbox' })
     void refresh($)
     return { text: 'Outbox pane opened.' }
-  })
-
-  on('tool.call', async ($, e, next) => {
-    const ran = await next(e)
-    if (ran.deny !== undefined || ran.isError) return ran
-    const got = await Promise.all(
-      found(e.tool, e as unknown as Record<string, unknown>, text(ran.result ?? ran.content)).map(
-        async g => {
-          if (g.kind !== 'worktree') return g
-          const path = await absolute($, g.key.slice(9))
-          return { ...g, key: `worktree:${path}`, label: path.replace(/^\/Users\/[^/]+/, '~') }
-        },
-      ),
-    )
-    if (got.length) {
-      await update($, items, list => [
-        ...list,
-        ...got.filter(g => !list.some(l => l.key === g.key)),
-      ])
-      void $.ui.open({ id: PANE, title: 'Outbox' })
-      void refresh($)
-    }
-    return ran
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {

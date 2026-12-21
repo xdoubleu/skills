@@ -13,9 +13,9 @@
       "category": "workflow"
     },
     {
-      "name": "claude-code-ui",
+      "name": "session-ui",
       "description": "Claude Code-only UI: the status line (setup-statusline), the outbox pane (/outbox) and a plan sidebar showing plan-for-review.md.",
-      "source": "./plugins/claude-code-ui",
+      "source": "./plugins/session-ui",
       "category": "workflow"
     }
   ]

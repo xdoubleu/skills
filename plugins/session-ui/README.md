@@ -1,4 +1,4 @@
-# claude-code-ui
+# session-ui
 
 Claude Code-only UI. Not portable: an OpenCode version would be its own plugin.
 
