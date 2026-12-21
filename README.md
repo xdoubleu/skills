@@ -14,7 +14,7 @@ marketplace, and as a plain skills source by any other agent through the
 ```
 /plugin marketplace add xdoubleu/skills
 /plugin install core@xdoubleu-skills
-/plugin install claude-code-ui@xdoubleu-skills
+/plugin install session-ui@xdoubleu-skills
 ```
 
 ### Any other agent (skills only, via the skills CLI)
@@ -61,7 +61,7 @@ this repo — see `plugins/core/skills/skill-placement-review`.
   - doc budgets: per-file line budgets and a dead-path check for docs,
     with built-in defaults (optional `.agents/doc-budgets.json`); `PostToolUse` hook, OpenCode port
     and CI scripts (tag `doc-budgets-vX.Y.Z`). See `plugins/core/doc-budgets.md`.
-- **claude-code-ui** — Claude Code-only UI (an OpenCode equivalent would be a
+- **session-ui** — Claude Code-only UI (an OpenCode equivalent would be a
   separate plugin). The `outbox` pane (`/outbox`: this session's worktrees, PRs
   with CI state, artifacts, board tasks and docs), a plan sidebar (shows
   `plan-for-review.md` when the `plan` skill writes it; `/plan-sidebar`), and

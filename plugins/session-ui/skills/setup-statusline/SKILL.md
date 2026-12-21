@@ -1,6 +1,6 @@
 ---
 name: setup-statusline
-description: Symlink this machine's status line (~/.claude/statusline.sh) to the claude-code-ui plugin's script in the marketplace clone, and verify settings.json wires it up. Use when the status line is missing, out of date, installed as a plain copy, still pointing at the old agent-hygiene or statusline plugin script, or when setting up the statusline plugin on a new machine.
+description: Symlink this machine's status line (~/.claude/statusline.sh) to the session-ui plugin's script in the marketplace clone, and verify settings.json wires it up. Use when the status line is missing, out of date, installed as a plain copy, still pointing at the old agent-hygiene or statusline plugin script, or when setting up the statusline plugin on a new machine.
 ---
 
 # Setup Status Line

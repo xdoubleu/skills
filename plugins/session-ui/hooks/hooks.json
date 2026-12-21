@@ -23,5 +23,5 @@
       }
     ]
   },
-  "modules": ["./outbox.tsx", "./plan-sidebar.tsx"]
+  "modules": ["./register.tsx"]
 }
