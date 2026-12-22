@@ -16,12 +16,6 @@ one-line fix to a red PR. A `PreToolUse` hook blocks `git push` and
 `gh pr create` until the current `HEAD` carries a `dod` stamp, so run it again
 after the rebase in step 1 replays upstream commits.
 
-## Design review
-
-When the change touches code and no design review has covered it yet, run one as
-`code-design` describes under Reviewing, before the first push. Fix findings on the
-change, rerun `dod`, and name the debt you leave in the PR body.
-
 ## 1. Rebase on the latest default branch, then open the PR yourself
 
 Before opening the PR — not on every later push, see the note below — bring

@@ -20,9 +20,17 @@ Load config with `repo-config`, required key: `areas`. Never guess a gate.
 
 A gate that cannot run here (needs docker, nix, macOS, secrets) is `not run: <reason>`. List each `dod.ciOnly` entry the same way: those are checks CI runs that no local command covers. Say it plainly in the report; a local pass does not stand in for them.
 
-## 2. Record
+## 2. Design review
 
-Only when every runnable gate passed and the worktree has no uncommitted tracked changes:
+When the change touches code, a reviewer checks it as `code-design` describes under
+Reviewing. One review covers the change: run it again only when later commits alter the
+design (a new type, interface, dependency or decision), not for a small fix. Fix `REWORK`
+findings and rerun the gates; name the debt you leave in the report. Under `FACTORY_JOB`
+skip it and leave it out of the report.
+
+## 3. Record
+
+Only when every runnable gate passed, the design review is not `REWORK` and the worktree has no uncommitted tracked changes:
 
 ```bash
 sh "scripts/dod-mark.sh"
@@ -30,6 +38,7 @@ sh "scripts/dod-mark.sh"
 
 It stamps the current `HEAD`. The core plugin's `PreToolUse` hook blocks `git push` and `gh pr create` unless the stamp matches `HEAD`, so any new commit, including a rebase, needs a fresh run.
 
-## 3. Report
+## 4. Report
 
-One line per gate: `<area>/<gate>=pass|fail|not run (<reason>)`, then the `ciOnly` list. Under `FACTORY_JOB` this feeds the `Checks:` line `finish-task` writes.
+One line per gate: `<area>/<gate>=pass|fail|not run (<reason>)`, then
+`design=<verdict>|not run (<reason>)` and the `ciOnly` list. Under `FACTORY_JOB` this feeds the `Checks:` line `finish-task` writes.
