@@ -19,6 +19,14 @@ This file holds the rules for every language. **Also read, before writing or jud
 
 A change that touches both reads both.
 
+**Knowledge base** (industry practice; vocabulary and options, never extra rules):
+
+| When | Read |
+|---|---|
+| Naming what is wrong, or planning a refactor | [references/smells.md](references/smells.md) |
+| Proposing or choosing a design | [references/patterns.md](references/patterns.md) |
+| Two designs both pass the rules, or a size limit forces a split | [references/principles.md](references/principles.md) |
+
 ## Reading a rule
 
 Rules marked **lint** are enforced by the repo's linters in `make lint` and CI: obey them,

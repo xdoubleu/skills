@@ -30,7 +30,7 @@ sh scripts/design-facts.sh diff .        # or: full . <dir>...
 ## 2. Reviewer (Opus subagent)
 
 Spawn one read-only subagent with `model: opus`. Give it: the full text of `code-design`'s
-SKILL.md and of the language files it names for the files in scope (`references/go.md`, `references/typescript.md`),
+SKILL.md and of the language files it names for the files in scope (`references/go.md`, `references/typescript.md`), the paths of `smells.md`, `patterns.md` and `principles.md` beside them,
 the facts file path, the mode, and the instructions below. It needs nothing
 else. Under `implement-work` the architecture reviewer is this subagent.
 
@@ -56,7 +56,7 @@ Answer, in this order:
   full: REWORK when the area has any finding.
 - **RULES**: first the `code-design` files read, then one line per rule: id, lint/pass/finding/unverified, evidence.
 - **FINDINGS**, ranked, structural before nits: rule id, severity, F-line or file:line, why.
-- **TARGET DESIGN**: packages/files, interface sketch, behaviour-neutral slices.
+- **TARGET DESIGN**: packages/files, interface sketch, behaviour-neutral slices. Name the refactorings (`smells.md`) and any pattern (`patterns.md`) used. A smell or principle that breaks no rule is a FOLLOW-UP at most and never changes the verdict.
 - **UNVERIFIED**.
 - **FOLLOW-UPS**: adjacent debt, one line each (file, rule, task title).
 
