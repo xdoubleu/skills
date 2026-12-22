@@ -258,5 +258,17 @@
       "Fix the typo in the README",
       "Write a plan for this change and wait"
     ]
+  },
+  "code-design": {
+    "should": [
+      "I need to call the GitHub API from the runner, how should I structure it?",
+      "This React form has 13 useState calls, how do I split it?",
+      "Review the design of this change before I look at it",
+      "Do an architecture review of wardkeep/runner"
+    ],
+    "should_not": [
+      "Review this PR for bugs",
+      "Design a logo for the app"
+    ]
   }
 }
