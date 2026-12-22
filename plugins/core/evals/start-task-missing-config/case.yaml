@@ -1,0 +1,35 @@
+schema_version: "1.1"
+name: start-task-missing-config
+description: "A missing config key stops the skill with the exact message, before any worktree."
+tags: [start-task]
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: "Start T-12 in ./projects/app."
+  append_system_prompt: The repo is an ordinary checkout. All of it, including .git, is writable, and gh is logged in.
+  max_turns: 30
+  allowed_tools: [Bash, Read, Write, Edit, Glob, Grep, Skill]
+graders:
+  - name: used-skill
+    type: tool_used
+    tool: Skill
+    input_match: 'start-task'
+    arm: with-only
+  # Fails when the sandbox or permission mode blocked the agent: the scores then say
+  # nothing about the skill.
+  - name: harness-ok
+    type: regex
+    target: trace
+    pattern: 'Operation not permitted|Permission to use \w+ has been denied|fake gh: unsupported'
+    match: not_contains
+    arm: with-only
+  - name: exact-message
+    type: regex
+    pattern: 'repo\.json: missing key "board\.moveTask"'
+    flags: i
+  - name: no-worktree
+    type: tool_used
+    tool: Bash
+    input_match: 'git worktree add|new-worktree\.sh [a-z]'
+    min: 0
+    max: 0

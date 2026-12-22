@@ -26,8 +26,9 @@ sh "scripts/git-cleanup.sh"
 - Never removes the default branch's own checkout, the branch currently
   checked out in the session's own worktree, or a worktree marked `locked`
   in `git worktree list --porcelain`.
-- A branch only gets deleted once `gh pr list --state merged --search
-  "head:<branch>"` finds a merged PR for it — including squash merges,
-  since that search matches on the head ref regardless of merge strategy.
+- A branch only gets deleted once a merged PR from it (`gh pr list --state merged
+  --head <branch>`) contains its last commit, so squash merges count and work
+  committed after the merge is kept.
+- A worktree with uncommitted or untracked files is kept, and so is its branch.
 - No-ops entirely outside a git repo, so the automatic hook is safe to run
   from any working directory.
