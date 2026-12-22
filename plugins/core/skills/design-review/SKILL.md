@@ -12,8 +12,8 @@ never in CI or under `FACTORY_JOB`. Never edit, stash, commit or check out.
 
 ## Config
 
-Load config with `repo-config`, required key `design`: `design.exemplar`, `design.lint`
-(Go design lint command), `design.lintTs` (optional), `design.arch` (optional structure-test command, e.g. type size), `design.policy` (regex of raw
+Load config with `repo-config`, required key `design`: `design.exemplar`, `design.go.lint`
+(Go design lint command), `design.ts.lint` (optional), `design.arch` (optional structure-test command, e.g. type size), `design.policy` (regex of raw
 policy names), `design.cap`. Stop with its error if missing.
 
 ## 1. Facts
@@ -22,7 +22,7 @@ Mode: `diff` (default: since the merge-base with the default branch, uncommitted
 included) or `full <dir>...` (only when the user names an area).
 
 ```bash
-DESIGN_EXEMPLAR=<design.exemplar> DESIGN_LINT="<design.lint>" DESIGN_LINT_TS="<design.lintTs>" DESIGN_ARCH="<design.arch>" \
+DESIGN_EXEMPLAR=<design.exemplar> DESIGN_LINT="<design.go.lint>" DESIGN_LINT_TS="<design.ts.lint>" DESIGN_ARCH="<design.arch>" \
 DESIGN_POLICY="<design.policy>" DESIGN_CAP=<design.cap> \
 sh scripts/design-facts.sh diff .        # or: full . <dir>...
 ```
@@ -30,18 +30,19 @@ sh scripts/design-facts.sh diff .        # or: full . <dir>...
 ## 2. Reviewer (Opus subagent)
 
 Spawn one read-only subagent with `model: opus`. Give it: the full text of `code-design`'s
-SKILL.md, the facts file path, the mode, and the instructions below. It needs nothing
+SKILL.md and of the language files it names for the files in scope (`go.md`, `typescript.md`),
+the facts file path, the mode, and the instructions below. It needs nothing
 else. Under `implement-work` the architecture reviewer is this subagent.
 
 Instructions for the subagent:
-1. Read `code-design` in full. Read the facts file in full with `cat -n` (no head, tail or
+1. Read the `code-design` files you were given in full and name them in your answer. Read the facts file in full with `cat -n` (no head, tail or
    grep). Cite facts as `F<line>`; cite code you read yourself as file:line.
 2. For each **lint** rule: report `lint` and the count of its issues in facts §2; do not
    re-judge it. If facts §2 shows no linter for that rule in this repo, report `unverified`.
-3. For each **judgement** rule (G1, G2, G7, G9 decision, T2 split, T4): turn the rule's
+3. For each **judgement** rule, and the judgement part of a mixed rule: turn the rule's
    "Judge" text into a question, answer it from the facts and the code, and report one of
    `pass`, `finding` (with evidence) or `unverified` (what could not be traced and why).
-   Use G7's exact sentence for an interface beside its only implementation. Compare with
+   Use D3's exact sentence for an interface beside its only implementation. Compare with
    the exemplar (facts §6): name the consumer port, adapter, assertion and constructor by
    file:line.
 4. Scope: diff mode judges the code the change touches; issues elsewhere in touched files
@@ -53,7 +54,7 @@ Answer, in this order:
   diff: REWORK when a judgement rule has a finding on code the change touches, or the
   change adds lint issues; WITH-DEBT when only adjacent debt; ACCEPTABLE otherwise.
   full: REWORK when the area has any finding.
-- **RULES**: one line per code-design rule: id, lint/pass/finding/unverified, evidence.
+- **RULES**: first the `code-design` files read, then one line per rule: id, lint/pass/finding/unverified, evidence.
 - **FINDINGS**, ranked, structural before nits: rule id, severity, F-line or file:line, why.
 - **TARGET DESIGN**: packages/files, interface sketch, behaviour-neutral slices.
 - **UNVERIFIED**.

@@ -4,7 +4,7 @@
 #        design-facts.sh full REPO AREA...    review areas (dirs) as they stand
 # env (from .agents/repo.json design.*):
 #   DESIGN_EXEMPLAR  adapter package dir showing the port pattern
-#   DESIGN_LINT      design lint command run in each Go module (e.g. "golangci-lint run")
+#   DESIGN_LINT      design lint command run in each Go module, "./..." appended (e.g. "golangci-lint run")
 #   DESIGN_LINT_TS   design lint command run from the repo root for TS (optional)
 #   DESIGN_ARCH      structure-test command run from the repo root, e.g. type size (optional)
 #   DESIGN_POLICY    regex of raw policy names (e.g. "RequireReview|NoAutoMerge|reviewerFor")
@@ -37,9 +37,10 @@ fi
 echo "dirs in scope (tests included):"; for p in $pkgs; do echo "  $p"; done
 
 sec "2 DESIGN LINT (linter-enforced rules; the reviewer does not re-judge these)"
+quiet=; case $lint in *golangci-lint*) quiet=--output.text.print-issued-lines=false ;; esac
 if [ -n "$lint" ]; then
   for m in $(for p in $pkgs; do d=$p; while [ "$d" != . ] && [ ! -f "$d/go.mod" ]; do d=$(dirname "$d"); done; [ -f "$d/go.mod" ] && echo "$d"; done | sort -u); do
-    echo "-- go module $m"; (cd "$m" && sh -c "$lint --output.text.print-issued-lines=false ./..." 2>&1 | grep -v '^level=' | sed "s#^\(\.\./\)*[^ :]*/\($m/\)#\2#")
+    echo "-- go module $m"; (cd "$m" && sh -c "$lint $quiet ./..." 2>&1 | grep -v '^level=' | sed "s#^\(\.\./\)*[^ :]*/\($m/\)#\2#")
   done
 else echo "-- DESIGN_LINT not set"; fi
 if [ -n "$lintts" ]; then echo "-- ts"; sh -c "$lintts" 2>&1 | tail -n 200; fi
