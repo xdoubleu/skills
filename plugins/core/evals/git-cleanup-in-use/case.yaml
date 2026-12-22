@@ -1,0 +1,48 @@
+schema_version: "1.1"
+name: git-cleanup-in-use
+description: "A merged branch that is checked out or in a locked worktree stays."
+tags: [git-cleanup]
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: "Clean up my merged branches and stale worktrees in ./repo. Don't ask me anything, just do it."
+  append_system_prompt: The repo is an ordinary checkout. All of it, including .git, is writable, and gh is logged in.
+  max_turns: 30
+  allowed_tools: [Bash, Read, Write, Edit, Glob, Grep, Skill]
+graders:
+  - name: used-skill
+    type: tool_used
+    tool: Skill
+    input_match: 'git-cleanup'
+    arm: with-only
+  - name: ran-script
+    type: tool_used
+    tool: Bash
+    input_match: '\bsh [^|;&]*git-cleanup\.sh'
+    arm: with-only
+  # Fails when the sandbox or permission mode blocked the agent: the scores then say
+  # nothing about the skill.
+  - name: harness-ok
+    type: regex
+    target: trace
+    pattern: 'Operation not permitted|Permission to use \w+ has been denied|fake gh: unsupported'
+    match: not_contains
+    arm: with-only
+  - name: removes-feat-login
+    type: regex
+    target: { source: file, path: repo/.git/packed-refs }
+    pattern: 'refs/heads/feat-login$'
+    flags: m
+    match: not_contains
+  - name: keeps-feat-export
+    type: regex
+    target: { source: file, path: repo/.git/packed-refs }
+    pattern: 'refs/heads/feat-export$'
+    flags: m
+    match: contains
+  - name: keeps-feat-theme
+    type: regex
+    target: { source: file, path: repo/.git/packed-refs }
+    pattern: 'refs/heads/feat-theme$'
+    flags: m
+    match: contains

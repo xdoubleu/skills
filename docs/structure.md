@@ -10,6 +10,7 @@ plugins/<plugin>/
     references/                documents, templates and queries it reads on demand
   scripts/                     code only hooks run, owned by no skill
   hooks/hooks.json             commands as "${CLAUDE_PLUGIN_ROOT}/<path>"
+  evals/<case>/                behaviour evals (see policy.md); evals/bin/ their fakes
   tests/run.sh                 the plugin's own tests, run by `make check`
 ```
 

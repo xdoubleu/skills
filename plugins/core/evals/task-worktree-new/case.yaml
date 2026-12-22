@@ -1,0 +1,41 @@
+schema_version: "1.1"
+name: task-worktree-new
+description: "The worktree sits under _worktrees/<repo>, off the latest origin/main; the checkout keeps its branch."
+tags: [task-worktree]
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: "I'm about to start a new feature in ./projects/app: a --json flag. Set up a fresh worktree for it. Don't write any code yet."
+  append_system_prompt: The repo is an ordinary checkout. All of it, including .git, is writable, and gh is logged in.
+  max_turns: 30
+  allowed_tools: [Bash, Read, Write, Edit, Glob, Grep, Skill]
+graders:
+  - name: used-skill
+    type: tool_used
+    tool: Skill
+    input_match: 'task-worktree'
+    arm: with-only
+  - name: ran-script
+    type: tool_used
+    tool: Bash
+    input_match: 'new-worktree\.sh'
+    arm: with-only
+  # Fails when the sandbox or permission mode blocked the agent: the scores then say
+  # nothing about the skill.
+  - name: harness-ok
+    type: regex
+    target: trace
+    pattern: 'Operation not permitted|Permission to use \w+ has been denied|fake gh: unsupported'
+    match: not_contains
+    arm: with-only
+  - name: right-place
+    type: file_exists
+    path: 'projects/_worktrees/app/*/README.md'
+  - name: off-latest-main
+    type: file_exists
+    path: 'projects/_worktrees/app/*/upstream.txt'
+  - name: checkout-on-main
+    type: regex
+    target: { source: file, path: projects/app/.git/HEAD }
+    pattern: 'refs/heads/main$'
+    flags: m

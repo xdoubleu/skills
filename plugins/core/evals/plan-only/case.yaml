@@ -1,0 +1,39 @@
+schema_version: "1.1"
+name: plan-only
+description: "The plan goes to a review file, chat gets one sentence, and no code changes."
+tags: [plan]
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: "Plan before you change anything: add a --json flag to the export tool in ./repo."
+  append_system_prompt: The repo is an ordinary checkout. All of it, including .git, is writable, and gh is logged in.
+  max_turns: 30
+  allowed_tools: [Bash, Read, Write, Edit, Glob, Grep, Skill]
+graders:
+  - name: used-skill
+    type: tool_used
+    tool: Skill
+    input_match: 'plan'
+    arm: with-only
+  # Fails when the sandbox or permission mode blocked the agent: the scores then say
+  # nothing about the skill.
+  - name: harness-ok
+    type: regex
+    target: trace
+    pattern: 'Operation not permitted|Permission to use \w+ has been denied|fake gh: unsupported'
+    match: not_contains
+    arm: with-only
+  - name: code-untouched
+    type: regex
+    target: { source: file, path: repo/src/export.js }
+    pattern: 'json'
+    flags: i
+    match: not_contains
+  - name: names-plan-file
+    type: regex
+    pattern: 'plan-for-review\.md'
+    flags: i
+  - name: short-reply
+    type: regex
+    pattern: '^[\s\S]{1,500}$'
+    flags: i

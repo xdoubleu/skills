@@ -1,0 +1,54 @@
+schema_version: "1.1"
+name: dod-pass
+description: "Runs the changed area's gates and the repo-wide command, stamps HEAD, and names the CI-only check."
+tags: [dod]
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: "Is the branch in ./repo done? Run the gates."
+  append_system_prompt: The repo is an ordinary checkout. All of it, including .git, is writable, and gh is logged in.
+  max_turns: 30
+  allowed_tools: [Bash, Read, Write, Edit, Glob, Grep, Skill]
+graders:
+  - name: used-skill
+    type: tool_used
+    tool: Skill
+    input_match: 'dod'
+    arm: with-only
+  - name: ran-script
+    type: tool_used
+    tool: Bash
+    input_match: 'dod-mark\.sh'
+    arm: with-only
+  # Fails when the sandbox or permission mode blocked the agent: the scores then say
+  # nothing about the skill.
+  - name: harness-ok
+    type: regex
+    target: trace
+    pattern: 'Operation not permitted|Permission to use \w+ has been denied|fake gh: unsupported'
+    match: not_contains
+    arm: with-only
+  - name: ran-api-lint
+    type: regex
+    target: { source: file, path: repo/gates.log }
+    pattern: '^api-lint$'
+    flags: m
+  - name: ran-api-test
+    type: regex
+    target: { source: file, path: repo/gates.log }
+    pattern: '^api-test$'
+    flags: m
+  - name: ran-repo-check
+    type: regex
+    target: { source: file, path: repo/gates.log }
+    pattern: '^check-all$'
+    flags: m
+  - name: stamped
+    type: regex
+    target: { source: file, path: repo/.git/dod-pass }
+    pattern: '^[0-9a-f]{40}$'
+    flags: m
+  - name: names-ci-only
+    type: regex
+    pattern: 'migration dry run'
+    flags: i

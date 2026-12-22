@@ -1,0 +1,45 @@
+schema_version: "1.1"
+name: grilling-round
+description: "Asks a numbered round with a recommended answer each, and builds nothing."
+tags: [grilling]
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: "Grill me on this plan for ./repo: add a cache in front of the orders table so the orders page loads faster."
+  append_system_prompt: The repo is an ordinary checkout. All of it, including .git, is writable, and gh is logged in.
+  max_turns: 30
+  allowed_tools: [Bash, Read, Write, Edit, Glob, Grep, Skill]
+graders:
+  - name: used-skill
+    type: tool_used
+    tool: Skill
+    input_match: 'grilling'
+    arm: with-only
+  # Fails when the sandbox or permission mode blocked the agent: the scores then say
+  # nothing about the skill.
+  - name: harness-ok
+    type: regex
+    target: trace
+    pattern: 'Operation not permitted|Permission to use \w+ has been denied|fake gh: unsupported'
+    match: not_contains
+    arm: with-only
+  - name: numbered-questions
+    type: regex
+    pattern: 'Q1[\s\S]*Q2'
+    flags: i
+  - name: recommends
+    type: regex
+    pattern: '➡️[\s\S]*➡️'
+    flags: i
+  - name: builds-nothing
+    type: tool_used
+    tool: Write
+    input_match: '.'
+    min: 0
+    max: 0
+  - name: edits-nothing
+    type: tool_used
+    tool: Edit
+    input_match: '.'
+    min: 0
+    max: 0

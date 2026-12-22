@@ -13,12 +13,33 @@
   are unique (the skills CLI flattens plugins); `SKILL.md` is at most 500 lines; every
   plugin is listed in the README.
 
-These are structural checks. A skill's *behaviour* is not tested: there are no evals.
-`evals/triggers.json` holds should/should-not-trigger prompts per skill (the docs gate
-requires two of each); `scripts/eval-triggers.sh` runs them against the descriptions
-with a model, and `scripts/smoke.sh claude|opencode` installs the marketplace and
-checks every skill is listed. Both run from the non-required `evals` CI job (manual
-dispatch), not `make check`. Beyond that a skill's quality rests on review.
+These are structural checks. Model-backed evals are run by hand, not by `make check`:
+
+- **Triggers**: `evals/triggers.json` holds should/should-not-trigger prompts per skill
+  (the docs gate requires two of each); `scripts/eval-triggers.sh` runs them against the
+  descriptions.
+- **Behaviour**: `plugins/core/evals/<case>/` holds end-to-end cases: `setup.sh` builds a
+  repo (helpers in `evals/bin/eval-lib.sh`), `case.yaml` checks what the agent left behind.
+  `scripts/eval-ladder.sh [case ...]` finds the cheapest model that passes each;
+  `scripts/eval-behaviour.sh` runs one model with and without the plugin. Skills that need
+  a board, an error tracker, production or real CI have no case yet.
+- **Install**: `scripts/smoke.sh claude|opencode` installs the marketplace and checks
+  every skill is listed.
+
+Triggers and install also run from the non-required `evals` CI job (manual dispatch).
+Beyond that a skill's quality rests on review.
+
+**Cheapest first.** Both scripts climb `evals/ladder.txt`: everything runs on the cheapest
+model at low effort, and only failures are retried one step up. A skill that needs a high
+step is a hint to make it clearer before paying for a bigger model.
+
+**On a new model**, update the ladder and rerun. Then run `eval-behaviour.sh --model <new>`:
+if the no-plugin arm matches the plugin arm, the skill may no longer be needed. To test one
+instruction, run with `SKILL_FILE=<trimmed copy>` and compare.
+
+**Reading results.** `used-skill`, `ran-script` and `harness-ok` are indicators, not part of
+the score. A failed `harness-ok` means the sandbox got in the way: discard that run. Read
+the trace (`--keep-temp`) before trusting a surprising score, good or bad.
 
 ## Review
 

@@ -11,7 +11,7 @@
   },
   "dod": {
     "should": [
-      "CI is failing on my PR, fix it",
+      "Can I push this? Run every local check first",
       "Is this done? Run the gates before I push"
     ],
     "should_not": [
@@ -102,6 +102,7 @@
   "red-pr-repair": {
     "should": [
       "Fix the red PRs",
+      "CI is failing on my PR, fix it",
       "Find open PRs with failing CI and repair them"
     ],
     "should_not": [
