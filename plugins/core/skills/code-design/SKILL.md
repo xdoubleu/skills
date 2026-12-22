@@ -82,6 +82,12 @@ the design against this skill. It did not write the code.
 - Read the language files for what is in scope. Read the changed code and what it calls,
   not only the diff.
 - Lint rules belong to CI: report one only where the repo has no linter for it.
+- **Judge the ground the change builds on**, not only its lines: ask whether the types,
+  files and packages it touches would still hold after many more changes like this one.
+  For every touched type, count its fields, methods and files across the package and give
+  the type-size result, passing or not. A structure that will not scale is a follow-up
+  (rule id, file:line, target, task title) in every verdict, even when this change is
+  right to leave it alone.
 - Answer with `VERDICT: ACCEPTABLE | ACCEPTABLE-WITH-DEBT | REWORK` first (REWORK: a rule
   broken by the code in scope; WITH-DEBT: only in code around it), then findings ranked,
   structural first, each with rule id and file:line; then a target design in
