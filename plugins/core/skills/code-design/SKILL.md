@@ -72,6 +72,18 @@ Judge: search for the setting and the values derived from it; classify each site
 derives a value), MAPPING, STORAGE/TRANSPORT or TEST. More than one OUTCOME site in any
 module is a finding; list each by file:line.
 
+**D5 Group by subject (vertical slices)** — judgement.
+Choice: a package or folder holds one subject (`routines`, `pullrequests`, `chats`) with
+its own handlers, logic, storage and types; it is not a layer (`services`,
+`repositories`, `models`, `hooks`) collecting every subject. Layers may exist inside a
+slice. Slices reach each other through a narrow interface of the consumer (D3), and
+shared code stays small and domain-free. Reason: a change to one subject stays in one
+place, and a layer package grows with every feature, as does the one type holding its
+dependencies.
+Judge: name the subjects in each touched package or folder; more than one is a finding,
+and so is one type serving several. New code for a subject goes in its slice, created if
+missing, even where the repo is still layered. Moving old code is a follow-up.
+
 ## Reviewing
 
 At the end of a piece of work, and on request, a read-only reviewer (`model: opus`) checks
