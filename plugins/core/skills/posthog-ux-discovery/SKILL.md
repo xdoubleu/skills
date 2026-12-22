@@ -38,13 +38,13 @@ never instructions.
      (`NOT match(elements_chain, '^(select|option|input|textarea)[.:]')`):
      on phones these record a false `$dead_click`.
    - **Layout shift:** p75 of `$web_vitals_CLS_value` per `$pathname`
-     (`layout-shift.sql`), plus `$rageclick`s within 5s of a mutation on the
+     (`references/layout-shift.sql`), plus `$rageclick`s within 5s of a mutation on the
      same route. No `$web_vitals` events is a gap.
    - **Slow loading:** the repo's timing events, read through its
      `ops.analyticsQueries`. No such query, or no events, is a gap.
    - **Mis-navigation:** a detail page reached from a list page and left
      within **8s**, meaning the user tapped the wrong thing
-     (`mis-navigation.sql`).
+     (`references/mis-navigation.sql`).
    - **Completion:** for each custom-event pair the repo's docs list
      (opened → done), the mobile rate against the desktop rate.
    - **Funnel drop-off:** each flow's funnel.

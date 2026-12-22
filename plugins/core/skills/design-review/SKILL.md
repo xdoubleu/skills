@@ -30,7 +30,7 @@ sh scripts/design-facts.sh diff .        # or: full . <dir>...
 ## 2. Reviewer (Opus subagent)
 
 Spawn one read-only subagent with `model: opus`. Give it: the full text of `code-design`'s
-SKILL.md and of the language files it names for the files in scope (`go.md`, `typescript.md`),
+SKILL.md and of the language files it names for the files in scope (`references/go.md`, `references/typescript.md`),
 the facts file path, the mode, and the instructions below. It needs nothing
 else. Under `implement-work` the architecture reviewer is this subagent.
 

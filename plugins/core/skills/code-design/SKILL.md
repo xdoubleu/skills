@@ -14,8 +14,8 @@ This file holds the rules for every language. **Also read, before writing or jud
 
 | Files touched or planned | Read |
 |---|---|
-| `.go` | [go.md](go.md) |
-| `.ts`, `.tsx` | [typescript.md](typescript.md) |
+| `.go` | [references/go.md](references/go.md) |
+| `.ts`, `.tsx` | [references/typescript.md](references/typescript.md) |
 
 A change that touches both reads both.
 

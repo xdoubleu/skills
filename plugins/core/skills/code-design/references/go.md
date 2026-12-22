@@ -1,6 +1,6 @@
 # Code design: Go
 
-Read with [SKILL.md](SKILL.md), which holds the shared rules D1–D4.
+Read with [SKILL.md](../SKILL.md), which holds the shared rules D1–D4.
 
 **G1 File size** — lint (revive `file-length-limit`, 400 lines, tests included).
 Choice: split before a file passes 400 lines, by D2's clusters. Reason: past that size a

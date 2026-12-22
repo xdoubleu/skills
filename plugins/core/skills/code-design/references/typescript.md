@@ -1,6 +1,6 @@
 # Code design: TypeScript (web)
 
-Read with [SKILL.md](SKILL.md), which holds the shared rules D1–D4.
+Read with [SKILL.md](../SKILL.md), which holds the shared rules D1–D4.
 
 **T1 File and function size** — lint (`max-lines` 400, `max-lines-per-function` 100,
 `complexity` 20, `max-depth` 4, `max-params` 4, `max-classes-per-file` 1; tests included).
