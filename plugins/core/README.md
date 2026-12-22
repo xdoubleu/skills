@@ -5,7 +5,7 @@ Every portable skill and hook of this marketplace, in one plugin (skills are
 
 | Area | Skills / hooks | Docs |
 |---|---|---|
-| Task lifecycle | `plan`, `implement-work`, `capture-context`, `dod`, `start-task`, `finish-task`, `refine-task`, `refine-feature`, `task-worktree`, `ship-pr`, `git-cleanup`, `repo-config`; SessionStart and PreToolUse hooks | below |
+| Task lifecycle | `plan`, `implement-work`, `code-design`, `design-review`, `capture-context`, `dod`, `start-task`, `finish-task`, `refine-task`, `refine-feature`, `task-worktree`, `ship-pr`, `git-cleanup`, `repo-config`; SessionStart and PreToolUse hooks | below |
 | Ops routines | `sentry-triage`, `postmortem`, `monitoring-sweep`, `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`, `factory-retro`, `board-hygiene`, `prod-pentest` | `ops-routines.md` |
 | Agent hygiene | `session-retro`, `skill-placement-review` | their `SKILL.md` |
 | Grilling | `grilling` (vendored, MIT) | `skills/grilling/VENDORED.md` |
@@ -90,6 +90,8 @@ It also ships the git steps the skills wrap (`task-worktree`, `ship-pr`) and
 | `worktreeRoot` | no | Where `task-worktree` puts this repo's worktrees; `~` and `{repo}` expand, relative paths are from the repo root. Default `<parent of the main checkout>/_worktrees/<repo>` (e.g. `~/github/_worktrees/tools`). |
 | `decisionLog` | no | Path of the decision log `capture-context` appends to (`~` expands). Absent: it writes to the plan or doc the session is working from. |
 | `factory.finishCommand` | no | Single command that runs every gate offline and prints the `Checks:` line. If absent, the skill runs each area's gates itself. |
+| `design.exemplar`, `design.lint`, `design.policy`, `design.cap` | for `design-review` | Adapter package showing the port pattern, the Go design lint command, a regex of raw policy names, the file line cap. |
+| `design.lintTs`, `design.arch` | no | TypeScript design lint command and structure-test command (e.g. type size), both run from the repo root. |
 
 Every skill loads it through `repo-config` (`skills/repo-config/scripts/repo-config.sh <key> ...`): a
 missing file, invalid JSON or a missing required key stops the skill with

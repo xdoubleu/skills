@@ -4,3 +4,4 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 bash "$here/task-lifecycle.sh"
 bash "$here/doc-budgets.sh"
+bash "$here/design-facts.sh"
