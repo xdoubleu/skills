@@ -16,6 +16,8 @@ plugins/<plugin>/
 - Anything a skill reads besides `SKILL.md` lives in its `references/`, linked from
   `SKILL.md` with when to read it. Files expected at a fixed path (`LICENSE`,
   `agents/openai.yaml`) and vendoring notes stay where they are.
+- A reference several skills need stays in the one skill that owns it; the others invoke
+  that skill by name, never its file path, since a skill may be installed on its own.
 - A script lives in the `scripts/` folder of the one skill that runs it, even when a
   hook runs it too. A skill calls it as `${CLAUDE_PLUGIN_ROOT}/skills/<skill>/scripts/<file>`.
 - The plugin-level `scripts/` is only for code no skill runs (a hook's own helper).

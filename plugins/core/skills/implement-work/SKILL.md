@@ -17,7 +17,7 @@ You are the orchestrator. You plan, delegate, run gates and decide; you do not w
 1. **Tests first.** Spawn a subagent with `model: opus`. It writes failing tests for the slice only, runs them, and reports the failure output. A test that passes already is wrong: send it back.
 2. **Implement.** Spawn a subagent with `model: sonnet` with the slice, the failing tests, the test command and the `code-design` skill. It makes them pass with the smallest change. It must not edit, skip or weaken a test; if a test looks wrong it stops and says why, and you decide.
 3. **Gates.** Run `dod` gates for the changed areas yourself. Fix failures by sending them back to the implementer, not by patching.
-4. **Review.** Spawn read-only reviewers in parallel (`model: opus`, told not to edit): architecture (the `design-review` reviewer in diff mode; without a `design` config or under `FACTORY_JOB`, one that judges the `code-design` rules), test validity (do the tests fail for the right reason, do they assert behaviour), and size and shape (files over the cap, long functions, duplication). Each returns ranked findings with file and line.
+4. **Review.** Spawn read-only reviewers in parallel (`model: opus`, told not to edit): design (as `code-design` describes under Reviewing), test validity (do the tests fail for the right reason, do they assert behaviour), and size and shape (files over the cap, long functions, duplication). Each returns ranked findings with file and line.
 5. **Feed back.** Findings about this slice go to the Sonnet implementer; repeat 3 to 5 until a review pass is clean. Findings about code outside the slice go to `FOLLOWUPS.md`, one line each: file, problem, suggested task title. Add with Edit or Write. Do not fix them here.
 6. Commit the slice.
 

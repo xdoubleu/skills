@@ -1,12 +1,11 @@
 ---
 name: code-design
-description: The design criteria for Go and TypeScript code — where code goes, ports and adapters, one policy in one place, size limits for files, functions, types and components, and splitting by responsibility. Each rule gives the choice, the reason, how to judge it, and whether a linter enforces it. Use when writing or changing code that adds to a large file, type or component, calls an external platform (GitHub, HTTP, exec, fetch), reads a setting that decides behaviour, or when planning a refactor. design-review judges code against these rules.
+description: The design criteria for Go and TypeScript code — where code goes, ports and adapters, one policy in one place, size limits for files, functions, types and components, and splitting by responsibility. Each rule gives the choice, the reason, how to judge it, and whether a linter enforces it. Use when writing or changing code that adds to a large file, type or component, calls an external platform (GitHub, HTTP, exec, fetch), reads a setting that decides behaviour, or when planning a refactor. Also use to review a change or an area for design: "is this well structured", "architecture review", "review the design of <area>".
 ---
 
 # Code design
 
-The single source of design criteria. Implementers follow it; `design-review` turns every
-rule into a question.
+The single source of design criteria, for writing code and for reviewing it.
 
 ## Which files to read
 
@@ -46,7 +45,7 @@ file that serves a different actor, it is misplaced.
 **D2 One reason to change per file** — judgement.
 Choice: a file has a one-sentence purpose without "and"; split by actor (forge, board,
 sandbox, session log, security, transport). Reason: mixed files force unrelated reviews
-and conflicts. Judge: group the file's funcs and types into clusters (facts §7) and name
+and conflicts. Judge: group the file's funcs and types into clusters and name
 the actor of each; more than one actor is a finding.
 
 **D3 Behind a port** — judgement (boundary part: lint, see the language file).
@@ -56,11 +55,11 @@ interface in its own package or module, named for the **role** (`CodeHost`,
 core, maps intent to vendor calls and is checked against the port by the compiler. Do this
 even with one platform: core tests need no HTTP fakes, vendor quirks stay in one place, a
 vendor change touches one place.
-Judge: for each interface in facts §5, read where it is declared and implemented. When a
+Judge: for each interface the code touches, read where it is declared and implemented. When a
 vendor- or platform-named interface sits beside its only implementation in one package,
 or core code builds vendor concepts (auto-merge flags, reviewer logins, GraphQL ids),
 write exactly: "<Iface> is not behind a port: <Impl> implements it in the same package
-(<file:line>)". Compare with the exemplar in facts §6 and cite it.
+(<file:line>)". Compare with a port and adapter the repo already has, and cite it.
 
 **D4 One policy, one mechanism** — judgement for the decision (names: lint, see the
 language file).
@@ -69,9 +68,24 @@ place that returns a decision value (`reviewpolicy.For(requireReview, owner)`). 
 pass the decision on; they never branch on the raw flag or rebuild vendor fields. Mapping
 it between layers (proto ↔ model ↔ storage) is fine. A shared predicate with different
 reactions per caller (e.g. `PushUnavailable(err)`) is one mechanism.
-Judge: classify each facts §4 site as OUTCOME (branches on it, returns it as a decision,
+Judge: search for the setting and the values derived from it; classify each site as OUTCOME (branches on it, returns it as a decision,
 derives a value), MAPPING, STORAGE/TRANSPORT or TEST. More than one OUTCOME site in any
 module is a finding; list each by file:line.
+
+## Reviewing
+
+At the end of a piece of work, and on request, a read-only reviewer (`model: opus`) checks
+the design against this skill. It did not write the code.
+
+- **Scope:** the change since the merge-base with the default branch, uncommitted files
+  included; or the area the user names, or the whole codebase when asked.
+- Read the language files for what is in scope. Read the changed code and what it calls,
+  not only the diff.
+- Lint rules belong to CI: report one only where the repo has no linter for it.
+- Answer with `VERDICT: ACCEPTABLE | ACCEPTABLE-WITH-DEBT | REWORK` first (REWORK: a rule
+  broken by the code in scope; WITH-DEBT: only in code around it), then findings ranked,
+  structural first, each with rule id and file:line; then a target design in
+  behaviour-neutral steps; then what could not be verified.
 
 ## Refactoring
 

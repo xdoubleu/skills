@@ -259,23 +259,15 @@
       "Write a plan for this change and wait"
     ]
   },
-  "design-review": {
+  "code-design": {
     "should": [
+      "I need to call the GitHub API from the runner, how should I structure it?",
+      "This React form has 13 useState calls, how do I split it?",
       "Review the design of this change before I look at it",
       "Do an architecture review of wardkeep/runner"
     ],
     "should_not": [
       "Review this PR for bugs",
-      "Run the gates before I push"
-    ]
-  },
-  "code-design": {
-    "should": [
-      "I need to call the GitHub API from the runner, how should I structure it?",
-      "This React form has 13 useState calls, how do I split it?"
-    ],
-    "should_not": [
-      "Give a verdict on whether this diff is well designed",
       "Design a logo for the app"
     ]
   }
