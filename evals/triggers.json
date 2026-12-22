@@ -271,5 +271,16 @@
       "Review this PR for bugs",
       "Design a logo for the app"
     ]
+  },
+  "skill-evals": {
+    "should": [
+      "Write evals for the ship-pr skill",
+      "A new model came out, which of our skills are still needed?",
+      "What's the cheapest model that can run this skill?"
+    ],
+    "should_not": [
+      "Should this skill live in the marketplace or in the project?",
+      "Run the unit tests"
+    ]
   }
 }
