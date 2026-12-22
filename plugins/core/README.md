@@ -7,7 +7,7 @@ Every portable skill and hook of this marketplace, in one plugin (skills are
 |---|---|---|
 | Task lifecycle | `plan`, `implement-work`, `code-design`, `capture-context`, `dod`, `start-task`, `finish-task`, `refine-task`, `refine-feature`, `task-worktree`, `ship-pr`, `git-cleanup`, `repo-config`; SessionStart and PreToolUse hooks | below |
 | Ops routines | `sentry-triage`, `postmortem`, `monitoring-sweep`, `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`, `factory-retro`, `board-hygiene`, `prod-pentest` | `ops-routines.md` |
-| Agent hygiene | `session-retro`, `skill-placement-review` | their `SKILL.md` |
+| Agent hygiene | `session-retro`, `skill-placement-review`, `skill-evals` | their `SKILL.md` |
 | Grilling | `grilling` (vendored, MIT) | `skills/grilling/VENDORED.md` |
 | Doc budgets | PostToolUse edit hook, OpenCode port, CI scripts in `scripts/` | `doc-budgets.md` |
 
