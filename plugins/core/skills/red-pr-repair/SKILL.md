@@ -7,7 +7,7 @@ description: Drive every red or stuck PR in scope (the owner's, factory agent br
 
 ## Config
 
-Load config with `core:repo-config`, required keys: `repoId`, `defaultBranch`, `areas`, `ops.redPr.agentBranchPrefix`. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop.
+Load config with `core:repo-config`, required keys: `repoId`, `defaultBranch`, `ops.redPr.agentBranchPrefix`. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop.
 
 Then read the repo's `AGENTS.md`, the `AGENTS.md` of each module in scope, and what they link for this work: the repo's docs, which hold its own tools, paths, thresholds and exceptions. They win on repo facts, this skill on procedure.
 
@@ -88,7 +88,7 @@ Red is not the only way a PR stalls. Use the same scope, trust rules and
 comment check as the sweep. For each stuck PR:
 
 - **Conflict (`DIRTY`) or `BEHIND`:** `git rebase origin/<defaultBranch>`,
-  re-run the changed areas' tests, and `git push --force-with-lease` (push
+  re-run the gates, and `git push --force-with-lease` (push
   Renovate branches as-is). Regenerate generated code that conflicts; never
   hand-edit it.
 - **Checks pending for over 30 minutes with no progress:**

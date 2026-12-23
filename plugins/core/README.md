@@ -81,9 +81,9 @@ It also ships the git steps the skills wrap (`task-worktree`, `ship-pr`) and
 | `board.listTasks`, `board.createTask`, `board.updateTask` | for `refine-*` | Needed to search, slice and rewrite tasks. |
 | `labels.types`, `labels.scopes` | yes | Allowed labels. `fallbackScope` is used when no scope fits. |
 | `priorityRule` | yes | One line telling `refine-*` how to choose p0/p1/p2. |
-| `areas[]` | yes | One entry per changed area: `name`, `paths` (globs), `gates`. |
-| `areas[].gates` | yes | Command per gate: `lint`, `test`, `coverage`, `build`, `docs`. Omit a gate the area lacks; a listed gate always runs. |
-| `dod.commands` | no | Repo-wide commands `dod` runs after the area gates (e.g. the repo's full local CI). |
+| `areas[]` | no | Gates split by path: `name`, `paths` (globs), `gates`. A repo whose one command picks its own checks lists only `dod.commands`. |
+| `areas[].gates` | in an area | Command per gate: `lint`, `test`, `coverage`, `build`, `docs`. Omit a gate the area lacks; a listed gate always runs. |
+| `dod.commands` | without `areas` | Repo-wide commands `dod` runs after any area gates (e.g. the repo's full local CI). |
 | `dod.ciOnly` | no | CI checks no local command covers; `dod` lists them as `not run` so a local pass is not mistaken for full coverage. |
 | `autoMerge` | no | `never`: agents never arm auto-merge or merge; every PR waits for the owner's review. Absent: `ship-pr`'s size rule decides. |
 | `prWaitCommand` | no | Overrides the bundled `skills/finish-task/scripts/pr_wait.sh <pr> [merged\|mergeable]`, which waits for the PR's checks, then its merge. |

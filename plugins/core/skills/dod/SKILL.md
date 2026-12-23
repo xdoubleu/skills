@@ -9,12 +9,12 @@ The one definition of "ready to push". `ship-pr`, `finish-task` and `red-pr-repa
 
 ## Config
 
-Load config with `repo-config`, required key: `areas`. Never guess a gate.
+Load config with `repo-config`. The gates are `dod.commands` (repo-wide, e.g. the repo's full local CI) and, when the repo splits them by path, `areas[]`. A repo with neither has no definition of done: say so and stop. Never guess a gate.
 
 ## 1. Run
 
 1. List changed files: `git diff --name-only origin/<default>...HEAD` plus uncommitted.
-2. Run every gate of every `areas[]` whose `paths` match, then every command in `dod.commands` (repo-wide checks, e.g. the repo's full local CI). A gate listed in config always runs, even for a docs-only diff.
+2. Run every gate of every `areas[]` whose `paths` match, then every command in `dod.commands`. A gate listed in config always runs, even for a docs-only diff.
 3. Run to the end; collect every failure before fixing, so one pass finds them all.
 4. Fix failures and rerun the failed gates. Never skip, weaken or quarantine a gate, and never bypass hooks.
 

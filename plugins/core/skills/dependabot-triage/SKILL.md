@@ -7,7 +7,7 @@ description: Go through every open Dependabot, code-scanning and secret-scanning
 
 ## Config
 
-Load config with `core:repo-config`, required keys: `repoId`, `board.listTasks`, `board.createTask`, `areas`. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop.
+Load config with `core:repo-config`, required keys: `repoId`, `board.listTasks`, `board.createTask`. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop.
 
 Then read the repo's `AGENTS.md`, the `AGENTS.md` of each module in scope, and what they link for this work: the repo's docs, which hold its own tools, paths, thresholds and exceptions. They win on repo facts, this skill on procedure.
 
@@ -30,11 +30,11 @@ writes, file a task for the owner instead. Valid reasons per type:
 
 1. **Pull the open alerts** from `dependabot/alerts?state=open`,
    `code-scanning/alerts?state=open` and `secret-scanning/alerts?state=open`.
-2. **Dependabot:** for each alert, find its manifest (the area in `areas`
-   whose paths hold it), whether the dependency is direct or transitive, and
+2. **Dependabot:** for each alert, find its manifest (and
+   the area in `areas` holding it, if the repo lists areas), whether the dependency is direct or transitive, and
    the patched version.
    - Group fixes into a **few PRs:** one per manifest, bumped with the
-     ecosystem's own tool and verified with that area's `gates`. Each PR goes
+     ecosystem's own tool and verified with the repo's gates (see `dod`). Each PR goes
      through `start-task`/`finish-task` and lists the alert numbers it
      resolves.
    - **One overrides PR per manifest.** Override bumps (npm `overrides`, Go
