@@ -9,7 +9,7 @@ Generic closing move; wraps `ship-pr` and `session-retro`.
 
 ## Config
 
-Load config with `core:repo-config`, required keys: `areas`, `board.moveTask` and `board.commentTask`. Call the board tools by the names under `board.*`; tasks live on the factory board, there is no GitHub-issue mode. The invoking prompt or task context must supply the board task's title and id (for example `T-1400`).
+Load config with `core:repo-config`, required keys: `board.moveTask` and `board.commentTask`. Call the board tools by the names under `board.*`; tasks live on the factory board, there is no GitHub-issue mode. The invoking prompt or task context must supply the board task's title and id (for example `T-1400`).
 
 ## 1. Gates
 

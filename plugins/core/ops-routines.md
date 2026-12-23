@@ -11,8 +11,8 @@ file the task-lifecycle skills read; these skills add the `ops` block and
 | `sentry-triage` | `ops.tools.errors` | Root-cause and file each untracked unresolved error. |
 | `postmortem` | board keys | One incident: root cause plus the detection gap, filed first. |
 | `monitoring-sweep` | `ops.tools.alerts` | Sweep every signal, cluster, dispatch a subagent per workstream. |
-| `dependabot-triage` | `areas` | Fix, dismiss or track every security alert. |
-| `red-pr-repair` | `ops.redPr.agentBranchPrefix`, `areas` | Drive red and stuck PRs to green; red default branch first. |
+| `dependabot-triage` | none | Fix, dismiss or track every security alert. |
+| `red-pr-repair` | `ops.redPr.agentBranchPrefix` | Drive red and stuck PRs to green; red default branch first. |
 | `mobile-review` | `ops.web.dir`, `ops.web.viewport` | Measure and read changed web code at phone size. |
 | `posthog-ux-discovery` | `ops.tools.analytics` | Mine PostHog for friction, file evidence-backed tasks. |
 | `factory-retro` | `ops.tools.jobStats` | Cluster job retros and timings, file the gaps. |
