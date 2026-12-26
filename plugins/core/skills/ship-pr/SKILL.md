@@ -56,6 +56,28 @@ tracking issue exists for this work, reference it in the PR body using a
 closing keyword (`Fixes #123`, `Closes #123`) so it auto-closes on merge —
 a bare `#123` or "Related to #123" leaves it open even after merge.
 
+## Dependent changes: a GitHub stack
+
+When a branch builds on another unmerged branch, don't open loose PRs with a
+branch base and a "stacked on #N" note: make it a real GitHub stack with the
+`gh stack` extension (`gh extension install github/gh-stack`).
+
+- The stack is one straight line, bottom first. A change everything depends on
+  (a lint rule) goes at the bottom.
+- Run `dod` on every branch at its current `HEAD` before pushing any of them.
+  `gh stack` pushes are not `git push`, so the hook does not stop them.
+- Link existing branches or PRs, creating the missing PRs:
+  `gh stack link <bottom> <next> <top>`. Add to an existing stack by passing its
+  stack number first.
+- After a change lower down or a merge, restack with `gh stack rebase`, rerun
+  `dod`, then `gh stack push`.
+- Say in the report that the stack merges from the stack view (or
+  `gh stack merge`), which lands the chosen PR and everything below it on the
+  default branch. Merging an upper PR on its own puts it in its parent branch.
+
+If the extension or the repository feature is unavailable, say so and fall back
+to branch bases.
+
 ## 2. Decide on auto-merge
 
 If `.agents/repo.json` sets `"autoMerge": "never"`,
