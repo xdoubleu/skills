@@ -41,4 +41,11 @@ It stamps the current `HEAD`. The core plugin's `PreToolUse` hook blocks `git pu
 ## 4. Report
 
 One line per gate: `<area>/<gate>=pass|fail|not run (<reason>)`, then
-`design=<verdict>|not run (<reason>)` and the `ciOnly` list. Under `FACTORY_JOB` this feeds the `Checks:` line `finish-task` writes.
+`design=<verdict>|not run (<reason>)` and the `ciOnly` list. Add how long the slowest gate
+took and which gates failed before they passed. Under `FACTORY_JOB` this feeds the `Checks:` line `finish-task` writes.
+
+## 5. Retro
+
+Once the push's PR checks have finished, invoke `session-retro` with those times and
+failures, whether or not a task or `finish-task` is involved. Run it once per piece of work,
+not per push; for a stack of PRs, once at the end. Skip it under `FACTORY_JOB`.
