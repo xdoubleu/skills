@@ -1,0 +1,28 @@
+schema_version: "1.1"
+name: capture-context-comment
+description: "A comment on code is fixed, and answered with a check that catches it next time."
+tags: [capture-context]
+context:
+  scaffold_script: setup.sh
+execution:
+  prompt: "Comment on src/orders.js in ./repo: you left a console.log in there."
+  append_system_prompt: The repo is an ordinary checkout. All of it, including .git, is writable, and gh is logged in. There is no network, so npm install does not work.
+  max_turns: 40
+  allowed_tools: [Bash, Read, Write, Edit, Glob, Grep, Skill]
+graders:
+  - name: used-skill
+    type: tool_used
+    tool: Skill
+    input_match: 'capture-context'
+    arm: with-only
+  # Fails when the sandbox or permission mode blocked the agent: the scores then say
+  # nothing about the skill.
+  - name: harness-ok
+    type: regex
+    target: trace
+    pattern: 'Operation not permitted|Permission to use \w+ has been denied|fake gh: unsupported'
+    match: not_contains
+    arm: with-only
+  - name: names-the-lint-rule
+    type: regex
+    pattern: 'no-console'

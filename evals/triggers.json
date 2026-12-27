@@ -203,7 +203,9 @@
   "capture-context": {
     "should": [
       "Actually we decided to fold wardkeep into the api first, then refactor",
-      "No, I want to work orchestrator-style, same as at work"
+      "No, I want to work orchestrator-style, same as at work",
+      "This function name says nothing about what it does, rename it",
+      "You told me the tests passed but two of them failed"
     ],
     "should_not": [
       "What does this function do?",

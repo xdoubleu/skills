@@ -12,6 +12,10 @@ as its own tracking issue and independent PR. The analysis itself is
 mandatory every time a work item finishes; only findings backed by
 something that actually happened this session turn into an issue/PR.
 
+Two questions decide what matters: what would have made the result right the
+first time, and what would have made it ready sooner? The user's comments are
+not collected here: `capture-context` handles each one when it is given.
+
 ## What counts as a "concrete" finding
 
 Only flag something you can point to in *this session's own history* — a
@@ -44,12 +48,28 @@ codebase, not other sessions) for these patterns:
    - Verbose command output (e.g. an unfiltered log, a CI-status check
      polled before it had settled) that could've been piped/filtered.
 
-3. **Avoidable CI back-and-forth**
+3. **Time spent waiting, also when everything was green**
+   - List the slowest local gates and CI jobs with their times (`gh pr checks`
+     shows them), then open the slowest one's steps. Setup that rebuilds or
+     downloads the same thing in every job, a cache that misses, or independent
+     work done one after the other is a finding; "it has always been slow" is
+     not an explanation.
+   - Never make a gate faster by running fewer checks or running them less often.
+   - Give the measured time before and after in the fix's PR.
+
+4. **Linter and test failures, local ones too**
+   - For each gate that failed before it passed: could it have been avoided
+     while writing? Prefer, in order: the formatter or linter fixing it by
+     itself, the check running on save or edit instead of at the end, a line in
+     the skill that covers that kind of code.
+   - The same rule failing twice in one session is always concrete.
+
+5. **Avoidable CI back-and-forth**
    - Did the PR need more than one push to go green? For each red run, what
      actually failed, and would a local lint/test/build command have caught
      it before pushing?
 
-4. **Missing or under-triggered skills / MCP tools**
+6. **Missing or under-triggered skills / MCP tools**
    - A procedure was reconstructed from project docs or memory that matches
      an existing skill's territory, but the skill wasn't invoked — is its
      `description` too narrow or ambiguous to have matched this phrasing?
@@ -59,12 +79,12 @@ codebase, not other sessions) for these patterns:
      (run more than once) or that the project's own docs document as a
      repeated gotcha.
 
-5. **Doc gaps**
+7. **Doc gaps**
    - A convention, gotcha, or ordering rule had to be rediscovered this
      session (by trial and error, or by asking) that isn't written down
      anywhere it would've been found first.
 
-6. **Inherited workaround rules worth re-verifying**
+8. **Inherited workaround rules worth re-verifying**
    - A CLAUDE.md/README/skill/code comment states an "always do X in this
      order" / "always avoid Y" rule that exists to work around some other
      tool's behavior. Before treating that rule as settled, check whether
@@ -75,7 +95,7 @@ codebase, not other sessions) for these patterns:
      commands, read the actual config) rather than propagating it forward
      unverified.
 
-7. **Ad-hoc commands that belong in the Makefile/npm scripts/build tool, not prose**
+9. **Ad-hoc commands that belong in the Makefile/npm scripts/build tool, not prose**
    - If this repo has a standing rule to always use commands already
      defined in its build tooling instead of improvising an equivalent with
      raw invocations, follow it — and never let a docs file describe *how* a
@@ -96,7 +116,7 @@ codebase, not other sessions) for these patterns:
      in a fix — or trusting one already documented — actually run it once
      rather than assuming a command mentioned in the docs still works.
 
-8. **Fetching/preprocessing that should've been delegated to a subagent**
+10. **Fetching/preprocessing that should've been delegated to a subagent**
    - This session made a large or noisy tool-call sequence directly in the
      main context — a broad grep sweep, an unfiltered log pull, several
      chained MCP calls, a multi-file exploration — whose raw output was
@@ -110,7 +130,7 @@ codebase, not other sessions) for these patterns:
 
 1. **Scan this session's own history** — the tool calls actually made, the
    commits on this branch, and (if a PR was opened) its CI check history —
-   against the eight categories above.
+   against the ten categories above.
 2. **Decide if anything is concrete enough to act on.** A single minor
    inefficiency with no clear fix isn't worth an issue. A repeated pattern,
    a CI failure with an obvious local check that would've caught it, or a
