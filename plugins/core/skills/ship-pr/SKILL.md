@@ -136,6 +136,12 @@ echo "$out"
 remaining checks. Exit status is the result: `0` all passed, `8` still
 pending, anything else means a check failed.
 
+When a check fails while the workflow run is still finishing, `gh run view
+--log-failed` returns nothing yet. The job id is in the `gh pr checks` output;
+read that completed failed job's log with `gh api --allow-escape-sequences
+repos/<owner>/<repo>/actions/jobs/<job-id>/logs` and strip ANSI escapes (for
+example `sed $'s/\x1b\[[0-9;]*m//g'`).
+
 Don't add `--required`: `gh pr checks` only recognizes required checks
 declared via classic branch protection, not a repository ruleset's
 `required_status_checks` rule (`gh api repos/<owner>/<repo>/rules/branches/<default>`
