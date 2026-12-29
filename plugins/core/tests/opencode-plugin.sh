@@ -10,6 +10,7 @@ import path from "node:path"
 import assert from "node:assert/strict"
 
 const core = process.argv[2]
+const { runHook } = await import(path.join(core, "opencode/run-hook.js"))
 const plugin = (await import(path.join(core, "opencode/server.js"))).default
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "opencode-plugin-"))
@@ -57,6 +58,23 @@ try {
   await edit("short.md")
   await edit("long.md", "error")
   await after({ tool: "read", status: "completed", input: { filePath: path.join(tmp, "long.md"), cwd: tmp } })
+
+  // A slow hook leaves the event loop free, and a timeout ends its children too.
+  const slow = path.join(tmp, "slow.sh")
+  fs.writeFileSync(slow, "sleep 20 &\necho $! > child.pid\nwait\n")
+  let ticks = 0
+  const ticker = setInterval(() => ticks++, 20)
+  const started = Date.now()
+  const result = await runHook("sh", slow, {}, tmp, 1000)
+  clearInterval(ticker)
+  assert.equal(result.timedOut, true)
+  assert.match(result.errors, /timed out/)
+  assert.ok(Date.now() - started < 10_000, "timeout ends the hook")
+  assert.ok(ticks > 5, `event loop blocked: ${ticks} ticks`)
+  const childPid = Number(fs.readFileSync(path.join(tmp, "child.pid"), "utf8"))
+  const alive = () => { try { process.kill(childPid, 0); return true } catch { return false } }
+  for (let i = 0; i < 50 && alive(); i++) await new Promise((r) => setTimeout(r, 20))
+  assert.equal(alive(), false, "the hook's child is still running")
 
   const event = { sessionID: "s1", system: [] }
   await context(event)
