@@ -15,7 +15,7 @@ the source of truth, so `grep -r xdoubleu-skills` there.
 | agent hygiene | `session-retro`, `skill-placement-review`, `skill-evals` | per-session retro, skill placement, skill evals | none | `session-retro` vs `factory-retro` (session, not job) |
 | ops routines | `sentry-triage`, `postmortem`, `monitoring-sweep`, `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`, `factory-retro`, `board-hygiene`, `prod-pentest` | ops routines, interactive or unattended | `ops` block of `.agents/repo.json` plus the repo's `AGENTS.md` files | `factory-retro` vs `session-retro`; `red-pr-repair` vs `finish-task` CI repair |
 | grilling | `grilling` (vendored) | round-by-round interview | none | none |
-| doc budgets | PostToolUse hook, OpenCode port, CI scripts | per-file line budgets, dead-path check | built-in defaults; optional `.agents/doc-budgets.json` | none |
+| doc budgets | PostToolUse hook, OpenCode plugin, CI scripts | per-file line budgets, dead-path check | built-in defaults; optional `.agents/doc-budgets.json` | none |
 
 | Plugin | Skills / hooks | What it does |
 |---|---|---|
@@ -24,9 +24,10 @@ the source of truth, so `grep -r xdoubleu-skills` there.
 ## Known risks
 
 - **Skills that stop when unconfigured** (the ops routines) are safe by design.
-- **Harness coverage.** Hooks are Claude Code only. Only the doc-budgets hook has an
-  OpenCode port; the other hooks do nothing under OpenCode. Skills reach OpenCode via
-  `npx skills add`.
+- **Harness coverage.** OpenCode gets the same core hooks through the core plugin's
+  OpenCode package (`plugins/core/opencode/server.js`): the `dod` push gate, doc
+  budgets, the capture-context reminder and git-cleanup. Skills reach OpenCode via
+  `npx skills add`; the plugin via `opencode plugin add`.
 - **One plugin, one switch.** Enabling `core` turns on all its hooks (git-cleanup,
   the `dod` push gate, the doc-budgets edit hook); there is no per-area opt-out.
 

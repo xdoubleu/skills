@@ -30,7 +30,7 @@ There is no GitHub-issue mode.
 
 It also ships the git steps the skills wrap (`task-worktree`, `ship-pr`) and
 `git-cleanup`. `session-retro` and the vendored `grilling` (not the third-party
-`mattpocock-skills` one) ship in this plugin too. OpenCode: `npx skills add xdoubleu/skills -a opencode --skill start-task --skill finish-task --skill refine-task --skill refine-feature`.
+`mattpocock-skills` one) ship in this plugin too. OpenCode: install the skills with `npx skills add xdoubleu/skills -g -a opencode --skill '*'` and the hooks with `opencode plugin add 'github:xdoubleu/skills#main::path:plugins/core'` (the package's `opencode/server.js` runs the same hook scripts as `hooks/hooks.json`).
 
 ## Config: `.agents/repo.json`
 
