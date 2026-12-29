@@ -3,26 +3,19 @@
 // - PostToolUse (Edit|Write): the doc-budgets lint on the edited file.
 // - SessionStart: the capture-context reminder, and the git-cleanup script once per project.
 // The shell scripts in this plugin stay the one source of truth; this file only runs them.
-import { spawn, spawnSync } from "node:child_process"
+import { spawn } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import { runHook } from "./run-hook.js"
 
 const core = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 
 const REMINDER =
   'When the user comments on work (code, a PR, a text, how you worked) or corrects you, invoke the capture-context skill in that same turn: fix it, then answer "how can this be made into a structural check?".'
 
-function runHook(interpreter, script, payload, cwd) {
-  const r = spawnSync(interpreter, [script], {
-    cwd,
-    input: JSON.stringify(payload),
-    encoding: "utf8",
-    env: { ...process.env, CLAUDE_PROJECT_DIR: cwd },
-  })
-  if (r.status === 0) return ""
-  return (r.stderr || r.stdout || "").trim() || `hook exited ${r.status}`
-}
+const GATE_TIMEOUT_MS = 10_000
+const LINT_TIMEOUT_MS = 30_000
 
 export default {
   id: "xdoubleu.core",
@@ -47,11 +40,12 @@ export default {
       const command = event.input?.command
       if (typeof command !== "string") return
       const cwd = event.input?.cwd ?? project
-      const blocked = runHook(
+      const { errors: blocked } = await runHook(
         "sh",
         path.join(core, "skills/dod/scripts/dod-gate.sh"),
         { tool_input: { command }, cwd },
         cwd,
+        GATE_TIMEOUT_MS,
       )
       if (blocked) throw new Error(blocked)
     })
@@ -63,12 +57,15 @@ export default {
         event.input?.filePath ?? event.input?.path ?? event.input?.file_path ?? event.result?.metadata?.filePath
       if (!file) return
       const cwd = event.input?.cwd ?? project
-      const errors = runHook(
+      const { errors, timedOut } = await runHook(
         "bash",
         path.join(core, "scripts/post-edit-lint-docs.sh"),
         { tool_input: { file_path: path.resolve(cwd, file) } },
         cwd,
+        LINT_TIMEOUT_MS,
       )
+      // The edit is already on disk: a slow lint must not report it as failed.
+      if (timedOut) return console.warn(`[xdoubleu.core] doc lint skipped for ${file}: ${errors}`)
       if (errors) throw new Error(errors)
     })
 

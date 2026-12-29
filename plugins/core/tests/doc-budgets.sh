@@ -33,6 +33,18 @@ check path-ignored 0 "$here/scripts/lint_doc_paths.sh" refs.md
 hook() { echo "{\"tool_input\":{\"file_path\":\"$1\"}}" | CLAUDE_PROJECT_DIR="$tmp" "$here/scripts/post-edit-lint-docs.sh"; }
 check hook-ok 0 hook "$tmp/ok.md"
 check hook-over 2 hook "$tmp/long.md"
+# A session in a non-git parent folder: the nested repo's config applies, the parent is never scanned.
+parent=$(mktemp -d); trap 'rm -rf "$tmp" "$parent"' EXIT
+mkdir -p "$parent/repo/.agents" "$parent/bin"; git init -q "$parent/repo"
+echo '{"budgets":[{"glob":"*.md","maxLines":3}]}' > "$parent/repo/.agents/doc-budgets.json"
+cp ok.md long.md "$parent/repo/"; cp long.md "$parent/CLAUDE.md"
+printf '#!/bin/sh\ntouch "%s/scanned"\n' "$parent" > "$parent/bin/find"; chmod +x "$parent/bin/find"
+parent_hook() { echo "{\"tool_input\":{\"file_path\":\"$1\"}}" | PATH="$parent/bin:$PATH" CLAUDE_PROJECT_DIR="$parent" "$here/scripts/post-edit-lint-docs.sh"; }
+check hook-parent-ok 0 parent_hook "$parent/repo/ok.md"
+check hook-parent-over 2 parent_hook "$parent/repo/long.md"
+check hook-parent-relative 2 parent_hook repo/long.md
+check hook-outside-repo 0 parent_hook "$parent/CLAUDE.md"
+check hook-parent-not-scanned 1 test -e "$parent/scanned"
 check hook-no-path 0 bash -c "echo '{}' | '$here/scripts/post-edit-lint-docs.sh'"
 # Word budgets, banned files, unique numbers, comment blocks.
 cat > .claude/doc-budgets.json <<'J'
