@@ -17,8 +17,10 @@ Load config with `repo-config`. The gates are `dod.commands` (repo-wide, e.g. th
 2. Run every gate of every `areas[]` whose `paths` match, then every command in `dod.commands`. A gate listed in config always runs, even for a docs-only diff.
 3. Run to the end; collect every failure before fixing, so one pass finds them all.
 4. Fix failures and rerun the failed gates. Never skip, weaken or quarantine a gate, and never bypass hooks.
+5. Before starting a long local gate, check whether another one is already running for the same repo (for example `pgrep -fl <gate-command>`). A wrapper's lock does not cover the bare gate: two full checks at once compete for build tools, ports and test databases, and can fail each other. Wait for or stop the other one first.
+6. Run long gates in the background without a short command timeout. A timed-out gate is not a result; let it finish, or use a parallel full-check wrapper only when no other full check is running.
 
-A gate that cannot run here (needs docker, nix, macOS, secrets) is `not run: <reason>`. List each `dod.ciOnly` entry the same way: those are checks CI runs that no local command covers. Say it plainly in the report; a local pass does not stand in for them.
+A gate that cannot run here (needs docker, nix, macOS, secrets) is `not run: <reason>`. List each `dod.ciOnly` entry the same way: those are checks CI runs that no local command covers. Say it plainly in the report; a local pass does not stand in for them. If a gate is skipped only because a tool is missing from PATH, try the project's dev shell or tool directory before reporting it as not run.
 
 ## 2. Design review
 
@@ -36,7 +38,7 @@ Only when every runnable gate passed, the design review is not `REWORK` and the 
 sh "scripts/dod-mark.sh"
 ```
 
-It stamps the current `HEAD`. The core plugin's `PreToolUse` hook blocks `git push` and `gh pr create` unless the stamp matches `HEAD`, so any new commit, including a rebase, needs a fresh run.
+It stamps the current `HEAD`. The core plugin's `PreToolUse` hook blocks `git push` and `gh pr create` unless the stamp matches `HEAD`, so any new commit, including a rebase, needs a fresh run. Run the stamp script in its own shell command and the push or PR creation in a later command: a combined `dod-mark && git push` is blocked before the stamp is written.
 
 ## 4. Report
 

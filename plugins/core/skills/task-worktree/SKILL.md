@@ -25,13 +25,16 @@ never under the repo's own `.claude/worktrees/`. Resolve the path, then
 create it, with one command:
 
 ```bash
-wt=$(scripts/new-worktree.sh <descriptive-branch-name> [<default>])
+wt=$(scripts/new-worktree.sh <descriptive-branch-name> [<default>] [<base-ref>])
 ```
 
 It fetches the default branch, resolves the path (`scripts/worktree-path.sh`),
-runs `git worktree add` off `origin/<default>` and prints the path. Always use
-it: never run `git worktree add` yourself or pick a path (a sibling folder next
-to the checkout, `.claude/worktrees/`), even when it looks like a one-liner.
+runs `git worktree add` off `origin/<default>` (or off `<base-ref>` when given)
+and prints the path. For a stacked branch whose lower branch is not pushed yet,
+pass that local branch as `<base-ref>`: `new-worktree.sh <branch> main
+<lower-branch>`. Always use it: never run `git worktree add` yourself or pick a
+path (a sibling folder next to the checkout, `.claude/worktrees/`), even when it
+looks like a one-liner.
 
 The root is `worktreeRoot` from `.agents/repo.json` if set, else
 `<parent of the main checkout>/_worktrees/<repo>`. Use only plain `git`
