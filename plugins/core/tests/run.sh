@@ -5,3 +5,4 @@ here=$(cd "$(dirname "$0")" && pwd)
 bash "$here/task-lifecycle.sh"
 bash "$here/doc-budgets.sh"
 bash "$here/git-cleanup.sh"
+bash "$here/opencode-plugin.sh"

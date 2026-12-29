@@ -22,6 +22,7 @@
             bash
             gnumake
             jq
+            nodejs
             shellcheck
           ];
         };

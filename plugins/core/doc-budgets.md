@@ -1,7 +1,7 @@
 # doc-budgets
 
 Keeps docs short: per-file line and word budgets, banned and duplicate-numbered files, an added-comment-block limit, no doc pointers in code comments, plus a dead-path check, run on
-every edit (Claude Code hook, OpenCode port) and in CI.
+every edit (Claude Code hook, OpenCode plugin) and in CI.
 
 ## Config
 
@@ -76,8 +76,9 @@ than raising the budget.
 
 - **Claude Code**: part of `/plugin install core@xdoubleu-skills`. The
   `PostToolUse` hook on `Edit|Write|MultiEdit` exits 2 with the violations.
-- **OpenCode**: copy `opencode/doc-budgets.js` to `.opencode/plugins/` and
-  set `DOC_BUDGETS_DIR` to the `plugins/core` directory.
+- **OpenCode**: part of the core plugin's OpenCode package —
+  `opencode plugin add 'github:xdoubleu/skills#main::path:plugins/core'`
+  (the edit hook runs these same scripts).
 - **CI at a pinned version** (needs `jq`, preinstalled on GitHub runners):
 
   ```

@@ -17,20 +17,33 @@ marketplace, and as a plain skills source by any other agent through the
 /plugin install session-ui@xdoubleu-skills
 ```
 
+### OpenCode (skills + the core hooks as a plugin)
+
+Install fresh from GitHub, globally:
+
+```
+npx skills add xdoubleu/skills -g -a opencode --skill '*'
+opencode plugin add 'github:xdoubleu/skills#main::path:plugins/core'
+```
+
+The skills CLI writes `~/.agents/skills/` (OpenCode finds it by itself; update
+with `npx skills update -g`). The plugin is `plugins/core`: its OpenCode port
+(`opencode/server.js`) runs the same hooks as the Claude Code plugin — the
+`dod` push gate, the doc-budgets edit check, the capture-context reminder and
+the git-cleanup script — and a plugin added from the `main` branch follows it.
+
 ### Any other agent (skills only, via the skills CLI)
 
 The skills CLI reads this repo's `.claude-plugin/marketplace.json` to
 discover the plugin skills — no separate packaging needed. Install to the
-agents you use (e.g. OpenCode reads the resulting `.agents/skills/`), then
-keep them fresh with `npx skills update`:
+agents you use, then keep them fresh with `npx skills update`:
 
 ```
-npx skills add xdoubleu/skills -a opencode --skill ship-pr --skill task-worktree \
-  --skill start-task --skill finish-task --skill session-retro
+npx skills add xdoubleu/skills -a <agent> --skill '*'
 ```
 
-Hooks and commands are Claude Code plugin mechanics; other agents get the
-skills only and wire their own enforcement (e.g. OpenCode plugins).
+Hooks and commands are Claude Code plugin mechanics; OpenCode gets them
+through the plugin above, and other agents only get the skills.
 
 Maintain a persistent local clone at `~/github/skills` for editing
 this repo — see `plugins/core/skills/skill-placement-review`.
@@ -59,7 +72,7 @@ this repo — see `plugins/core/skills/skill-placement-review`.
   - `grilling`: vendored, unmodified copy of Matt Pocock's skill (MIT;
     licence and source commit in `plugins/core/skills/grilling/`).
   - doc budgets: per-file line budgets and a dead-path check for docs,
-    with built-in defaults (optional `.agents/doc-budgets.json`); `PostToolUse` hook, OpenCode port
+    with built-in defaults (optional `.agents/doc-budgets.json`); `PostToolUse` hook, OpenCode plugin
     and CI scripts (tag `doc-budgets-vX.Y.Z`). See `plugins/core/doc-budgets.md`.
 - **session-ui** — Claude Code-only UI (an OpenCode equivalent would be a
   separate plugin). The `outbox` pane (`/outbox`: this session's worktrees, PRs

@@ -3,6 +3,8 @@
 ```
 plugins/<plugin>/
   .claude-plugin/plugin.json   name = directory, no version
+  package.json                 OpenCode package: exports the plugin's server part (core)
+  opencode/server.js           OpenCode (V2) port of the plugin's hooks
   README.md                    what the plugin does; its config schema, if any
   skills/<skill>/
     SKILL.md                   frontmatter name = directory
