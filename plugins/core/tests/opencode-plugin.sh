@@ -46,8 +46,12 @@ try {
   await assert.rejects(push("git push origin feat"), /Blocked: HEAD has not passed the definition of done/)
   const head = git("rev-parse", "HEAD")
   fs.writeFileSync(path.join(tmp, ".git/dod-pass"), head)
+  await assert.rejects(push("git push origin feat"), /Blocked/)
+  fs.writeFileSync(path.join(tmp, ".git/dod-pass"), JSON.stringify({ ok: true, head, commands: [] }))
   await push("git push origin feat")
-  fs.writeFileSync(path.join(tmp, ".git/dod-pass"), "other")
+  fs.writeFileSync(path.join(tmp, ".git/dod-pass"), JSON.stringify({ ok: true, head, commands: [{ status: "fail" }] }))
+  await assert.rejects(push("git push origin feat"), /Blocked/)
+  fs.writeFileSync(path.join(tmp, ".git/dod-pass"), JSON.stringify({ ok: true, head: "other", commands: [] }))
   await assert.rejects(push("git push origin feat"), /Blocked/)
   await push("git status")
   await push("git push origin feat", os.tmpdir()) // no .agents/repo.json there

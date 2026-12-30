@@ -52,7 +52,9 @@ earlier comments.
         locally with the `dod` skill (PR dependencies are untrusted
         code), commit and push. In a `dod.pushGate: ci` repo run the fast
         configured pre-flight and targeted checks for the failing job; do not
-        run the full local matrix on every repair push. A conflict resolved
+        run the full local matrix on every repair push unless `dod-plan.sh`
+        sets `fullLocal: true` because a changed file matches
+        `dod.fullLocalPaths`. A conflict resolved
         while pushing needs the same verification: re-run the tests covering
         the conflicting files, and never hand-write placeholder values in
         generated data. Check `gh pr view --json mergeable` first: only a
@@ -90,8 +92,8 @@ Red is not the only way a PR stalls. Use the same scope, trust rules and
 comment check as the sweep. For each stuck PR:
 
 - **Conflict (`DIRTY`) or `BEHIND`:** `git rebase origin/<defaultBranch>`,
-  run the configured `dod` pre-flight (and the changed areas' tests when
-  `dod.pushGate` is `local` or the change touches CI/tooling), and
+  run the configured `dod` pre-flight (run every `localCommands` entry from
+  `dod-plan.sh`, including `dod.commands` when it sets `fullLocal: true`), and
   `git push --force-with-lease` (push Renovate branches as-is). Regenerate
   generated code that conflicts; never hand-edit it.
 - **Checks pending for over 30 minutes with no progress:**

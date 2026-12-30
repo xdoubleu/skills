@@ -68,6 +68,7 @@ It also ships the git steps the skills wrap (`task-worktree`, `ship-pr`) and
   "dod": {
     "pushGate": "ci",
     "preflight": ["make lint/docs", "git diff --check"],
+    "fullLocalPaths": [".github/**", "Makefile", "scripts/**"],
     "commands": ["make ci"],
     "ciOnly": ["Kobo Gateway (macOS)", "Nix Flake"],
     "ciCheck": "ci-pass"
@@ -86,9 +87,10 @@ It also ships the git steps the skills wrap (`task-worktree`, `ship-pr`) and
 | `priorityRule` | yes | One line telling `refine-*` how to choose p0/p1/p2. |
 | `areas[]` | no | Gates split by path: `name`, `paths` (globs), `gates`. A repo whose one command picks its own checks lists only `dod.commands`. |
 | `areas[].gates` | in an area | Command per gate: `lint`, `test`, `coverage`, `build`, `docs`. Omit a gate the area lacks; a listed gate always runs. |
-| `dod.pushGate` | no | `local` (default): before pushing, `dod` runs matching area gates and `dod.commands`. `ci`: before pushing, `dod` runs matching area gates and `dod.preflight` only; hosted CI runs the full gate. |
+| `dod.pushGate` | no | `local` (default): before pushing, `dod` runs matching area gates and `dod.commands`. `ci`: before pushing, `dod` runs matching area gates and `dod.preflight` only; hosted CI runs the full gate, unless a changed file matches `dod.fullLocalPaths`. |
+| `dod.fullLocalPaths` | no | Shell-case globs (same as `areas[].paths`) for CI, workflow, build, tooling or infra config. Under `pushGate: ci`, any changed file matching promotes `dod.commands` to required local commands (`dod-plan.sh` sets `fullLocal: true`). |
 | `dod.preflight` | no | Extra local commands run before pushing when `dod.pushGate` is `ci` (e.g. fast lint/script checks); may be empty. |
-| `dod.commands` | without `areas`, or as full gate | Repo-wide commands `dod` runs after any area gates in `local` mode, or the full hosted gate in `ci` mode (e.g. `make ci`). |
+| `dod.commands` | without `areas`, or as full gate | Repo-wide commands `dod` runs after any area gates in `local` mode, or when `fullLocalPaths` matches under `ci`; otherwise the full hosted gate in `ci` mode (e.g. `make ci`). |
 | `dod.ciOnly` | no | CI checks no local command covers; `dod` lists them as `not run` (or `delegated to CI`) so a local pass is not mistaken for full coverage. |
 | `dod.ciCheck` | no | Name of the required hosted aggregate check (e.g. `ci-pass`) named in `dod`'s CI-first report. |
 | `autoMerge` | no | `never`: agents never arm auto-merge or merge; every PR waits for the owner's review. Absent: `ship-pr`'s size rule decides. |
@@ -103,7 +105,7 @@ missing file, invalid JSON or a missing required key stops the skill with
 
 ## Enforcement
 
-`hooks/hooks.json` adds a `PreToolUse` hook on Bash. In a repo with `.agents/repo.json` it blocks `git push` and `gh pr create` unless `HEAD` carries the stamp `dod` writes to `.git/dod-pass`; any new commit invalidates it. It is off under `FACTORY_JOB`. The stamp proves whatever `dod.pushGate` defines: the full local gate in `local` repos, or the configured local pre-flight in `ci` repos (where hosted required checks still gate merge).
+`hooks/hooks.json` adds a `PreToolUse` hook on Bash. In a repo with `.agents/repo.json` it blocks `git push` and `gh pr create` unless `HEAD` carries a valid stamp `dod-mark.sh` writes to `.git/dod-pass`; any new commit invalidates it. It is off under `FACTORY_JOB`. `dod-mark.sh` calls `dod-run.sh`, which evaluates config and changed files with `dod-plan.sh` into the exact `localCommands` (including promoting `dod.commands` when `dod.fullLocalPaths` matches), runs every missing/stale command, records the passing per-command results in `.git/dod-proof`, and refuses to stamp on failure. The stamp JSON records `HEAD`, the worktree tree hash, `fullLocal` and every command's status, so the hook verifies that the configured preflight/full-local checks passed rather than that a stamp file merely exists. The stamp proves whatever `dod.pushGate` defines: the full local gate in `local` repos, or the configured local pre-flight (plus any promoted full gate) in `ci` repos, where hosted required checks still gate merge.
 
 ## Factory jobs
 
