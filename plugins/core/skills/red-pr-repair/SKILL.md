@@ -54,7 +54,9 @@ earlier comments.
         configured pre-flight and targeted checks for the failing job; do not
         run the full local matrix on every repair push unless `dod-plan.sh`
         sets `fullLocal: true` because a changed file matches
-        `dod.fullLocalPaths`. A conflict resolved
+        `dod.fullLocalPaths` and not `dod.fullLocalSkipPaths`; for
+        hosted-runtime-only CI/CD changes, push after targeted checks and
+        verify the hosted run/production. A conflict resolved
         while pushing needs the same verification: re-run the tests covering
         the conflicting files, and never hand-write placeholder values in
         generated data. Check `gh pr view --json mergeable` first: only a

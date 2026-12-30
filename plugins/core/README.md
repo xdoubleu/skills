@@ -69,6 +69,7 @@ It also ships the git steps the skills wrap (`task-worktree`, `ship-pr`) and
     "pushGate": "ci",
     "preflight": ["make lint/docs", "git diff --check"],
     "fullLocalPaths": [".github/**", "Makefile", "scripts/**"],
+    "fullLocalSkipPaths": [".github/workflows/**"],
     "commands": ["make ci"],
     "ciOnly": ["Kobo Gateway (macOS)", "Nix Flake"],
     "ciCheck": "ci-pass"
@@ -88,7 +89,8 @@ It also ships the git steps the skills wrap (`task-worktree`, `ship-pr`) and
 | `areas[]` | no | Gates split by path: `name`, `paths` (globs), `gates`. A repo whose one command picks its own checks lists only `dod.commands`. |
 | `areas[].gates` | in an area | Command per gate: `lint`, `test`, `coverage`, `build`, `docs`. Omit a gate the area lacks; a listed gate always runs. |
 | `dod.pushGate` | no | `local` (default): before pushing, `dod` runs matching area gates and `dod.commands`. `ci`: before pushing, `dod` runs matching area gates and `dod.preflight` only; hosted CI runs the full gate, unless a changed file matches `dod.fullLocalPaths`. |
-| `dod.fullLocalPaths` | no | Shell-case globs (same as `areas[].paths`) for CI, workflow, build, tooling or infra config. Under `pushGate: ci`, any changed file matching promotes `dod.commands` to required local commands (`dod-plan.sh` sets `fullLocal: true`). |
+| `dod.fullLocalPaths` | no | Shell-case globs (same as `areas[].paths`) for CI, workflow, build, tooling or infra config. Under `pushGate: ci`, any changed file matching promotes `dod.commands` to required local commands (`dod-plan.sh` sets `fullLocal: true`), unless it also matches `dod.fullLocalSkipPaths`. |
+| `dod.fullLocalSkipPaths` | no | Shell-case globs for hosted-runtime-only changes (e.g. GitHub Actions workflow/CD orchestration) that must stay delegated to hosted CI even under `fullLocalPaths`; `dod-plan.sh` reports them in `fullLocalSkipMatches` and still runs area gates plus `preflight`. Do not use for code, build, tooling or infra changes a local gate covers. |
 | `dod.preflight` | no | Extra local commands run before pushing when `dod.pushGate` is `ci` (e.g. fast lint/script checks); may be empty. |
 | `dod.commands` | without `areas`, or as full gate | Repo-wide commands `dod` runs after any area gates in `local` mode, or when `fullLocalPaths` matches under `ci`; otherwise the full hosted gate in `ci` mode (e.g. `make ci`). |
 | `dod.ciOnly` | no | CI checks no local command covers; `dod` lists them as `not run` (or `delegated to CI`) so a local pass is not mistaken for full coverage. |

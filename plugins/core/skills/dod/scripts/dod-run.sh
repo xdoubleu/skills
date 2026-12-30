@@ -106,7 +106,8 @@ printf '%s' "$plan" |
     --argjson results "$results" --arg checkedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
     '{ok: true, head: $head, tree: $tree, planHash: $planHash, checkedAt: $checkedAt,
       pushGate: .pushGate, fullLocal: .fullLocal, fullLocalReason: .fullLocalReason,
-      fullLocalMatches: .fullLocalMatches, areas: .areas, commands: $results,
+      fullLocalMatches: .fullLocalMatches, fullLocalSkipMatches: .fullLocalSkipMatches,
+      areas: .areas, commands: $results,
       delegatedCommands: .delegatedCommands, ciOnly: .ciOnly, ciCheck: .ciCheck}' >"$proof.tmp"
 mv "$proof.tmp" "$proof"
 echo "dod: all configured checks passed" >&2

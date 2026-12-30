@@ -13,7 +13,7 @@ Load config with `core:repo-config`, required keys: `board.moveTask` and `board.
 
 ## 1. Gates
 
-Invoke `dod`: its `dod-plan.sh` evaluates `.agents/repo.json` for the changed files and returns the exact `localCommands`. With `dod.pushGate: local` that is every matching area's gates (`lint`, `test`, `coverage`, `build`, `docs`) plus `dod.commands`; with `dod.pushGate: ci` it is the local pre-flight (matching area gates and `dod.preflight`), plus `dod.commands` when a changed file matches `dod.fullLocalPaths` (CI/workflow/build/tooling/infra config); otherwise `dod.commands` and `dod.ciOnly` stay delegated to hosted CI. Report gates that cannot run as `not run`, with the reason. Under `FACTORY_JOB` run `factory.finishCommand` instead when set. Never skip a local gate or call it not-needed.
+Invoke `dod`: its `dod-plan.sh` evaluates `.agents/repo.json` for the changed files and returns the exact `localCommands`. With `dod.pushGate: local` that is every matching area's gates (`lint`, `test`, `coverage`, `build`, `docs`) plus `dod.commands`; with `dod.pushGate: ci` it is the local pre-flight (matching area gates and `dod.preflight`), plus `dod.commands` when a changed file matches `dod.fullLocalPaths` and not `dod.fullLocalSkipPaths` (CI/workflow/build/tooling/infra config, excluding hosted-runtime-only workflow/CD orchestration); otherwise `dod.commands` and `dod.ciOnly` stay delegated to hosted CI. Report gates that cannot run as `not run`, with the reason. Under `FACTORY_JOB` run `factory.finishCommand` instead when set. Never skip a local gate or call it not-needed.
 
 ## 2. Factory job (`FACTORY_JOB` set)
 
