@@ -50,13 +50,15 @@ earlier comments.
      2. **Determinable fix** (dependency conflict, lint, a test updated for
         a bump's behaviour change, a merge conflict). Fix it, verify it
         locally with the `dod` skill (PR dependencies are untrusted
-        code), commit and push. A conflict resolved while pushing needs the
-        same verification: re-run the tests covering the conflicting files,
-        and never hand-write placeholder values in generated data. Check
-        `gh pr view --json mergeable` first: only a textual conflict needs a
-        resolution push. Push to Renovate branches as-is (force-push is
-        denied). If the fix touches files the token can't push (often
-        `.github/workflows/*`), comment instead.
+        code), commit and push. In a `dod.pushGate: ci` repo run the fast
+        configured pre-flight and targeted checks for the failing job; do not
+        run the full local matrix on every repair push. A conflict resolved
+        while pushing needs the same verification: re-run the tests covering
+        the conflicting files, and never hand-write placeholder values in
+        generated data. Check `gh pr view --json mergeable` first: only a
+        textual conflict needs a resolution push. Push to Renovate branches
+        as-is (force-push is denied). If the fix touches files the token
+        can't push (often `.github/workflows/*`), comment instead.
      3. **No determinable fix:** leave the PR open and red, and comment what
         was investigated, what fails and why it needs a human. **Never close
         it, never abandon it.**
@@ -88,9 +90,10 @@ Red is not the only way a PR stalls. Use the same scope, trust rules and
 comment check as the sweep. For each stuck PR:
 
 - **Conflict (`DIRTY`) or `BEHIND`:** `git rebase origin/<defaultBranch>`,
-  re-run the gates, and `git push --force-with-lease` (push
-  Renovate branches as-is). Regenerate generated code that conflicts; never
-  hand-edit it.
+  run the configured `dod` pre-flight (and the changed areas' tests when
+  `dod.pushGate` is `local` or the change touches CI/tooling), and
+  `git push --force-with-lease` (push Renovate branches as-is). Regenerate
+  generated code that conflicts; never hand-edit it.
 - **Checks pending for over 30 minutes with no progress:**
   `gh run rerun <run-id>`, once per head SHA.
 - **Green with auto-merge not armed:** `gh pr merge --auto --squash <n>`.

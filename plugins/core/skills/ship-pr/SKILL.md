@@ -14,7 +14,8 @@ were done.
 Invoke `dod` before the first push and before every later push, including a
 one-line fix to a red PR. A `PreToolUse` hook blocks `git push` and
 `gh pr create` until the current `HEAD` carries a `dod` stamp, so run it again
-after the rebase in step 1 replays upstream commits.
+after the rebase in step 1 replays upstream commits. In a `dod.pushGate: ci`
+repo this is the fast local pre-flight; hosted CI is the full gate.
 
 ## 1. Rebase on the latest default branch, then open the PR yourself
 
@@ -30,9 +31,10 @@ If the rebase reports conflicts, resolve them the normal way (fix the
 files, `git add`, `git rebase --continue`) — never `git rebase --abort` and
 skip this step. If the rebase actually replayed any upstream commits (check
 `git log --oneline origin/<default>..HEAD` before and after — a no-op
-rebase changes nothing there), re-run this repo's own lint/test/build
-checks before pushing, since the rebase can shift line numbers or interact
-with this task's own changes.
+rebase changes nothing there), re-run the configured `dod` check before
+pushing. With `dod.pushGate: ci` that is the targeted local pre-flight, not
+the full local matrix; run the full local `dod.commands` only for CI/tooling/
+infra changes, offline work, or reproducing a hosted failure.
 
 Then push and open the PR:
 
@@ -194,8 +196,10 @@ checks --watch` is a poll too — the win is that its loop, and this one, run
 somewhere you aren't spending turns.
 
 A red PR or a non-mergeable state is not "done" — diagnose the actual failure
-(don't just re-run blindly) and repeat from step 1. Once green + mergeable,
-report the PR URL. Auto-merge was already armed in step 2 for small
+from the failed job log (don't just re-run blindly), make the targeted fix,
+run the configured `dod` pre-flight, and push again. In a `dod.pushGate: ci`
+repo let hosted CI re-run the full matrix rather than running the full local
+`dod.commands` on every iteration. Once green + mergeable, report the PR URL. Auto-merge was already armed in step 2 for small
 self-contained changes; otherwise, stop here and wait for review.
 
 ## When `gh` isn't available (e.g. Claude Code on the web)
