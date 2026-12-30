@@ -122,6 +122,24 @@ p=$(plan)
 [ "$(jq -r '.fullLocalMatches | join(",")' <<<"$p")" = config/deploy.api.yml ] || fail_plan "deploy match missing"
 rm config/deploy.api.yml
 
+# Hosted-runtime-only paths stay delegated to CI even when they match fullLocalPaths.
+jq '.dod.fullLocalSkipPaths = [".github/workflows/**"]' .agents/repo.json > .agents/repo.json.tmp && mv .agents/repo.json.tmp .agents/repo.json
+mkdir -p .github/workflows
+echo y > .github/workflows/ci.yml
+p=$(plan)
+[ "$(jq -r .fullLocal <<<"$p")" = false ] || fail_plan "hosted-runtime workflow change must not be fullLocal"
+[ "$(jq -r '.fullLocalSkipMatches | join(",")' <<<"$p")" = .github/workflows/ci.yml ] || fail_plan "workflow skip match missing"
+[ "$(labels "$p")" = preflight ] || fail_plan "skipped workflow labels: $(labels "$p")"
+[ "$(delegated "$p")" = "sh full.sh" ] || fail_plan "skipped workflow delegated: $(delegated "$p")"
+# A non-skipped fullLocal path in the same diff still promotes full commands.
+mkdir -p .github/actions/a && echo y > .github/actions/a/action.yml
+p=$(plan)
+[ "$(jq -r .fullLocal <<<"$p")" = true ] || fail_plan "non-skip workflow path must be fullLocal"
+[ "$(jq -r '.fullLocalMatches | join(",")' <<<"$p")" = .github/actions/a/action.yml ] || fail_plan "non-skip match missing"
+[ "$(jq -r '.fullLocalSkipMatches | join(",")' <<<"$p")" = .github/workflows/ci.yml ] || fail_plan "skip match missing in mixed diff"
+rm -rf .github
+jq 'del(.dod.fullLocalSkipPaths)' .agents/repo.json > .agents/repo.json.tmp && mv .agents/repo.json.tmp .agents/repo.json
+
 # pushGate local always includes dod.commands.
 jq '.dod.pushGate = "local"' .agents/repo.json > .agents/repo.json.tmp && mv .agents/repo.json.tmp .agents/repo.json
 echo doc > README.md
@@ -184,6 +202,19 @@ grep -q '^full$' gates.log || { echo "FAIL: workflow change did not run full gat
 stamp=$(git rev-parse --git-path dod-pass)
 [ "$(jq -r .fullLocal "$stamp")" = true ] || { echo "FAIL: stamp fullLocal" >&2; exit 1; }
 [ "$(jq -r '.commands | map(.label) | join(",")' "$stamp")" = "preflight,dod.commands" ] || { echo "FAIL: stamp labels" >&2; exit 1; }
+expect 0 "git push origin HEAD"
+
+# fullLocalSkipPaths keeps workflow-only changes delegated: dod-mark runs only preflight.
+jq '.dod.fullLocalSkipPaths = [".github/workflows/**"]' .agents/repo.json > .agents/repo.json.tmp && mv .agents/repo.json.tmp .agents/repo.json
+git add .agents/repo.json && git commit -qm skip-workflows
+: > gates.log
+echo y >> .github/workflows/ci.yml
+git add .github/workflows/ci.yml && git commit -qm hosted-workflow
+sh "$here/skills/dod/scripts/dod-mark.sh" >/dev/null
+grep -q '^full$' gates.log && { echo "FAIL: skipped workflow ran full gate" >&2; exit 1; }
+stamp=$(git rev-parse --git-path dod-pass)
+[ "$(jq -r .fullLocal "$stamp")" = false ] || { echo "FAIL: skipped workflow fullLocal" >&2; exit 1; }
+[ "$(jq -r '.commands | map(.label) | join(",")' "$stamp")" = preflight ] || { echo "FAIL: skipped workflow stamp labels" >&2; exit 1; }
 expect 0 "git push origin HEAD"
 
 # A failing preflight refuses to stamp and removes any stale stamp.

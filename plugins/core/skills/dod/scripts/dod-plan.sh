@@ -55,6 +55,7 @@ trap 'rm -rf "$tmp"' EXIT
 printf '%s\n' "$changed" >"$tmp/changed"
 : >"$tmp/areas"
 : >"$tmp/full_matches"
+: >"$tmp/skip_matches"
 
 n=$(jq '.areas // [] | length' "$f")
 i=0
@@ -80,17 +81,24 @@ fullLocal=false
 cause=""
 if [ "$pushGate" = "ci" ]; then
   fullPaths=$(jq -r '.dod.fullLocalPaths[]?' "$f")
+  skipPaths=$(jq -r '.dod.fullLocalSkipPaths[]?' "$f")
   while IFS= read -r file; do
     [ -n "$file" ] || continue
     if matches_any "$file" "$fullPaths"; then
-      printf '%s\n' "$file" >>"$tmp/full_matches"
-      fullLocal=true
+      if matches_any "$file" "$skipPaths"; then
+        printf '%s\n' "$file" >>"$tmp/skip_matches"
+      else
+        printf '%s\n' "$file" >>"$tmp/full_matches"
+        fullLocal=true
+      fi
     fi
   done <<EOF
 $changed
 EOF
   if [ "$fullLocal" = true ]; then
     cause="changed file matches dod.fullLocalPaths"
+  elif [ -s "$tmp/skip_matches" ]; then
+    cause="changed files match dod.fullLocalSkipPaths: hosted runtime only, dod.commands delegated to CI"
   else
     cause="pushGate ci: dod.commands delegated to CI"
   fi
@@ -106,7 +114,8 @@ jq -n \
   --argjson fullLocal "$fullLocal" \
   --rawfile changed "$tmp/changed" \
   --rawfile areas "$tmp/areas" \
-  --rawfile matched "$tmp/full_matches" '
+  --rawfile matched "$tmp/full_matches" \
+  --rawfile skipped "$tmp/skip_matches" '
   def lines: split("\n") | map(select(length > 0));
   ($cfg[0]) as $c |
   ($areas | lines) as $an |
@@ -123,6 +132,7 @@ jq -n \
     fullLocal: $fullLocal,
     fullLocalReason: $cause,
     fullLocalMatches: ($matched | lines),
+    fullLocalSkipMatches: ($skipped | lines),
     changedFiles: ($changed | lines),
     areas: $an,
     localCommands: (

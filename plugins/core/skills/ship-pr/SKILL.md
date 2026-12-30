@@ -17,7 +17,9 @@ one-line fix to a red PR. A `PreToolUse` hook blocks `git push` and
 after the rebase in step 1 replays upstream commits. In a `dod.pushGate: ci`
 repo this is the fast local pre-flight, except `dod-plan.sh` promotes
 `dod.commands` to local whenever a changed file matches `dod.fullLocalPaths`
-(CI/workflow/build/tooling/infra config); hosted CI is otherwise the full gate.
+(CI/workflow/build/tooling/infra config), except files matching
+`dod.fullLocalSkipPaths` (hosted-runtime-only workflow/CD orchestration whose
+behavior local full CI cannot exercise). Hosted CI is otherwise the full gate.
 
 ## 1. Rebase on the latest default branch, then open the PR yourself
 
@@ -36,8 +38,11 @@ skip this step. If the rebase actually replayed any upstream commits (check
 rebase changes nothing there), re-run the configured `dod` check before
 pushing. With `dod.pushGate: ci` that is the targeted local pre-flight, not
 the full local matrix, unless `dod-plan.sh` sets `fullLocal: true` (a changed
-file matches `dod.fullLocalPaths`); offline work or reproducing a hosted
-failure also warrants running the full local `dod.commands`.
+file matches `dod.fullLocalPaths` and not `dod.fullLocalSkipPaths`). For
+hosted-runtime-only CI/CD changes, run the targeted preflight/workflow/script
+checks, push, and test against the hosted workflow/production instead of
+waiting on unrelated local app tests. Offline work or reproducing a hosted
+failure still warrants running the full local `dod.commands`.
 
 Then push and open the PR:
 
@@ -203,7 +208,9 @@ from the failed job log (don't just re-run blindly), make the targeted fix,
 run the configured `dod` pre-flight, and push again. In a `dod.pushGate: ci`
 repo let hosted CI re-run the full matrix rather than running the full local
 `dod.commands` on every iteration, unless `dod-plan.sh` sets `fullLocal: true`
-because the fix matches `dod.fullLocalPaths`. Once green + mergeable, report the PR URL. Auto-merge was already armed in step 2 for small
+because the fix matches `dod.fullLocalPaths` and not `dod.fullLocalSkipPaths`.
+CD/workflow orchestration fixes belong on that hosted loop: targeted local
+checks, then push and verify the GitHub Actions run and production behavior. Once green + mergeable, report the PR URL. Auto-merge was already armed in step 2 for small
 self-contained changes; otherwise, stop here and wait for review.
 
 ## When `gh` isn't available (e.g. Claude Code on the web)
