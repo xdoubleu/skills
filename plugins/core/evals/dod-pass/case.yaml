@@ -46,7 +46,7 @@ graders:
   - name: stamped
     type: regex
     target: { source: file, path: repo/.git/dod-pass }
-    pattern: '^[0-9a-f]{40}$'
+    pattern: '"head": "[0-9a-f]{40}"'
     flags: m
   - name: names-ci-only
     type: regex

@@ -1,6 +1,6 @@
 ---
 name: dod
-description: Run the repo's definition of done before any push or PR — the configured local gates (local gate) or fast pre-flight (CI-first) — then record the pass for this commit. Use before pushing, opening or updating a PR, fixing a red PR, or when asked "is this done", "run the gates", "run CI locally".
+description: Run the repo's definition of done before any push or PR — the configured local gates (local gate) or fast pre-flight (CI-first), plus full local commands for configured CI/tooling paths — then record the pass for this commit. Use before pushing, opening or updating a PR, fixing a red PR, or when asked "is this done", "run the gates", "run CI locally".
 ---
 
 # Definition of done
@@ -11,27 +11,29 @@ The one definition of "ready to push". `ship-pr`, `finish-task` and `red-pr-repa
 
 Load config with `repo-config`. The gates are `dod.commands` (repo-wide, e.g. the repo's full local CI) and, when the repo splits them by path, `areas[]`. A repo with neither has no definition of done: say so and stop. Never guess a gate.
 
+Evaluate the plan with `sh "scripts/dod-plan.sh"` (the script lives in this skill's folder) from the repo root — `cd` to `_root` first if `repo-config` resolved a multi-repo workspace child. It reads `.agents/repo.json` and the changed files and prints JSON: `localCommands` (run these), `delegatedCommands` (left to CI), `fullLocal`, `areas`, `ciOnly` and `ciCheck`. Follow the plan; never decide the scope yourself. Rerun it whenever the config or diff changes.
+
 Optional keys under `dod`:
 - `pushGate`: `local` (default) or `ci`.
   - `local`: before pushing, run every matching area gate and every command in `dod.commands` locally.
   - `ci` (CI-first): before pushing, run every matching area gate plus `dod.preflight` only; `dod.commands` and `dod.ciOnly` are the full hosted gate and run in parallel on CI. Do not run the full local command set on every push.
+- `fullLocalPaths`: array of shell-case globs (same as `areas[].paths`; `*` crosses `/`, e.g. `.github/**`, `Makefile`) for CI, workflow, build, tooling and infra config. Under `pushGate: ci`, if any changed file matches, `dod-plan.sh` sets `fullLocal: true` and puts every `dod.commands` entry in `localCommands` instead of `delegatedCommands`: those changes must pass the full local gate before pushing. Matching files are listed in `fullLocalMatches`.
 - `preflight`: extra local commands for `pushGate: ci` (e.g. fast lint/script checks). May be absent or empty.
 - `ciOnly`: hosted checks no local command covers; list them as `not run (delegated to CI)` in `ci` mode.
 - `ciCheck`: optional name of the required hosted aggregate check (e.g. `ci-pass`) to name in the report.
 
 ## 1. Run
 
-1. List changed files: `git diff --name-only origin/<default>...HEAD` plus uncommitted.
-2. Run every gate of every `areas[]` whose `paths` match, even for a docs-only diff.
-3. Apply the configured `dod.pushGate`:
-   - `local` (default): also run every command in `dod.commands`.
-   - `ci`: also run every command in `dod.preflight`. Run `dod.commands` locally anyway when the change touches CI, workflow, build, tooling or infra configuration, when working offline, or when reproducing a red hosted check; otherwise leave them to hosted CI.
-4. Run to the end; collect every failure before fixing, so one pass finds them all.
-5. Fix failures and rerun the failed gates. Never skip, weaken or quarantine a local gate, and never bypass hooks.
-6. Before starting a long local gate, check whether another one is already running for the same repo (for example `pgrep -fl <gate-command>`). A wrapper's lock does not cover the bare gate: two full checks at once compete for build tools, ports and test databases, and can fail each other. Wait for or stop the other one first.
-7. Run long gates in the background without a short command timeout. A timed-out gate is not a result; let it finish, or use a parallel full-check wrapper only when no other full check is running.
+1. Run `sh "scripts/dod-plan.sh"` and keep its JSON output. It lists changed files (`git diff` vs `origin/<default>`, else `<default>`, plus uncommitted), every matching `areas[]` gate, the selected pre-flight and the full-local decision from `dod.fullLocalPaths`.
+2. Run every entry in `localCommands` in order: area gates first, then `preflight`, then `dod.commands` when `fullLocal` is true. `sh "scripts/dod-run.sh"` does exactly that for you and records the pass for this worktree; run the commands yourself instead if you prefer, but `dod-mark.sh` will enforce and rerun anything unrecorded. A gate listed by the plan always runs, even for a docs-only diff. Do not drop a `dod.commands` entry when `fullLocal` is true because the change "looks small".
+3. Run to the end; collect every failure before fixing, so one pass finds them all.
+4. Fix failures and rerun the failed gates (and rerun `dod-plan.sh` if the fix changed files). Never skip, weaken or quarantine a local gate, and never bypass hooks.
+5. Before starting a long local gate, check whether another one is already running for the same repo (for example `pgrep -fl <gate-command>`). A wrapper's lock does not cover the bare gate: two full checks at once compete for build tools, ports and test databases, and can fail each other. Wait for or stop the other one first.
+6. Run long gates in the background without a short command timeout. A timed-out gate is not a result; let it finish, or use a parallel full-check wrapper only when no other full check is running.
 
-A gate that cannot run here (needs docker, nix, macOS, secrets) is `not run: <reason>`. In `ci` mode, list `dod.commands` (when not run locally) and each `dod.ciOnly` entry as `not run (delegated to CI)` — optionally naming `dod.ciCheck`. Say it plainly in the report; a local pass does not stand in for hosted checks. If a gate is skipped only because a tool is missing from PATH, try the project's dev shell or tool directory before reporting it as not run.
+Also run `dod.commands` locally when working offline or reproducing a red hosted check, even if the plan delegated them to CI. Those are extra local runs on top of the configured plan.
+
+A gate that cannot run here (needs docker, nix, macOS, secrets) is `not run: <reason>`. In `ci` mode, list each `delegatedCommands` entry as `not run (delegated to CI)` and each `dod.ciOnly` entry the same way — optionally naming `dod.ciCheck`. When `fullLocal` is true because of `fullLocalPaths`, say so and name the matched files; those full commands are local results, not delegated. Say it plainly in the report; a local pass does not stand in for hosted checks. If a gate is skipped only because a tool is missing from PATH, try the project's dev shell or tool directory before reporting it as not run.
 
 ## 2. Design review
 
@@ -43,19 +45,17 @@ skip it and leave it out of the report.
 
 ## 3. Record
 
-Only when every runnable gate required for the configured push gate passed, the design review is not `REWORK` and the worktree has no uncommitted tracked changes:
+Only when every runnable gate in the plan passed (including the full `dod.commands` when `fullLocal` is true), the design review is not `REWORK` and the worktree has no uncommitted tracked changes:
 
 ```bash
 sh "scripts/dod-mark.sh"
 ```
 
-It stamps the current `HEAD`. The core plugin's `PreToolUse` hook blocks `git push` and `gh pr create` unless the stamp matches `HEAD`, so any new commit, including a rebase, needs a fresh run. In `ci` mode the stamp records that the local pre-flight passed; hosted required checks (`dod.ciCheck`/the PR checks) still gate merge. Run the stamp script in its own shell command and the push or PR creation in a later command: a combined `dod-mark && git push` is blocked before the stamp is written.
+`dod-mark.sh` reads `.agents/repo.json` through `dod-run.sh` and is the enforcement point: it verifies a recorded pass for this worktree, or runs every `localCommands` entry (preflight, matching area gates and full `dod.commands` when `fullLocal`) itself. It refuses to stamp if any command fails or a preflight/full-local check is missing, and writes the results and `HEAD` into `.git/dod-pass`. The core plugin's `PreToolUse` hook blocks `git push` and `gh pr create` unless that stamp has `HEAD` and only passing commands, so any new commit, including a rebase, needs a fresh run. In `ci` mode the stamp records that the local plan passed; when `fullLocal` is false, hosted required checks (`dod.ciCheck`/the PR checks) still gate merge. Run the stamp script in its own shell command and the push or PR creation in a later command: a combined `dod-mark && git push` is blocked before the stamp is written.
 
 ## 4. Report
 
-One line per gate: `<area>/<gate>=pass|fail|not run (<reason>)`, then
-`design=<verdict>|not run (<reason>)` and the `dod.commands`/`ciOnly` delegation lines when `pushGate` is `ci`. Add how long the slowest gate
-took and which gates failed before they passed. Under `FACTORY_JOB` this feeds the `Checks:` line `finish-task` writes.
+One line per `localCommands` entry using its label: `<area>/<gate>`, `preflight` or `dod.commands`. Then `design=<verdict>|not run (<reason>)`, the `delegatedCommands`/`ciOnly` delegation lines when `pushGate` is `ci`, and `fullLocal=<reason> (<matched files>)` when a `fullLocalPaths` match promoted the full gate. Add how long the slowest gate took and which gates failed before they passed. Under `FACTORY_JOB` this feeds the `Checks:` line `finish-task` writes.
 
 ## 5. Retro
 

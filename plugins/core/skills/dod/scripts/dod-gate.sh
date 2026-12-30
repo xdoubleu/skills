@@ -1,5 +1,5 @@
 #!/bin/sh
-# PreToolUse hook: block `git push` / `gh pr create` unless HEAD carries a dod stamp.
+# PreToolUse hook: block `git push` / `gh pr create` unless HEAD carries a valid dod stamp.
 # Active only in repos with .agents/repo.json; never in factory jobs.
 input=$(cat)
 [ -z "${FACTORY_JOB:-}" ] || exit 0
@@ -16,8 +16,12 @@ case "$dir" in "~") dir=$HOME ;; "~/"*) dir="$HOME/${dir#"~/"}" ;; esac
 root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 [ -f "$root/.agents/repo.json" ] || exit 0
 stamp=$(git rev-parse --git-path dod-pass)
-if [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$(git rev-parse HEAD)" ]; then
+head=$(git rev-parse HEAD)
+if [ -f "$stamp" ] &&
+  jq -e --arg head "$head" \
+    '.ok == true and .head == $head and
+     ([.commands[]? | select(.status != "pass")] | length == 0)' "$stamp" >/dev/null 2>&1; then
   exit 0
 fi
-echo "Blocked: HEAD has not passed the definition of done. Run the dod skill (the repo's configured gates/pre-flight), then retry." >&2
+echo "Blocked: HEAD has not passed the definition of done. Run the dod skill (or its dod-mark.sh), then retry." >&2
 exit 2
