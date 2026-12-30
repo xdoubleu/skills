@@ -66,8 +66,11 @@ It also ships the git steps the skills wrap (`task-worktree`, `ship-pr`) and
     }
   ],
   "dod": {
+    "pushGate": "ci",
+    "preflight": ["make lint/docs", "git diff --check"],
     "commands": ["make ci"],
-    "ciOnly": ["Kobo Gateway (macOS)", "Nix Flake"]
+    "ciOnly": ["Kobo Gateway (macOS)", "Nix Flake"],
+    "ciCheck": "ci-pass"
   },
   "factory": { "finishCommand": "make factory/finish" }
 }
@@ -83,8 +86,11 @@ It also ships the git steps the skills wrap (`task-worktree`, `ship-pr`) and
 | `priorityRule` | yes | One line telling `refine-*` how to choose p0/p1/p2. |
 | `areas[]` | no | Gates split by path: `name`, `paths` (globs), `gates`. A repo whose one command picks its own checks lists only `dod.commands`. |
 | `areas[].gates` | in an area | Command per gate: `lint`, `test`, `coverage`, `build`, `docs`. Omit a gate the area lacks; a listed gate always runs. |
-| `dod.commands` | without `areas` | Repo-wide commands `dod` runs after any area gates (e.g. the repo's full local CI). |
-| `dod.ciOnly` | no | CI checks no local command covers; `dod` lists them as `not run` so a local pass is not mistaken for full coverage. |
+| `dod.pushGate` | no | `local` (default): before pushing, `dod` runs matching area gates and `dod.commands`. `ci`: before pushing, `dod` runs matching area gates and `dod.preflight` only; hosted CI runs the full gate. |
+| `dod.preflight` | no | Extra local commands run before pushing when `dod.pushGate` is `ci` (e.g. fast lint/script checks); may be empty. |
+| `dod.commands` | without `areas`, or as full gate | Repo-wide commands `dod` runs after any area gates in `local` mode, or the full hosted gate in `ci` mode (e.g. `make ci`). |
+| `dod.ciOnly` | no | CI checks no local command covers; `dod` lists them as `not run` (or `delegated to CI`) so a local pass is not mistaken for full coverage. |
+| `dod.ciCheck` | no | Name of the required hosted aggregate check (e.g. `ci-pass`) named in `dod`'s CI-first report. |
 | `autoMerge` | no | `never`: agents never arm auto-merge or merge; every PR waits for the owner's review. Absent: `ship-pr`'s size rule decides. |
 | `prWaitCommand` | no | Overrides the bundled `skills/finish-task/scripts/pr_wait.sh <pr> [merged\|mergeable]`, which waits for the PR's checks, then its merge. |
 | `worktreeRoot` | no | Where `task-worktree` puts this repo's worktrees; `~` and `{repo}` expand, relative paths are from the repo root. Default `<parent of the main checkout>/_worktrees/<repo>` (e.g. `~/github/_worktrees/tools`). |
@@ -97,7 +103,7 @@ missing file, invalid JSON or a missing required key stops the skill with
 
 ## Enforcement
 
-`hooks/hooks.json` adds a `PreToolUse` hook on Bash. In a repo with `.agents/repo.json` it blocks `git push` and `gh pr create` unless `HEAD` carries the stamp `dod` writes to `.git/dod-pass`; any new commit invalidates it. It is off under `FACTORY_JOB`.
+`hooks/hooks.json` adds a `PreToolUse` hook on Bash. In a repo with `.agents/repo.json` it blocks `git push` and `gh pr create` unless `HEAD` carries the stamp `dod` writes to `.git/dod-pass`; any new commit invalidates it. It is off under `FACTORY_JOB`. The stamp proves whatever `dod.pushGate` defines: the full local gate in `local` repos, or the configured local pre-flight in `ci` repos (where hosted required checks still gate merge).
 
 ## Factory jobs
 

@@ -19,5 +19,5 @@ stamp=$(git rev-parse --git-path dod-pass)
 if [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$(git rev-parse HEAD)" ]; then
   exit 0
 fi
-echo "Blocked: HEAD has not passed the definition of done. Run the dod skill (every gate for the changed areas), then retry." >&2
+echo "Blocked: HEAD has not passed the definition of done. Run the dod skill (the repo's configured gates/pre-flight), then retry." >&2
 exit 2

@@ -13,7 +13,7 @@ Load config with `core:repo-config`, required keys: `board.moveTask` and `board.
 
 ## 1. Gates
 
-Invoke `dod`: it runs every matching area's gates (`lint`, `test`, `coverage`, `build`, `docs`) and the repo's `dod.commands`, and reports gates that cannot run as `not run`, with the reason. Under `FACTORY_JOB` run `factory.finishCommand` instead when set. Never skip a gate or call it not-needed.
+Invoke `dod`: it runs the configured definition of done for this repo. With `dod.pushGate: local` that is every matching area's gates (`lint`, `test`, `coverage`, `build`, `docs`) plus `dod.commands`; with `dod.pushGate: ci` it is the local pre-flight (matching area gates and `dod.preflight`), leaving `dod.commands` and `dod.ciOnly` to hosted CI. Report gates that cannot run as `not run`, with the reason. Under `FACTORY_JOB` run `factory.finishCommand` instead when set. Never skip a local gate or call it not-needed.
 
 ## 2. Factory job (`FACTORY_JOB` set)
 
