@@ -1,6 +1,6 @@
 ---
 name: ship-pr
-description: Rebase a finished branch on the latest default branch, push, open the GitHub PR, decide on auto-merge, and watch CI to green. Use when a task's code changes are complete and ready to ship, or when asked to "open a PR", "ship this", "finish up".
+description: Rebase a finished branch on the latest default branch, push, open the GitHub PR, respect the repo's auto-merge policy, and watch CI to green. Use when a task's code changes are complete and ready to ship, or when asked to "open a PR", "ship this", "finish up".
 ---
 
 # Ship PR
@@ -88,21 +88,21 @@ branch base and a "stacked on #N" note: make it a real GitHub stack with the
 If the extension or the repository feature is unavailable, say so and fall back
 to branch bases.
 
-## 2. Decide on auto-merge
+## 2. Respect the repo's auto-merge policy
 
-If `.agents/repo.json` sets `"autoMerge": "never"`,
-never arm auto-merge and never merge: open a non-draft PR, wait for `mergeable`
-in step 3, and hand it to the owner for review.
+Read `autoMerge` from `.agents/repo.json` when the file exists. **By default
+(absent or `"never"`) nothing auto-merges:** never arm auto-merge and never
+merge — open a non-draft PR, wait for `mergeable` in step 3, and hand it to the
+owner for review. Do not override a dependency bot's own auto-merge setting
+(such as Renovate's); leave it as the repo configured it.
 
-Otherwise, whether a change is safe to auto-merge is repo-specific — the calling
-context (a project's own finish-task-style skill or CLAUDE.md) should supply
-the actual criteria (size thresholds, which file patterns count as
-"tooling/architectural", etc.). As a generic default absent any other rule:
+Only when the repo explicitly sets `"autoMerge": "allow"` may the repo's own
+criteria (size thresholds, tooling/architectural file patterns, etc.) decide.
+Absent such criteria, the generic default is:
 
 - **Small, self-contained changes with no architectural/tooling footprint**:
   enable auto-merge right away, in the same breath as creating the PR —
-  `gh pr merge --auto --squash` only merges once checks pass, so there's no
-  reason to wait for green first:
+  `gh pr merge --auto --squash` only merges once checks pass:
   ```bash
   gh pr create --fill --base <default> && gh pr merge --auto --squash
   ```
@@ -210,8 +210,7 @@ repo let hosted CI re-run the full matrix rather than running the full local
 `dod.commands` on every iteration, unless `dod-plan.sh` sets `fullLocal: true`
 because the fix matches `dod.fullLocalPaths` and not `dod.fullLocalSkipPaths`.
 CD/workflow orchestration fixes belong on that hosted loop: targeted local
-checks, then push and verify the GitHub Actions run and production behavior. Once green + mergeable, report the PR URL. Auto-merge was already armed in step 2 for small
-self-contained changes; otherwise, stop here and wait for review.
+checks, then push and verify the GitHub Actions run and production behavior. Once green + mergeable, report the PR URL. If step 2 armed auto-merge, report that it will merge on green; otherwise, stop here and wait for review.
 
 ## When `gh` isn't available (e.g. Claude Code on the web)
 
@@ -231,15 +230,17 @@ conceptually; only the mechanics change:
   available tools for "pull request"). Pass the same fields `--fill` would have inferred: title, body
   (including the closing keyword for the tracking issue — `Fixes #123`),
   base branch, head branch, and explicitly a non-draft flag.
-- **Auto-merge (step 2)** — look for an auto-merge-eligible parameter on the
+- **Auto-merge (step 2)** — with the default (absent or `"never"`) there is
+  nothing to arm; leave the PR open and non-draft for review. Only when the
+  repo explicitly allows it, look for an auto-merge-eligible parameter on the
   same PR write/merge tool. If the mounted server's tool set has no way to
   arm auto-merge distinct from an immediate merge (this has genuinely
   varied across server versions), do not fake it by merging early or by
   silently leaving auto-merge unset — leave the PR open and non-draft, and
   say explicitly in your report that auto-merge could not be armed and
   needs a `gh pr merge --auto` from a session that has `gh`. Never relax the
-  auto-merge *decision* itself (the size/footprint rule from step 2) because
-  the mechanics changed — the decision is unaffected by which path enacts it.
+  auto-merge *decision* itself (step 2) because the mechanics changed — the
+  decision is unaffected by which path enacts it.
 - **Watching CI (step 3)** — replace `gh pr checks --watch` and `gh pr view`
   with the equivalent PR-status/checks-read tool (again, discover the actual
   name rather than assuming one). There's no MCP subscribe/watch primitive
@@ -248,7 +249,7 @@ conceptually; only the mechanics change:
 
 Whichever path is used, the result must be identical: same PR body (closing
 keyword and all), non-draft either way, same auto-merge decision made per
-step 2's rule.
+step 2.
 
 ## Notes
 

@@ -43,10 +43,11 @@ the trace (`--keep-temp`) before trusting a surprising score, good or bad.
 
 ## Review
 
-PRs auto-merge on a green `ci-pass`, so nobody reads a skill change unless the PR asks.
-Rule: a change to a `SKILL.md` body or a hook script is `Verify: review` (the owner
-reads the PR); only typo and docs-only changes may auto-merge. Because consumers pin
-(below), a bad merge reaches no one until a pin is bumped, which is the second review.
+Review by default: nothing auto-merges (`.agents/repo.json` `autoMerge` is absent or
+`never`), and skills never arm auto-merge unless a repo explicitly allows it. The owner
+reads PRs; a change to a `SKILL.md` body or a hook script is `Verify: review`. Because
+consumers pin (below), a bad merge reaches no one until a pin is bumped, which is the
+second review.
 
 ## Versioning
 

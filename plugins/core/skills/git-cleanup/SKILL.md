@@ -13,8 +13,7 @@ active use (the current branch, the default branch, or a `locked` worktree).
 This plugin already runs the same cleanup automatically at the start of
 every session (see `hooks/hooks.json`), so most of the time nothing needs
 to be done by hand. Use this skill when an on-demand run is wanted sooner
-than the next session start — e.g. right after watching a PR's auto-merge
-land.
+than the next session start — e.g. right after watching a PR merge.
 
 Run the script bundled with this plugin:
 

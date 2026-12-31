@@ -66,7 +66,7 @@ language file).
 Choice: a setting that decides behaviour is read in exactly one small, dependency-free
 place that returns a decision value (`reviewpolicy.For(requireReview, owner)`). Callers
 pass the decision on; they never branch on the raw flag or rebuild vendor fields. Mapping
-it between layers (proto ↔ model ↔ storage) is fine. A shared predicate with different
+it between layers (wire ↔ domain ↔ storage) is fine. A shared predicate with different
 reactions per caller (e.g. `PushUnavailable(err)`) is one mechanism.
 Judge: search for the setting and the values derived from it; classify each site as OUTCOME (branches on it, returns it as a decision,
 derives a value), MAPPING, STORAGE/TRANSPORT or TEST. More than one OUTCOME site in any

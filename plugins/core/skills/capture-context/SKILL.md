@@ -7,10 +7,10 @@ Context left only in the chat is lost when the session compacts or ends. Write i
 
 1. Spot it. A decision ("do X first"), a correction ("no, because..."), a constraint, a changed plan, or a preference about how to work. A plain question or a status request is not.
 2. Pick the place, closest first:
-   - **A decision**: one line in the decision log, `date · decision · who/why`. The log's path is `decisionLog` in `.agents/repo.json` (`~` expands); with no key, use the plan or doc the session is already working from.
+   - **A decision**: one line in the decision log, `date · decision · who/why`. The log's path is the optional `decisionLog` key in `.agents/repo.json` (`~` expands). If the key is absent, use the plan or doc the session is already working from and say so; never invent a path or assume the repo has a log.
    - **A change of intent or plan**: the plan the user is working from (a plan file, a plan section, a spec on the board card).
    - **A rule for how to work, in any repo**: a skill or a `docs/` change in the skills marketplace, as its own PR.
-   - **An idea that is not part of the work**: the user's ideas inbox. Never straight onto a board as ready work.
+   - **An idea that is not part of the work**: the user's ideas inbox. Never straight onto a board as ready work; agents never move cards to Ready anyway (only the owner does).
    - **Repo docs and `AGENTS.md` state intent**: change them only in a docs-only PR, never in the same PR as code.
 3. Prefer versioned, shared places over local-only ones. Don't use agent memory or a user-level `CLAUDE.md` unless the user asks.
 4. Keep it to the user's words: one line per fact. Don't add your own conclusions as if they were decisions.

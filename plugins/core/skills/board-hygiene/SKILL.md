@@ -1,6 +1,6 @@
 ---
 name: board-hygiene
-description: Daily pass over the factory board — move merged Backlog cards to Testing, retire superseded or duplicate cards to Done, comment on finished parent/spec cards, and report stale waits, failed routines and unmet dependencies. Use when asked to "tidy the board", "run board hygiene", or "clean up the board"; also the daily factory routine's prompt. Reads .agents/repo.json.
+description: Manual pass over the factory board — move merged Backlog cards to Testing, retire superseded or duplicate cards to Done, comment on finished parent/spec cards, and report stale waits, failed routines and unmet dependencies. Use when asked to "tidy the board", "run board hygiene", or "clean up the board". Reads .agents/repo.json.
 ---
 
 # board-hygiene
@@ -11,9 +11,9 @@ Load config with `core:repo-config`, required keys: `repoId`, `board.listTasks`,
 
 Then read the repo's `AGENTS.md`, the `AGENTS.md` of each module in scope, and what they link for this work: the repo's docs, which hold its own tools, paths, thresholds and exceptions. They win on repo facts, this skill on procedure.
 
-The board's own reconciler covers In progress, Needs you, In review and
-Testing. This pass covers the columns it leaves alone: Backlog, Waiting and
-Ready.
+Manual only: the scheduled board-hygiene routine was dropped. The board's own
+reconciler covers In progress, Needs you, In review and Testing. This pass
+covers the columns it leaves alone: Backlog, Waiting and Ready.
 
 **Mutation boundary:** the board tools only. The only writes allowed are a
 move into Testing or Done and a comment. Never move a card to Ready, delete
@@ -39,7 +39,7 @@ explicit marker: "superseded by", "duplicate of", "dupe of", "do not pick up",
 "do not pick this up", "obsolete" or "won't do". Only an explicit marker
 counts; never infer one from the title. For each marked card:
 
-1. Comment what replaced it ("Superseded by T-n."). If the marker names no
+1. Comment what replaced it ("Superseded by <task id>."). If the marker names no
    replacement, quote the marker instead.
 2. Move it to `done`.
 
@@ -48,8 +48,10 @@ If the marker is ambiguous, only comment, and leave the card where it is.
 ## 3. Finished parent/spec cards → comment only
 
 A parent is a card that another card's body names with a
-`Part of <title> (T-n).` line. Find children by reading the bodies of Backlog
-and Ready cards. A spec card has an `epic:<slug>` label and no children yet.
+`Part of <title> (<task id>).` line, where the id is in whatever format the
+board uses (a plain number, `T-123`, a UUID or a slug). Find children by
+reading the bodies of Backlog and Ready cards. A spec card has an `epic:<slug>`
+label and no children yet.
 
 When every child is in Done or Testing, comment on the parent: "All slices
 merged or done; this card is complete." **Leave the parent in Backlog**: the
@@ -66,9 +68,10 @@ note any left unscanned.
   one. A common cause is a routine name the runner doesn't know. Another
   routine's failure is a finding, never a `Blocked:` line: only a gap in this
   routine's own run, such as a missing board tool, warrants one.
-- **Unmet dependencies:** for each Ready card with a `Depends on: T-n` line,
-  `board.getTask` each dependency. If any is not in Done or Testing, comment
-  on the card naming it, and leave the card in Ready.
+- **Unmet dependencies:** for each Ready card with a
+  `Depends on: <task id>` line (any id format the board uses), `board.getTask`
+  each dependency. If any is not in Done or Testing, comment on the card
+  naming it, and leave the card in Ready.
 
 ## 5. Finish
 
