@@ -1,9 +1,15 @@
 # Ops routines
 
-The ops routine skills of the `core` plugin, for for a repo whose tasks live on the factory board. They run
-interactively, or unattended as the factory's scheduled routines. No skill names
-a repo, app, path or tool: it all comes from `.agents/repo.json` (the
-file the task-lifecycle skills read; these skills add the `ops` block and
+The ops routine skills of the `core` plugin, for a repo whose tasks live on the
+factory board. Invoke them manually: the factory is paused, so they are not
+currently scheduled. `prod-pentest`, `red-pr-repair`, `factory-retro` and
+`posthog-ux-discovery` are deferred as scheduled routines until the factory
+returns; `board-hygiene`'s scheduled routine was dropped and the skill stays
+for manual board tidying. The `FACTORY_JOB` mode in these skills applies when
+the factory runs.
+
+No skill names a repo, app, path or tool: it all comes from `.agents/repo.json`
+(the file the task-lifecycle skills read; these skills add the `ops` block and
 `board.listRoutines`) and from the repo's own `AGENTS.md` files and docs.
 
 | Skill | Needs | Does |
@@ -12,17 +18,17 @@ file the task-lifecycle skills read; these skills add the `ops` block and
 | `postmortem` | board keys | One incident: root cause plus the detection gap, filed first. |
 | `monitoring-sweep` | `ops.tools.alerts` | Sweep every signal, cluster, dispatch a subagent per workstream. |
 | `dependabot-triage` | none | Fix, dismiss or track every security alert. |
-| `red-pr-repair` | `ops.redPr.agentBranchPrefix` | Drive red and stuck PRs to green; red default branch first. |
+| `red-pr-repair` | `ops.redPr.agentBranchPrefix` | Drive red and stuck PRs to green and mergeable; red default branch first. |
 | `mobile-review` | `ops.web.dir`, `ops.web.viewport` | Measure and read changed web code at phone size. |
 | `posthog-ux-discovery` | `ops.tools.analytics` | Mine PostHog for friction, file evidence-backed tasks. |
 | `factory-retro` | `ops.tools.jobStats` | Cluster job retros and timings, file the gaps. |
 | `board-hygiene` | `board.listRoutines` | Reconcile Backlog, Waiting and Ready. |
-| `prod-pentest` | `ops.analyticsQueries[]` | `posthog-ux-discovery`, optional | `{name, file}`: a repo HogQL file (path from the repo root) over the repo's own events, run beside the bundled templates. |
-| `ops.pentest.target` | Non-destructive production security checks, one task per finding. |
+| `prod-pentest` | `ops.pentest.target` | Non-destructive production security checks, one task per finding. |
 
 All of them also need `repoId` and the `board.*` tools they call (see the
-`core` README), load them through `core:repo-config`, and file
-through `refine-task`. A skill whose keys or tools are missing stops.
+`core` README), load them through `core:repo-config`, and file tasks through
+`refine-task` in **Backlog** — only the owner moves cards to Ready. A skill
+whose keys or tools are missing stops.
 OpenCode: `npx skills add xdoubleu/skills -a opencode --skill <name> …`.
 
 ## Config
@@ -67,8 +73,10 @@ The skills say what to do; the repo says where things are: its config keys
 above, and its `AGENTS.md` files and the docs they link. No skill-specific
 files live in the repo.
 
-## Factory jobs
+## Factory jobs (when the factory runs)
 
 In a factory job (`FACTORY_JOB`), GitHub is read through the wardcase
 credential route, `curl -fsS --noproxy '*' "$WARDCASE_PROXY/cred-gh/<path>"`,
-GET only. The routines file tasks there, and never push or open PRs.
+GET only. The routines file tasks there, and never push or open PRs. The
+legacy factory and runner are paused/removed, so this mode is not active
+today.
