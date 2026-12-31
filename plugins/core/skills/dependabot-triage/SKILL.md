@@ -42,9 +42,9 @@ writes, file a task for the owner instead. Valid reasons per type:
      every override into one PR. Before opening another, check the board
      for an open override task on that manifest and add to it instead.
    - **No upstream fix:** don't work around it. Collect these alerts into
-     one task through `refine-task` (`status: ready`, label
-     `routine-found`) listing each alert's URL, package and reason, and leave
-     the alerts open. Dismiss one as `tolerable_risk` only after a human has
+     one task through `refine-task` (Backlog, label `routine-found`; never
+     Ready) listing each alert's URL, package and reason, and leave the alerts
+     open. Dismiss one as `tolerable_risk` only after a human has
      accepted the risk in that task.
    - **A breaking major bump that is the only fix:** flag it for a human
      decision.
@@ -59,7 +59,7 @@ writes, file a task for the owner instead. Valid reasons per type:
      alert it resolved as `false_positive`.
    - Anything that looks real: don't dismiss it and don't treat it as safe.
      Rotation needs a human with provider access, so file a task titled as a
-     live credential exposure, with the alert URL in its body
-     (`status: ready`, label `routine-found`), and move on.
+     live credential exposure, with the alert URL in its body (Backlog,
+     label `routine-found`; never Ready), and move on.
 5. **Report** a table: alert → fixed in PR #N, dismissed (number and reason),
    tracked in task <id> awaiting a human, or open pending a PR merge.

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Waits for a PR's CI checks, then for its terminal state, as plain commands a
 # worktree-isolated session runs without a "too complex to verify" refusal.
-# Usage: pr_wait.sh <pr> [merged|mergeable]   (default merged: auto-merge armed)
+# Usage: pr_wait.sh <pr> [merged|mergeable]   (default mergeable: no auto-merge)
 # Exit: 0 merged/mergeable, 1 a check failed, 2 closed unmerged or conflicting.
 set -uo pipefail
 
 pr=${1:?usage: pr_wait.sh <pr> [merged|mergeable]}
-mode=${2:-merged}
+mode=${2:-mergeable}
 interval=${PR_WAIT_INTERVAL:-20}
 
 while :; do

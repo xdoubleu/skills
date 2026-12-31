@@ -67,7 +67,7 @@ drift from what was actually tested.
   before the first edit — this skill only covers the worktree/branch
   mechanics, not issue tracking.
 - Once the work is done, hand off to `ship-pr` for the rebase/push/PR/
-  auto-merge/CI-watch flow.
+  auto-merge-policy/CI-watch flow.
 - This skill never needs `gh` — branch creation and the local worktree are
   both plain `git`. `gh`'s absence (e.g. Claude Code on the web) only
   starts to matter once `ship-pr` needs to reach the GitHub

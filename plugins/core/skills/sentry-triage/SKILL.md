@@ -26,8 +26,9 @@ resolves through the fix's deploy, never through triage.
 3. **Investigate before writing.** Trace the culprit and stack to the real
    code path and name the root cause as `file:line`. Don't paraphrase the
    title.
-4. **File it through `refine-task`** (unattended: no grilling) with
-   `status: ready` and the `routine-found` label. The body holds the
+4. **File it through `refine-task`** (unattended: no grilling) in **Backlog**
+   with the `routine-found` label. Never set Ready — only the owner moves
+   cards to Ready. The body holds the
    permalink, the root cause, the proposed fix and `Error: <SHORT-ID>`. If the repo's
    docs name a keyword that resolves an issue on deploy (Sentry:
    `Fixes <SHORT-ID>`), say that the fixing PR must carry it. Priority comes

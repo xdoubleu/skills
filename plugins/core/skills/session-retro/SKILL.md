@@ -161,9 +161,9 @@ codebase, not other sessions) for these patterns:
    - Make the change.
    - Use this repo's own shipping skill (e.g. `ship-pr`) to ship it —
      lint/test/build as applicable, PR opened and referencing the new
-     issue, CI watched to green. The same auto-merge rule applies normally
-     (a skill/docs/tooling edit usually means no auto-merge, wait for
-     review).
+     issue, CI watched to green. The repo's auto-merge policy applies
+     normally: by default nothing auto-merges, so leave the PR for the
+     owner's review.
 6. **Report back**: what was scanned, what (if anything) was found, and the
    issue/PR link(s) for anything shipped.
 
@@ -173,9 +173,9 @@ codebase, not other sessions) for these patterns:
   obviously wasteful. Most runs should find nothing; that's expected, not a
   sign to lower the bar for what counts as "concrete."
 - Never fold a retro fix into the work item's own PR, even a tiny one-line
-  docs tweak — a separate issue/PR keeps the (possibly already-merged or
-  auto-merging) original PR reviewable on its own terms and gives the retro
-  fix its own CI run.
+  docs tweak — a separate issue/PR keeps the (possibly already merged)
+  original PR reviewable on its own terms and gives the retro fix its own
+  CI run.
 - If a retro finding is about the fresh-worktree/shipping skills or this
   skill itself, edit those skill files directly — the same rules (fresh
   worktree, own issue, own PR) apply to editing a skill as to any other

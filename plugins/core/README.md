@@ -6,7 +6,7 @@ Every portable skill and hook of this marketplace, in one plugin (skills are
 | Area | Skills / hooks | Docs |
 |---|---|---|
 | Task lifecycle | `plan`, `implement-work`, `code-design`, `capture-context`, `dod`, `start-task`, `finish-task`, `refine-task`, `refine-feature`, `task-worktree`, `ship-pr`, `git-cleanup`, `repo-config`; SessionStart and PreToolUse hooks | below |
-| Ops routines | `sentry-triage`, `postmortem`, `monitoring-sweep`, `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`, `factory-retro`, `board-hygiene`, `prod-pentest` | `ops-routines.md` |
+| Ops routines | `sentry-triage`, `postmortem`, `monitoring-sweep`, `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`, `factory-retro`, `board-hygiene`, `prod-pentest` (manual; scheduled routines paused) | `ops-routines.md` |
 | Agent hygiene | `session-retro`, `skill-placement-review`, `skill-evals` | their `SKILL.md` |
 | Grilling | `grilling` (vendored, MIT) | `skills/grilling/VENDORED.md` |
 | Doc budgets | PostToolUse edit hook, OpenCode port, CI scripts in `scripts/` | `doc-budgets.md` |
@@ -25,7 +25,7 @@ There is no GitHub-issue mode.
 | `start-task` | `task-worktree` | Read the task, move it to In progress, fresh worktree, plan. |
 | `dod` | none | Run every gate for the changed areas plus the repo's extra checks, then stamp `HEAD`; a `PreToolUse` hook blocks `git push` / `gh pr create` without the stamp. |
 | `finish-task` | `dod`, `ship-pr`, `session-retro` | Run the gates for the changed areas, ship, wait for CI, retro, move the task. |
-| `refine-task` | `grilling` | Grill one task's scope, then write its body/labels/priority. |
+| `refine-task` | `grilling` | Grill one task's scope, then write its spec/labels/priority; leaves the card in Backlog (only the owner moves to Ready). |
 | `refine-feature` | `grilling` | Same for a feature: slice it into tasks that each fit one job. |
 
 It also ships the git steps the skills wrap (`task-worktree`, `ship-pr`) and
@@ -82,7 +82,7 @@ It also ships the git steps the skills wrap (`task-worktree`, `ship-pr`) and
 |---|---|---|
 | `repoId` | yes | Repo id passed to the board's `createTask`/`listTasks`. |
 | `defaultBranch` | no | Default `main`. |
-| `board.getTask`, `board.moveTask`, `board.commentTask` | yes | Board tool names the skills call. |
+| `board.getTask`, `board.moveTask`, `board.commentTask` | yes | Board tool names the skills call (`refine-task`/`refine-feature` do not need `moveTask`: they leave cards in Backlog). |
 | `board.listTasks`, `board.createTask`, `board.updateTask` | for `refine-*` | Needed to search, slice and rewrite tasks. |
 | `labels.types`, `labels.scopes` | yes | Allowed labels. `fallbackScope` is used when no scope fits. |
 | `priorityRule` | yes | One line telling `refine-*` how to choose p0/p1/p2. |
@@ -95,10 +95,10 @@ It also ships the git steps the skills wrap (`task-worktree`, `ship-pr`) and
 | `dod.commands` | without `areas`, or as full gate | Repo-wide commands `dod` runs after any area gates in `local` mode, or when `fullLocalPaths` matches under `ci`; otherwise the full hosted gate in `ci` mode (e.g. `make ci`). |
 | `dod.ciOnly` | no | CI checks no local command covers; `dod` lists them as `not run` (or `delegated to CI`) so a local pass is not mistaken for full coverage. |
 | `dod.ciCheck` | no | Name of the required hosted aggregate check (e.g. `ci-pass`) named in `dod`'s CI-first report. |
-| `autoMerge` | no | `never`: agents never arm auto-merge or merge; every PR waits for the owner's review. Absent: `ship-pr`'s size rule decides. |
-| `prWaitCommand` | no | Overrides the bundled `skills/finish-task/scripts/pr_wait.sh <pr> [merged\|mergeable]`, which waits for the PR's checks, then its merge. |
+| `autoMerge` | no | Absent or `never`: agents never arm auto-merge or merge; every PR waits for the owner's review (the default). `allow`: the repo explicitly allows auto-merge, and `ship-pr`'s size rule (or the repo's own criteria) decides. Never override Renovate's own auto-merge setting. |
+| `prWaitCommand` | no | Overrides the bundled `skills/finish-task/scripts/pr_wait.sh <pr> [merged\|mergeable]`, which waits for the PR's checks, then its merge (default `mergeable`: green and conflict-free, for review without auto-merge). |
 | `worktreeRoot` | no | Where `task-worktree` puts this repo's worktrees; `~` and `{repo}` expand, relative paths are from the repo root. Default `<parent of the main checkout>/_worktrees/<repo>` (e.g. `~/github/_worktrees/tools`). |
-| `decisionLog` | no | Path of the decision log `capture-context` appends to (`~` expands). Absent: it writes to the plan or doc the session is working from. |
+| `decisionLog` | no | Optional path of the decision log `capture-context` appends to (`~` expands). Absent: `capture-context` writes to the plan or doc the session is already working from and says so; it never invents a path. |
 | `factory.finishCommand` | no | Single command that runs every gate offline and prints the `Checks:` line. If absent, the skill runs each area's gates itself. |
 
 Every skill loads it through `repo-config` (`skills/repo-config/scripts/repo-config.sh <key> ...`): a
@@ -109,14 +109,17 @@ missing file, invalid JSON or a missing required key stops the skill with
 
 `hooks/hooks.json` adds a `PreToolUse` hook on Bash. In a repo with `.agents/repo.json` it blocks `git push` and `gh pr create` unless `HEAD` carries a valid stamp `dod-mark.sh` writes to `.git/dod-pass`; any new commit invalidates it. It is off under `FACTORY_JOB`. `dod-mark.sh` calls `dod-run.sh`, which evaluates config and changed files with `dod-plan.sh` into the exact `localCommands` (including promoting `dod.commands` when `dod.fullLocalPaths` matches), runs every missing/stale command, records the passing per-command results in `.git/dod-proof`, and refuses to stamp on failure. The stamp JSON records `HEAD`, the worktree tree hash, `fullLocal` and every command's status, so the hook verifies that the configured preflight/full-local checks passed rather than that a stamp file merely exists. The stamp proves whatever `dod.pushGate` defines: the full local gate in `local` repos, or the configured local pre-flight (plus any promoted full gate) in `ci` repos, where hosted required checks still gate merge.
 
-## Factory jobs
+## Factory jobs (when the factory runs)
 
-When `FACTORY_JOB` is set, `finish-task` runs the gates offline, never calls
-`gh` or the PR wait, and does not push: it commits, writes the outcome to
-`$FACTORY_OUTCOME_PATH` (first line = PR title) and ends it with a single
-`Checks: lint=pass, test=pass, ...` line the runner parses.
+The legacy factory and runner are paused/removed; this mode is retained for
+when the factory returns and is not active today. When `FACTORY_JOB` is set,
+`finish-task` runs the gates offline, never calls `gh` or the PR wait, and does
+not push: it commits, writes the outcome to `$FACTORY_OUTCOME_PATH` (first line
+= PR title) and ends it with a single `Checks: lint=pass, test=pass, ...` line
+the runner parses.
 
 ## Spikes
 
-A spike is settled interactively during refinement and never moves to Ready.
-`refine-task` and `refine-feature` keep spikes in Backlog / Needs you.
+Only the owner moves cards to Ready; agents and routines leave or file cards
+in Backlog. A spike is settled interactively during refinement and never moves
+to Ready. `refine-task` and `refine-feature` keep spikes in Backlog / Needs you.

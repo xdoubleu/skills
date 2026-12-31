@@ -54,17 +54,21 @@ this repo — see `plugins/core/skills/skill-placement-review`.
   in `plugins/core/README.md`):
   - task lifecycle: `plan` (on request: a ~25-line plan in `plan-for-review.md`, then wait), `implement-work` (orchestrates a plan slice by slice: Opus writes failing tests, Sonnet implements, gates, read-only reviewers, `FOLLOWUPS.md`), `capture-context` (writes the user's added context and decisions down in the same turn), `dod` (every gate before a push, enforced by a `PreToolUse` hook), `start-task`, `finish-task`, `refine-task`, `refine-feature` for
     factory-board tasks, the git steps they wrap (`task-worktree`: fresh
-    worktree off the default branch; `ship-pr`: rebase, push, PR, auto-merge,
-    watch CI) and `git-cleanup` (a `SessionStart` hook plus a skill that prune
-    merged worktrees and branches, squash merges included). Fully config-driven via `.agents/repo.json`
-    (gates per area, board tool names, labels, PR wait command); schema in
-    `plugins/core/README.md`. Runs offline under `FACTORY_JOB`.
+    worktree off the default branch; `ship-pr`: rebase, push, PR, auto-merge
+    policy (never by default), watch CI) and `git-cleanup` (a `SessionStart`
+    hook plus a skill that prune merged worktrees and branches, squash merges
+    included). Fully config-driven via `.agents/repo.json`
+    (gates per area, board tool names, labels, auto-merge policy, PR wait
+    command); schema in `plugins/core/README.md`. `FACTORY_JOB` mode is
+    retained for when the factory returns; the legacy factory/runner is paused.
   - ops routines: `sentry-triage`, `postmortem`, `monitoring-sweep`,
     `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`,
     `factory-retro`, `board-hygiene`, `prod-pentest`. Procedure lives here; tool
     names come from the `ops` block of `.agents/repo.json` and repo facts
     from the repo's `AGENTS.md` files; keys in `plugins/core/ops-routines.md`.
-    A skill whose tools aren't configured stops.
+    A skill whose tools aren't configured stops. Invoke them manually: the
+    scheduled routines are paused (deferred until the factory returns, or
+    dropped for board hygiene).
   - agent hygiene: `session-retro` (reflects on a session's own
     tool-call/CI history and ships the smallest fix as its own PR when
     something real turns up), `skill-placement-review` (after creating or
@@ -89,13 +93,14 @@ this repo — see `plugins/core/skills/skill-placement-review`.
 
 See `docs/structure.md` for the plugin and skill layout, `docs/inventory.md` for who uses what and `docs/policy.md` for the quality gates and versioning policy.
 
-## Project-specific wrappers
+## Project-specific behavior
 
-A project that wants extra project-specific behavior on top of these
-(e.g. this user's `tools.xdoubleu.com` repo, which layers its own tracking-
-issue creation onto `task-worktree`, and its own lint/coverage/build/
-auto-merge rules onto `ship-pr`) should keep a thin local skill in its own
-`.claude/skills/` that calls into the installed plugin skill by name and
-adds only the project-specific parts — not a full copy of the generic
-mechanics. Use `core:skill-placement-review` skill to decide
-this each time a skill is created or edited, anywhere.
+Skills here stay generic; a repo supplies its specifics through
+`.agents/repo.json` (gates per area, labels, board tool names, ops settings,
+`autoMerge`, `decisionLog`) and its own docs/`AGENTS.md`. Do not copy or wrap
+these skills in a project's `.claude/skills/`: OpenCode gets skills and hooks
+only from the marketplace, with no local copies, and repo-specific wrappers
+like the old `tools.xdoubleu.com` ones are gone. If a skill needs a new knob,
+add it to the marketplace skill and read it from config. Use
+`core:skill-placement-review` skill to decide this each time a skill is
+created or edited, anywhere.

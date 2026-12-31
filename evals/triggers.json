@@ -153,10 +153,10 @@
   "finish-task": {
     "should": [
       "The task's code is complete; run the gates and ship it",
-      "Finish T-123"
+      "Finish task 123"
     ],
     "should_not": [
-      "Begin T-123",
+      "Begin task 123",
       "Slice this feature into tasks"
     ]
   },
@@ -166,27 +166,27 @@
       "Refine the whole notifications feature into board tasks"
     ],
     "should_not": [
-      "Refine the wording of task T-5",
+      "Refine the wording of task 5",
       "Implement the notifications feature"
     ]
   },
   "refine-task": {
     "should": [
-      "Refine T-88: it's vague, add labels, priority and a plan",
-      "Get this task ready before moving it to Ready"
+      "Refine task 88: it's vague, add labels, priority and a spec",
+      "Turn this vague card into a concrete spec"
     ],
     "should_not": [
       "Break the feature into many tasks",
-      "Start working on T-88"
+      "Start working on task 88"
     ]
   },
   "start-task": {
     "should": [
-      "Start T-123",
+      "Start task 123",
       "Pick up the next task from the board"
     ],
     "should_not": [
-      "Finish T-123 and open the PR",
+      "Finish task 123 and open the PR",
       "Create a new task for the login bug"
     ]
   },

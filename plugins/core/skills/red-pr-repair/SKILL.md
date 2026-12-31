@@ -1,21 +1,21 @@
 ---
 name: red-pr-repair
-description: Drive every red or stuck PR in scope (the owner's, factory agent branches, Renovate/Dependabot) back to green and merging — diagnose the CI failure, rebase a conflict, re-run stale checks, arm auto-merge, or comment why it can't be fixed; never abandon. Handles a red default branch first. Use for "fix the red PRs", "unstall the dependency PRs", "run the red-PR repair sweep"; also the factory routine (diagnose only). Reads .agents/repo.json.
+description: Drive every red or stuck PR in scope (the owner's, agent branches, Renovate/Dependabot) back to green and mergeable — diagnose the CI failure, rebase a conflict, re-run stale checks, or comment why it can't be fixed; never abandon. Handles a red default branch first. Use for "fix the red PRs", "unstall the dependency PRs", "run the red-PR repair sweep"; factory-job mode is diagnose only. Reads .agents/repo.json.
 ---
 
 # red-pr-repair
 
 ## Config
 
-Load config with `core:repo-config`, required keys: `repoId`, `defaultBranch`, `ops.redPr.agentBranchPrefix`. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop.
+Load config with `core:repo-config`, required keys: `repoId`, `defaultBranch`, `ops.redPr.agentBranchPrefix`; read optional `autoMerge` from the same file. Unless `autoMerge` is explicitly `"allow"`, never arm auto-merge or merge. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop.
 
 Then read the repo's `AGENTS.md`, the `AGENTS.md` of each module in scope, and what they link for this work: the repo's docs, which hold its own tools, paths, thresholds and exceptions. They win on repo facts, this skill on procedure.
 
 A red default branch blocks deploys, so it always goes first. Always run
 unattended, even when a human invokes this: every decision is "act, or
-comment why not", never a question. As a factory routine it runs the moment
-CI fails (the factory App's `workflow_run` webhook); `monitoring-sweep`
-files tasks for PRs that stay red.
+comment why not", never a question. This skill is invoked manually; its
+scheduled factory routine is deferred until the factory returns, and
+`monitoring-sweep` files tasks for PRs that stay red.
 
 **Scope (the only one; leave every other PR alone):**
 
@@ -66,7 +66,9 @@ earlier comments.
      3. **No determinable fix:** leave the PR open and red, and comment what
         was investigated, what fails and why it needs a human. **Never close
         it, never abandon it.**
-   - never `gh pr merge`: armed auto-merge lands the PR;
+   - never `gh pr merge` and never arm auto-merge unless `.agents/repo.json`
+     explicitly sets `"autoMerge": "allow"`; leave a green PR for review, and
+     never override Renovate's own auto-merge setting;
    - report the PR, the diagnosis, the outcome, and the commit or comment
      URL.
 3. **Wait** for each notification, without spin-polling.
@@ -86,7 +88,8 @@ except:
   repos/{owner}/{repo}/actions/jobs/<id>/logs`.
 - An infrastructure flake: re-run the failed jobs, with no PR and no task.
 - No determinable fix: file a board task describing the investigation
-  through `refine-task` (`status: ready`, label `routine-found`).
+  through `refine-task` (Backlog, label `routine-found`; never Ready — only
+  the owner moves cards to Ready).
 
 ## 3. Stuck PRs
 
@@ -100,12 +103,15 @@ comment check as the sweep. For each stuck PR:
   generated code that conflicts; never hand-edit it.
 - **Checks pending for over 30 minutes with no progress:**
   `gh run rerun <run-id>`, once per head SHA.
-- **Green with auto-merge not armed:** `gh pr merge --auto --squash <n>`.
-  This arms auto-merge; it never merges directly.
+- **Green and mergeable:** not stuck — hand it to the owner for review.
+  Arm `gh pr merge --auto --squash <n>` only when `.agents/repo.json`
+  explicitly sets `"autoMerge": "allow"`; never otherwise, and never override
+  Renovate's own auto-merge setting.
 - **Red:** go to the sweep.
 
 If a PR can't be unstuck or verified, run `git rebase --abort` and comment
-why. Then move the PR's task (its `Task: … (T-n)` line) to Needs you with
+why. Then move the PR's task (its `Task: … (<id>)` line, using whatever id
+format the card has) to Needs you with
 `board.moveTask`, and add a `board.commentTask` that links the comment. Never
 close or merge.
 
@@ -115,15 +121,16 @@ head branch. After a merge that moved files, `go build ./...` (or the
 area's build gate) in every touched module is required before publishing,
 even when lint or test can't run.
 
-## 4. The factory routine (diagnose only)
+## 4. Factory-job mode (diagnose only; when the factory runs)
 
-The routine's sandbox has no `gh`. Read GitHub with
+Used when run under `FACTORY_JOB`; the scheduled routine is deferred with the
+factory. The job's sandbox has no `gh`. Read GitHub with
 `curl -fsS --noproxy '*' "$WARDCASE_PROXY/cred-gh/<REST path>"` (GET only),
 using the `pulls`, `actions/runs` and `actions/jobs/<id>/logs` endpoints
 (the proxy follows the log redirect). Use the sweep's scope and trust rules;
 a red default branch is in scope and goes first. Work the candidates one at a
 time in this session. For each, file one refined task through `refine-task`,
-or comment on the existing one (`status: ready`, label `routine-found`), with
+or comment on the existing one (Backlog, label `routine-found`; never Ready), with
 the failing job, the root cause and a concrete fix. Say when a failure is a
 flake, and mark a diagnosis without a log as unconfirmed. Never push, branch
 or open a PR. The outcome file's first line is the one-line summary.

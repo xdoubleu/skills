@@ -15,11 +15,13 @@ anywhere — not just in `xdoubleu/skills` itself.
 ## The marketplace
 
 `xdoubleu/skills` (public GitHub repo) is the one place generic,
-cross-project Claude Code skills/hooks live. Maintain a persistent local
-clone at `~/github/skills` — clone it there if it isn't present yet
-(`gh repo clone xdoubleu/skills ~/github/skills`); don't do
-marketplace edits in a throwaway scratch directory, since that work needs
-to survive past the current session.
+cross-project skills/hooks live. On this setup (Claude Code and OpenCode),
+OpenCode gets skills and hooks only from the marketplace — no local copies —
+and repo specifics come from config (`.agents/repo.json`) and the repo's docs.
+Maintain a persistent local clone at `~/github/skills` — clone it there if it
+isn't present yet (`gh repo clone xdoubleu/skills ~/github/skills`); don't do
+marketplace edits in a throwaway scratch directory, since that work needs to
+survive past the current session.
 
 ## Step 0 — Check for existing reuse first
 
@@ -37,9 +39,8 @@ covers the need, in whole or in part:
 - **Partial overlap** — an existing skill covers part of the need: prefer
   composing (the new skill invokes the existing one for that part) over
   re-implementing it. This is the same delegation pattern already used
-  throughout these plugins and their consumers — e.g. `tools.xdoubleu.com`'s
-  `start-task` invokes `task-worktree` rather than reimplementing worktree
-  mechanics.
+  throughout these plugins — e.g. `start-task` invokes `task-worktree` rather
+  than reimplementing worktree mechanics.
 - **No overlap**: write the new skill for the part with no existing
   coverage, then continue to Step 1 to decide where it belongs.
 
@@ -60,11 +61,15 @@ Ask of the new/edited skill:
 - Would a reasonable person copy-pasting it into an unrelated repo need to
   rewrite more than a config value or two?
 
-**If yes to any of these** — it's project-specific. Leave it in that
-project's own `.claude/skills/`. Nothing to do in the marketplace. (It's
-still worth checking whether it *could* be split into a thin
-project-specific wrapper around a more generic core — see Step 3 — but
-don't force a split that isn't there yet.)
+**If yes to any of these** — it's project-specific. On a generic project it
+can stay in that project's own `.claude/skills/` (Claude Code only). But do
+not keep local copies of marketplace skills: for repos that use OpenCode (or
+the marketplace in general), make the behavior config-driven in
+`.agents/repo.json` or move the generic part into the marketplace — local
+`.claude/skills/` wrappers are not loaded by OpenCode. Nothing to do in the
+marketplace for a genuinely project-only skill. (It's still worth checking
+whether it *could* be split into a generic core plus repo config — see Step 3
+— but don't force a split that isn't there yet.)
 
 **If no to all of these** — it's marketplace-worthy. Prefer designing it to
 be config-driven (read a small JSON/YAML file at a conventional path in the
@@ -90,34 +95,36 @@ In the `~/github/skills` checkout:
    entry, not for content-only edits to an existing one.
 4. Update `README.md`'s plugin list if a plugin was added or its shape
    changed enough that the one-line description there is now wrong.
-5. Commit and push directly to `main` — this repo has no CI/PR requirement
-   of its own (unlike `tools.xdoubleu.com`'s start-task/finish-task flow);
-   a plain `git commit` + `git push` is the whole flow here.
+5. Commit on a branch, run `make check`, open a PR and watch CI to green;
+   `ci-pass` is the required check and nothing auto-merges, so wait for the
+   owner's review. Never push directly to `main`.
 
-## Step 3 — Keep the origin project's wrapper thin and correct
+## Step 3 — Keep repo-specific behavior in config, not a local wrapper
 
-If the skill came from a project that should keep using it with
-project-specific behavior layered on top (a tracking-issue step, particular
-lint/build commands, an auto-merge threshold, etc.):
+If the skill came from a project that needs project-specific behavior on top
+(particular lint/build commands, labels, board tools, an auto-merge policy,
+etc.):
 
-- Replace the project's local skill with a thin wrapper that names and
-  delegates to the marketplace plugin's skill, adding only the
-  project-specific parts — never a full copy of the generic mechanics. See
-  `tools.xdoubleu.com`'s `start-task`/`finish-task` for the pattern (they
-  wrap `task-worktree`/`ship-pr`, both in `core`).
+- For this owner's repos, do not create `.claude/skills/` wrappers or copies
+  of marketplace skills (the old `tools.xdoubleu.com` wrapper pattern is
+  gone): put the repo specifics in `.agents/repo.json` and the repo's docs,
+  and extend the generic marketplace skill to read a config key when it needs
+  a new knob.
+- A project's own local skill only makes sense for behavior that is genuinely
+  project-only and only needed in Claude Code; OpenCode will not see it.
 - Make sure the project's own `.claude/settings.json` declares the
   marketplace and the plugin in `extraKnownMarketplaces`/`enabledPlugins`
-  so any contributor gets it without manual setup.
+  so any contributor gets it without manual setup, and that OpenCode installs
+  the plugin/skills from the marketplace.
 - If a config-driven plugin needs a config file in that project (e.g.
-  `.agents/repo.json`), create/update it with that
-  project's real values.
+  `.agents/repo.json`), create/update it with that project's real values.
 
 If the skill being edited **already** wraps a marketplace plugin, check for
 drift both directions:
 
 - Did this edit re-implement something the plugin already does generically?
-  If so, move that logic into the plugin (Step 2) instead of duplicating it
-  in the wrapper, and shrink the wrapper back down.
+  If so, move that logic into the plugin (Step 2) or into repo config instead
+  of duplicating it in a local wrapper.
 - Did this edit reveal the plugin is missing something every consumer would
   want (not just this one project)? If so, that belongs in the plugin
   itself, not as a project-only patch.
