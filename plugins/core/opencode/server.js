@@ -1,6 +1,9 @@
 // OpenCode (V2 plugin API) port of the core plugin's Claude Code hooks:
 // - PreToolUse (Bash): the dod gate blocks `git push` / `gh pr create` without a dod stamp.
 // - PostToolUse (Edit|Write): the doc-budgets lint on the edited file.
+// - PostToolUse (Bash): after `git push` / `gh pr create`, the PR stop guard
+//   refuses while the branch PR has pending/failing checks or conflicts
+//   (OpenCode has no Stop hook to veto going idle).
 // - SessionStart: the capture-context reminder, and the git-cleanup script once per project.
 // The shell scripts in this plugin stay the one source of truth; this file only runs them.
 import { spawn } from "node:child_process"
@@ -15,7 +18,9 @@ const REMINDER =
   'When the user comments on work (code, a PR, a text, how you worked) or corrects you, invoke the capture-context skill in that same turn: fix it, then answer "how can this be made into a structural check?".'
 
 const GATE_TIMEOUT_MS = 10_000
+const GUARD_TIMEOUT_MS = 20_000
 const LINT_TIMEOUT_MS = 30_000
+const PR_COMMAND = /(^|[;&|(]|&&)\s*(git(\s+(-C|-c)\s+\S+|\s+-[^ ]+)*\s+push|gh\s+pr\s+create)(\s|$)/
 
 export default {
   id: "xdoubleu.core",
@@ -52,11 +57,24 @@ export default {
 
     await ctx.tool.hook("execute.after", async (event) => {
       if (event.status !== "completed") return
+      const cwd = event.input?.cwd ?? project
+      if (["bash", "shell"].includes(event.tool)) {
+        const command = event.input?.command
+        if (typeof command !== "string" || !PR_COMMAND.test(command)) return
+        const { errors } = await runHook(
+          "sh",
+          path.join(core, "skills/ship-pr/scripts/pr-stop-guard.sh"),
+          { cwd },
+          cwd,
+          GUARD_TIMEOUT_MS,
+        )
+        if (errors) throw new Error(errors)
+        return
+      }
       if (!["edit", "write"].includes(event.tool)) return
       const file =
         event.input?.filePath ?? event.input?.path ?? event.input?.file_path ?? event.result?.metadata?.filePath
       if (!file) return
-      const cwd = event.input?.cwd ?? project
       const { errors, timedOut } = await runHook(
         "bash",
         path.join(core, "scripts/post-edit-lint-docs.sh"),

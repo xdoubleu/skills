@@ -1,7 +1,7 @@
 {
   "name": "xdoubleu-skills-core",
   "version": "0.0.0",
-  "description": "OpenCode package for the core plugin of xdoubleu/skills: the same hooks as the Claude Code plugin (dod push gate, doc budgets, capture-context reminder). Install from the marketplace: opencode plugin add 'github:xdoubleu/skills#main::path:plugins/core'.",
+  "description": "OpenCode package for the core plugin of xdoubleu/skills: the same hooks as the Claude Code plugin (dod push gate, PR stop guard, doc budgets, capture-context reminder). Install from the marketplace: opencode plugin add 'github:xdoubleu/skills#main::path:plugins/core'.",
   "type": "module",
   "exports": {
     ".": "./opencode/server.js"
