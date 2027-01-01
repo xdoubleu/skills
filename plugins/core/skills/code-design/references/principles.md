@@ -1,6 +1,6 @@
 # Design principles
 
-Background for judging D1–D4 and for choosing between two designs that both pass them.
+Background for judging D1–D5 and for choosing between two designs that both pass them.
 Not extra rules: name a principle to explain a finding, never to create one.
 
 ## Module shape (Ousterhout, *A Philosophy of Software Design*)

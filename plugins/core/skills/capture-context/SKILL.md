@@ -20,4 +20,5 @@ Context left only in the chat is lost when the session compacts or ends. Write i
    - Try the check on the mistake before you call it one: it must fail on the old version and pass on the fixed one.
    - Small and proven: open it as its own PR, never in the PR the comment was on. Anything bigger, or a choice the user should make: propose it in one or two lines.
    - If only judgement can catch it, say so and put one line in the skill that covers it. Don't force a check that would flag good work.
-6. Say in one line where it went ("Logged in decision-log.md, plan updated"). If you cannot tell whether something is a decision, ask first.
+6. When a decision changes an open PR, plan or doc it implements, reread that PR or plan against the decision now and update it or name what no longer fits. When you rewrite a plan, read the old version next to the new and name what falls out.
+7. Say in one line where it went ("Logged in decision-log.md, plan updated"). If you cannot tell whether something is a decision, ask first.
