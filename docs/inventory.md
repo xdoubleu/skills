@@ -11,7 +11,7 @@ config is the source of truth, so `grep -r xdoubleu-skills` there.
 
 | Area (in `core`) | Skills / hooks | What it does | Config it reads | Overlaps |
 |---|---|---|---|---|
-| task lifecycle | `plan`, `implement-work`, `capture-context`, `dod`, `start-task`, `finish-task`, `refine-task`, `refine-feature`, `task-worktree`, `ship-pr`, `git-cleanup`, `repo-config` (+ SessionStart and PreToolUse hooks) | board-task flow, gates per area, Checks line; worktree, PR, CI watch; prune merged branches | `.agents/repo.json` (`start`/`finish`/`refine` only) | `finish-task` CI repair vs `red-pr-repair` |
+| task lifecycle | `plan`, `implement-work`, `capture-context`, `dod`, `start-task`, `finish-task`, `refine-task`, `refine-feature`, `task-worktree`, `ship-pr`, `git-cleanup`, `repo-config` (+ SessionStart, PreToolUse and Stop hooks) | board-task flow, gates per area, Checks line; worktree, PR, foreground CI wait with Stop guard; prune merged branches | `.agents/repo.json` (`start`/`finish`/`refine` only) | `finish-task` CI repair vs `red-pr-repair` |
 | agent hygiene | `session-retro`, `skill-placement-review`, `skill-evals` | per-session retro, skill placement, skill evals | none | `session-retro` vs `factory-retro` (session, not job) |
 | ops routines | `sentry-triage`, `postmortem`, `monitoring-sweep`, `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`, `factory-retro`, `board-hygiene`, `prod-pentest` | manual ops procedures; scheduled routines paused (factory paused; board hygiene dropped) | `ops` block of `.agents/repo.json` plus the repo's `AGENTS.md` files | `factory-retro` vs `session-retro`; `red-pr-repair` vs `finish-task` CI repair |
 | grilling | `grilling` (vendored) | round-by-round interview | none | none |

@@ -27,6 +27,12 @@ try {
   fs.writeFileSync(path.join(tmp, "long.md"), "a\nb\nc\nd\n")
   git("add", "-A")
   git("commit", "-qm", "base")
+  const bin = path.join(tmp, "bin")
+  fs.mkdirSync(bin)
+  const fakeJson = path.join(tmp, "pr.json")
+  fs.writeFileSync(path.join(bin, "gh"), '#!/bin/sh\ncat "$FAKE_GH_JSON"\n', { mode: 0o755 })
+  process.env.PATH = `${bin}:${process.env.PATH}`
+  process.env.FAKE_GH_JSON = fakeJson
 
   const hooks = {}
   const sessionHooks = {}
@@ -55,6 +61,34 @@ try {
   await assert.rejects(push("git push origin feat"), /Blocked/)
   await push("git status")
   await push("git push origin feat", os.tmpdir()) // no .agents/repo.json there
+
+  // After git push / gh pr create, the PR stop guard blocks while checks are pending or red.
+  fs.writeFileSync(
+    fakeJson,
+    JSON.stringify({
+      number: 7,
+      state: "OPEN",
+      mergeable: "UNKNOWN",
+      mergeStateStatus: "UNKNOWN",
+      statusCheckRollup: [{ __typename: "CheckRun", name: "ci", status: "IN_PROGRESS", conclusion: null }],
+    }),
+  )
+  await assert.rejects(
+    after({ tool: "bash", status: "completed", input: { command: "gh pr create --fill", cwd: tmp } }),
+    /checks are still running/,
+  )
+  await after({ tool: "bash", status: "completed", input: { command: "git status", cwd: tmp } })
+  fs.writeFileSync(
+    fakeJson,
+    JSON.stringify({
+      number: 7,
+      state: "OPEN",
+      mergeable: "MERGEABLE",
+      mergeStateStatus: "CLEAN",
+      statusCheckRollup: [{ __typename: "CheckRun", name: "ci", status: "COMPLETED", conclusion: "SUCCESS" }],
+    }),
+  )
+  await after({ tool: "bash", status: "completed", input: { command: "git push origin feat", cwd: tmp } })
 
   const edit = (file, status = "completed") =>
     after({ tool: "edit", status, input: { filePath: file, cwd: tmp } })

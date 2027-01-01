@@ -112,39 +112,29 @@ Absent such criteria, the generic default is:
 
 ## 3. Monitor CI until green, fixing it yourself if it isn't
 
-Wait using `gh`'s own watch and a loop that **exits on the outcome** — never a
-foreground sleep-then-recheck cycle, which burns a turn per iteration and
-tells you nothing the exit status wouldn't have.
-
-Run both waits below in the background (Bash `run_in_background`): each ends by
-itself once the result is decided, so you get one completion notification and
-spend no turns waiting.
-
-**a. Wait for the checks.** `--watch` polls inside the `gh` process
-(`--interval`, 10s by default), so there is no loop to hand-roll — except for
-one startup wrinkle: run immediately after PR creation, `gh pr checks
---required` can exit 1 with `no required checks reported` before GitHub has
-registered any check runs on the branch yet — a transient gap, not a real
-failure, since the workflow triggers off the push and hasn't started
-reporting statuses. Wrap the watch in a small retry so that specific message
-doesn't get mistaken for "no checks are required on this PR":
+Run the wait script `scripts/pr_wait.sh` (in this skill's folder; or the repo's
+`prWaitCommand` when the repo config sets one) in the **foreground** and wait
+for its exit status before reporting anything. Never run it in the background
+or stop at "CI is running": a turn that ends while checks are pending or red
+leaves the PR failing unobserved.
 
 ```bash
-until out=$(gh pr checks --watch --fail-fast 2>&1); do
-  code=$?
-  if [ "$code" = 1 ] && grep -q "no checks reported" <<<"$out"; then
-    sleep 10
-    continue
-  fi
-  echo "$out"
-  exit "$code"
-done
-echo "$out"
+pr=$(gh pr view --json number --jq .number)
+mode=mergeable   # default: no auto-merge; wait for green + conflict-free, then hand off
+# mode=merged    # step 2 armed auto-merge; wait for the merge to land
+bash "scripts/pr_wait.sh" "$pr" "$mode"
 ```
 
-`--fail-fast` returns on the first failure instead of sitting through the
-remaining checks. Exit status is the result: `0` all passed, `8` still
-pending, anything else means a check failed.
+The script watches `gh pr checks --watch --fail-fast` (10s poll) until a check
+result, tolerating the brief "no checks reported" gap right after push, then
+polls `gh pr view` every 20s for the PR state and mergeability. Exit status:
+`0` green and mergeable (or merged in `merged` mode), `1` a check failed, `2`
+closed unmerged or conflicting. The polling is unavoidable: GitHub delivers
+state changes by webhook, a local CLI has no endpoint for that, and
+mergeability is computed lazily (`UNKNOWN` after a push). `gh pr checks` has no
+`--required` alternative on ruleset-protected repos (`--required` reads classic
+branch protection only), so a plain `--fail-fast` wait is what exits on real
+failures.
 
 When a check fails while the workflow run is still finishing, `gh run view
 --log-failed` returns nothing yet. The job id is in the `gh pr checks` output;
@@ -152,65 +142,22 @@ read that completed failed job's log with `gh api --allow-escape-sequences
 repos/<owner>/<repo>/actions/jobs/<job-id>/logs` and strip ANSI escapes (for
 example `sed $'s/\x1b\[[0-9;]*m//g'`).
 
-Don't add `--required`: `gh pr checks` only recognizes required checks
-declared via classic branch protection, not a repository ruleset's
-`required_status_checks` rule (`gh api repos/<owner>/<repo>/rules/branches/<default>`
-shows which one a repo uses). On a ruleset-protected repo `--required` fails
-immediately with `no required checks reported on the '<branch>' branch`,
-every single time, regardless of whether checks are actually running — a
-plain `--fail-fast` wait still exits on any real failure without needing
-required-check detection at all.
+Exit 1 or 2 is not "done" — diagnose the actual failure from the failed job
+log (don't just re-run blindly), make the targeted fix, run the configured
+`dod` pre-flight, and push again, then run the wait script again. In a
+`dod.pushGate: ci` repo let hosted CI re-run the full matrix rather than running
+the full local `dod.commands` on every iteration, unless `dod-plan.sh` sets
+`fullLocal: true` because the fix matches `dod.fullLocalPaths` and not
+`dod.fullLocalSkipPaths`. CD/workflow orchestration fixes belong on that hosted
+loop: targeted local checks, then push and verify the GitHub Actions run and
+production behavior. Once the script exits 0, report the PR URL. If step 2
+armed auto-merge, report that it will merge on green; otherwise, stop here and
+wait for review.
 
-**b. Wait for the PR's terminal state.** Green checks are not the end state —
-with auto-merge armed the merge itself lands seconds to minutes later, and
-mergeability is reported separately from check status. Which condition you wait
-for follows from step 2:
-
-```bash
-# mode=merged    → auto-merge was armed in step 2; wait for the merge to land
-# mode=mergeable → no auto-merge; wait for a conflict-free PR, then hand off
-mode=merged
-while :; do
-  read -r state mergeable mergestate <<<"$(gh pr view \
-    --json state,mergeable,mergeStateStatus \
-    --jq '"\(.state) \(.mergeable) \(.mergeStateStatus)"' 2>/dev/null)" || true
-  echo "state=$state mergeable=$mergeable mergeStateStatus=$mergestate"
-  case "$state" in
-    MERGED|CLOSED) break ;;
-  esac
-  if [ "$mergestate" = DIRTY ]; then
-    break                       # merge conflicts — needs you, not more waiting
-  fi
-  case "$mergeable" in
-    MERGEABLE|CONFLICTING)      # UNKNOWN means still computing; keep polling
-      if [ "$mode" = mergeable ]; then break; fi ;;
-  esac
-  sleep 20
-done
-```
-
-Poll no faster than 20s — this is a remote API with rate limits — and let a
-failed `gh` call fall through to the next iteration rather than killing the
-loop; one flaky request is not an outcome.  Keep the variable named `mergestate` rather
-than the obvious `status`: `status` is read-only in zsh, and the loop aborts on
-its first line in any shell that happens to be one.
-
-This second wait cannot be replaced by a single `gh pr view`, and the poll in it
-is not an oversight: GitHub delivers state changes by webhook, which needs a
-public endpoint a local CLI doesn't have; `mergeable` is computed lazily, so the
-first query after a push legitimately returns `UNKNOWN` and merely *triggers*
-the computation; and there is no `gh pr view --watch` to block on. `gh pr
-checks --watch` is a poll too — the win is that its loop, and this one, run
-somewhere you aren't spending turns.
-
-A red PR or a non-mergeable state is not "done" — diagnose the actual failure
-from the failed job log (don't just re-run blindly), make the targeted fix,
-run the configured `dod` pre-flight, and push again. In a `dod.pushGate: ci`
-repo let hosted CI re-run the full matrix rather than running the full local
-`dod.commands` on every iteration, unless `dod-plan.sh` sets `fullLocal: true`
-because the fix matches `dod.fullLocalPaths` and not `dod.fullLocalSkipPaths`.
-CD/workflow orchestration fixes belong on that hosted loop: targeted local
-checks, then push and verify the GitHub Actions run and production behavior. Once green + mergeable, report the PR URL. If step 2 armed auto-merge, report that it will merge on green; otherwise, stop here and wait for review.
+The core plugin's `Stop` hook (`scripts/pr-stop-guard.sh`) blocks ending a turn
+while the branch's open PR has pending or failing checks or a merge conflict,
+and points you back here; it is off under `FACTORY_JOB` and after one block per
+turn, so still run the wait script rather than relying on it.
 
 ## 4. Before calling it ready
 
@@ -248,11 +195,12 @@ conceptually; only the mechanics change:
   needs a `gh pr merge --auto` from a session that has `gh`. Never relax the
   auto-merge *decision* itself (step 2) because the mechanics changed — the
   decision is unaffected by which path enacts it.
-- **Watching CI (step 3)** — replace `gh pr checks --watch` and `gh pr view`
-  with the equivalent PR-status/checks-read tool (again, discover the actual
-  name rather than assuming one). There's no MCP subscribe/watch primitive
-  either, so poll it the same way: no faster than 20s, exit on a terminal
-  state, tolerate one flaky call rather than aborting the loop.
+- **Watching CI (step 3)** — replace `scripts/pr_wait.sh`'s `gh pr checks
+  --watch` and `gh pr view` with the equivalent PR-status/checks-read tool
+  (again, discover the actual name rather than assuming one). There's no MCP
+  subscribe/watch primitive either, so poll it the same way: no faster than
+  20s, exit on a terminal state, tolerate one flaky call rather than aborting
+  the loop.
 
 Whichever path is used, the result must be identical: same PR body (closing
 keyword and all), non-draft either way, same auto-merge decision made per

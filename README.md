@@ -55,7 +55,8 @@ this repo — see `plugins/core/skills/skill-placement-review`.
   - task lifecycle: `plan` (on request: a ~25-line plan in `plan-for-review.md`, then wait), `implement-work` (orchestrates a plan slice by slice: Opus writes failing tests, Sonnet implements, gates, read-only reviewers, `FOLLOWUPS.md`), `capture-context` (writes the user's added context and decisions down in the same turn), `dod` (every gate before a push, enforced by a `PreToolUse` hook), `start-task`, `finish-task`, `refine-task`, `refine-feature` for
     factory-board tasks, the git steps they wrap (`task-worktree`: fresh
     worktree off the default branch; `ship-pr`: rebase, push, PR, auto-merge
-    policy (never by default), watch CI) and `git-cleanup` (a `SessionStart`
+    policy (never by default), wait for CI in the foreground; a `Stop` hook
+    blocks stopping on pending/red/conflicting PRs) and `git-cleanup` (a `SessionStart`
     hook plus a skill that prune merged worktrees and branches, squash merges
     included). Fully config-driven via `.agents/repo.json`
     (gates per area, board tool names, labels, auto-merge policy, PR wait

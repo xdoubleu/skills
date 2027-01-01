@@ -5,7 +5,7 @@ Every portable skill and hook of this marketplace, in one plugin (skills are
 
 | Area | Skills / hooks | Docs |
 |---|---|---|
-| Task lifecycle | `plan`, `implement-work`, `code-design`, `capture-context`, `dod`, `start-task`, `finish-task`, `refine-task`, `refine-feature`, `task-worktree`, `ship-pr`, `git-cleanup`, `repo-config`; SessionStart and PreToolUse hooks | below |
+| Task lifecycle | `plan`, `implement-work`, `code-design`, `capture-context`, `dod`, `start-task`, `finish-task`, `refine-task`, `refine-feature`, `task-worktree`, `ship-pr`, `git-cleanup`, `repo-config`; SessionStart, PreToolUse and Stop hooks | below |
 | Ops routines | `sentry-triage`, `postmortem`, `monitoring-sweep`, `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`, `factory-retro`, `board-hygiene`, `prod-pentest` (manual; scheduled routines paused) | `ops-routines.md` |
 | Agent hygiene | `session-retro`, `skill-placement-review`, `skill-evals` | their `SKILL.md` |
 | Grilling | `grilling` (vendored, MIT) | `skills/grilling/VENDORED.md` |
@@ -96,7 +96,7 @@ It also ships the git steps the skills wrap (`task-worktree`, `ship-pr`) and
 | `dod.ciOnly` | no | CI checks no local command covers; `dod` lists them as `not run` (or `delegated to CI`) so a local pass is not mistaken for full coverage. |
 | `dod.ciCheck` | no | Name of the required hosted aggregate check (e.g. `ci-pass`) named in `dod`'s CI-first report. |
 | `autoMerge` | no | Absent or `never`: agents never arm auto-merge or merge; every PR waits for the owner's review (the default). `allow`: the repo explicitly allows auto-merge, and `ship-pr`'s size rule (or the repo's own criteria) decides. Never override Renovate's own auto-merge setting. |
-| `prWaitCommand` | no | Overrides the bundled `skills/finish-task/scripts/pr_wait.sh <pr> [merged\|mergeable]`, which waits for the PR's checks, then its merge (default `mergeable`: green and conflict-free, for review without auto-merge). |
+| `prWaitCommand` | no | Overrides the bundled `skills/ship-pr/scripts/pr_wait.sh <pr> [merged\|mergeable]`, which waits for the PR's checks, then its merge (default `mergeable`: green and conflict-free, for review without auto-merge). |
 | `worktreeRoot` | no | Where `task-worktree` puts this repo's worktrees; `~` and `{repo}` expand, relative paths are from the repo root. Default `<parent of the main checkout>/_worktrees/<repo>` (e.g. `~/github/_worktrees/tools`). |
 | `decisionLog` | no | Optional path of the decision log `capture-context` appends to (`~` expands). Absent: `capture-context` writes to the plan or doc the session is already working from and says so; it never invents a path. |
 | `factory.finishCommand` | no | Single command that runs every gate offline and prints the `Checks:` line. If absent, the skill runs each area's gates itself. |
@@ -108,6 +108,8 @@ missing file, invalid JSON or a missing required key stops the skill with
 ## Enforcement
 
 `hooks/hooks.json` adds a `PreToolUse` hook on Bash. In a repo with `.agents/repo.json` it blocks `git push` and `gh pr create` unless `HEAD` carries a valid stamp `dod-mark.sh` writes to `.git/dod-pass`; any new commit invalidates it. It is off under `FACTORY_JOB`. `dod-mark.sh` calls `dod-run.sh`, which evaluates config and changed files with `dod-plan.sh` into the exact `localCommands` (including promoting `dod.commands` when `dod.fullLocalPaths` matches), runs every missing/stale command, records the passing per-command results in `.git/dod-proof`, and refuses to stamp on failure. The stamp JSON records `HEAD`, the worktree tree hash, `fullLocal` and every command's status, so the hook verifies that the configured preflight/full-local checks passed rather than that a stamp file merely exists. The stamp proves whatever `dod.pushGate` defines: the full local gate in `local` repos, or the configured local pre-flight (plus any promoted full gate) in `ci` repos, where hosted required checks still gate merge.
+
+A `Stop` hook (`skills/ship-pr/scripts/pr-stop-guard.sh`) blocks ending a turn while the current branch's open PR has pending or failing checks or merge conflicts, pointing the agent back to `ship-pr`'s `pr_wait.sh`. It is off under `FACTORY_JOB` and allows one stop-hook continuation (`stop_hook_active`) so a session cannot loop. The OpenCode port runs the same guard after `git push` and `gh pr create` because OpenCode has no Stop hook.
 
 ## Factory jobs (when the factory runs)
 
