@@ -54,11 +54,21 @@ sh "scripts/dod-mark.sh"
 
 `dod-mark.sh` reads `.agents/repo.json` through `dod-run.sh` and is the enforcement point: it verifies a recorded pass for this worktree, or runs every `localCommands` entry (preflight, matching area gates and full `dod.commands` when `fullLocal`) itself. It refuses to stamp if any command fails or a preflight/full-local check is missing, and writes the results and `HEAD` into `.git/dod-pass`. The core plugin's `PreToolUse` hook blocks `git push` and `gh pr create` unless that stamp has `HEAD` and only passing commands, so any new commit, including a rebase, needs a fresh run. In `ci` mode the stamp records that the local plan passed; when `fullLocal` is false, hosted required checks (`dod.ciCheck`/the PR checks) still gate merge. Run the stamp script in its own shell command and the push or PR creation in a later command: a combined `dod-mark && git push` is blocked before the stamp is written.
 
-## 4. Report
+## 4. Check claims
+
+Before reporting work as done or a gate as passed:
+
+- Read each command's own result and output, not only that it ran: a check that did not run, failed, or tested something else is not a pass. Say what was proven and what was only probable.
+- Check the actual config, and read the source of the version in use, before saying something is missing, limited or cannot be done; docs not mentioning it is not evidence it is not there. Read the repo, docs, decision log and existing services or CI output before asking a question or proposing a new build. After a config or infrastructure change, read the first run's full list of changes before trusting it.
+- When a change touches a setting or a page with instructions, try it end to end in the target environment as the user will, on the setting itself — not only in tests.
+- Reread the task's or plan's own lines for this step before calling it done.
+- Never print a container's or process's full environment and filter the output afterwards; read the one variable you need by name.
+
+## 5. Report
 
 One line per `localCommands` entry using its label: `<area>/<gate>`, `preflight` or `dod.commands`. Then `design=<verdict>|not run (<reason>)`, the `delegatedCommands`/`ciOnly` delegation lines when `pushGate` is `ci`, and `fullLocal=<reason> (<matched files>)` when a `fullLocalPaths` match promoted the full gate, or `fullLocal=delegated (<skipped files>)` when `fullLocalSkipPaths` kept them on CI. Add how long the slowest gate took and which gates failed before they passed. Under `FACTORY_JOB` this feeds the `Checks:` line `finish-task` writes.
 
-## 5. Retro
+## 6. Retro
 
 Once the push's PR checks have finished, invoke `session-retro` with those times and
 failures, whether or not a task or `finish-task` is involved. Run it once per piece of work,

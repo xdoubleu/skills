@@ -212,6 +212,13 @@ because the fix matches `dod.fullLocalPaths` and not `dod.fullLocalSkipPaths`.
 CD/workflow orchestration fixes belong on that hosted loop: targeted local
 checks, then push and verify the GitHub Actions run and production behavior. Once green + mergeable, report the PR URL. If step 2 armed auto-merge, report that it will merge on green; otherwise, stop here and wait for review.
 
+## 4. Before calling it ready
+
+- Read the PR's checks, every review comment and thread, and all code-scanning and secret-scanning findings before saying it is ready; answer or fix each. Green checks alone are not ready.
+- If a decision, comment or discovery changed what the PR says or does after it was opened, reread the whole body and diff against it; an earlier "ready" is stale.
+- For user-visible UI changes, put before/after screenshots in the PR body at the same viewport, theme and device, so the change can be compared.
+- When the body gives the owner steps, read the code behind them and try the exact order start to end where you can. Say what you ran and what you only expect; do not promise something still unproven.
+
 ## When `gh` isn't available (e.g. Claude Code on the web)
 
 Check `command -v gh >/dev/null 2>&1` before step 1 rather than assuming —
@@ -259,3 +266,6 @@ step 2.
 - Prefer whatever this repo's own lint/test/build commands are (Makefile
   targets, npm scripts, etc.) over ad-hoc equivalents for every check in
   this skill.
+- After a change deploys, verify the live state itself where the repo exposes
+  it (active alerts, each probe's outcome, logs, addresses), not only that
+  the deploy job or a status code was green.

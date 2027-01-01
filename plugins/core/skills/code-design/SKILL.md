@@ -84,6 +84,12 @@ Judge: name the subjects in each touched package or folder; more than one is a f
 and so is one type serving several. New code for a subject goes in its slice, created if
 missing, even where the repo is still layered. Moving old code is a follow-up.
 
+**D6 Tests pin the clock** — judgement.
+Choice: a test that compares a day, time or timezone fixes the clock and timezone it
+expects instead of reading the real ones. Reason: a test reading the wall clock fails on
+a different day, near midnight or on another machine. Judge: look for date or time
+comparisons in tests that build "now" themselves or depend on the machine's timezone.
+
 ## Reviewing
 
 At the end of a piece of work, and on request, a read-only reviewer (`model: opus`) checks
