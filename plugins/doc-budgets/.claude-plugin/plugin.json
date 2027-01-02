@@ -1,0 +1,7 @@
+{
+  "name": "doc-budgets",
+  "description": "Per-file doc line and word budgets, banned and duplicate-numbered files, comment-block and doc-pointer checks, plus a dead-path check. Ships the PostToolUse edit hook, the OpenCode package and CI scripts.",
+  "author": {
+    "name": "xdoubleu"
+  }
+}

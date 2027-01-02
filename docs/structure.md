@@ -3,7 +3,7 @@
 ```
 plugins/<plugin>/
   .claude-plugin/plugin.json   name = directory, no version
-  package.json                 OpenCode package: exports the plugin's server part (core)
+  package.json                 OpenCode package (only hook-owning plugins)
   opencode/server.js           OpenCode (V2) port of the plugin's hooks
   opencode/run-hook.js         runs a hook script async, with a timeout
   README.md                    what the plugin does; its config schema, if any
@@ -27,11 +27,20 @@ plugins/<plugin>/
 - The plugin-level `scripts/` is only for code no skill runs (a hook's own helper).
 - Another plugin's script is never called by path: invoke its skill
   (`<plugin>:<skill>`) instead, since plugins install independently.
-- Portable skills all live in `plugins/core`; a separate plugin is only for one
-  harness (`plugins/session-ui`). `core` may have several `tests/*.sh`;
-  `tests/run.sh` runs them all.
+- Portable skills are split by domain: shared foundations in `core`
+  (`repo-config`, vendored `grilling`), the coding/shipping loop in
+  `development`, product/board/UX analysis in `product-analysis`, ops routines in
+  `operations`, skill authoring/evaluation in `skill-authoring`, and doc rules
+  with their hook in `doc-budgets`. Hooks live in the plugin whose skills own
+  their scripts; a hook-owning plugin ships its own OpenCode package. A
+  Claude Code-specific plugin is named with `claude` (`claude-session-ui`).
+- Each plugin may have several `tests/*.sh`; its `tests/run.sh` runs them all.
+  Behaviour evals live in the owning plugin's `evals/`.
 - Repo config is read through `core:repo-config`, never by a skill's own
   prose; the file is `.agents/repo.json` in the consuming repo.
+- Fast commit-time checks belong in the repo's real git pre-commit hook, not a
+  `dod` config list; `dod` enforces area gates and full-local commands before push.
 
-`make check` enforces the layout: no code file sits directly in `skills/<skill>/`, and
-every script a hook runs exists.
+`make check` enforces the layout: no code file sits directly in `skills/<skill>/`,
+every script a hook runs exists, and every plugin is listed in the marketplace,
+README and tests.

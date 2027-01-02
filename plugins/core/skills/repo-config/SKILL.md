@@ -9,4 +9,4 @@ Run `scripts/repo-config.sh <key> ...` from the repo, one argument per required 
 
 Run from a multi-repo workspace folder (not itself a git repo), it picks the one child repo whose config has every requested key and adds `_root`, that repo's path: `cd` there before any git, gate or worktree step.
 
-On failure, the calling skill stops and says that line exactly. Never guess a default for a missing key. The schema is in this plugin's README (including `dod.pushGate`, `dod.preflight` and `dod.fullLocalPaths`, which the `dod` skill evaluates with `scripts/dod-plan.sh`).
+On failure, the calling skill stops and says that line exactly. Never guess a default for a missing key. The schema is in this plugin's README (including `dod.pushGate` and `dod.fullLocalPaths`, which `development:dod` evaluates with its `scripts/dod-plan.sh`).
