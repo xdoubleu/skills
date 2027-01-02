@@ -70,8 +70,8 @@ this repo — see `plugins/skill-authoring/skills/skill-placement-review`.
   - `plan` (on request: a ~25-line plan in `plan-for-review.md`, then wait),
     `implement-work` (orchestrates a plan slice by slice: Opus writes failing
     tests, Sonnet implements, gates, read-only reviewers, `FOLLOWUPS.md`),
-    `code-design`, `capture-context`, `dod` (gates before a push, enforced by a
-    `PreToolUse` hook), `start-task`, `finish-task`, `task-worktree`,
+    `code-design`, `conventional-commits`, `capture-context`, `dod` (gates
+    before a push, enforced by a `PreToolUse` hook), `start-task`, `finish-task`, `task-worktree`,
     `ship-pr` (rebase, push, PR, auto-merge policy (never by default), wait for
     CI in the foreground; a `Stop` hook blocks stopping on pending/red PRs),
     `git-cleanup`, and `session-retro`. Fully config-driven via

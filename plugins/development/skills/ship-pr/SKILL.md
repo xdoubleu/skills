@@ -21,6 +21,12 @@ repo this is just the matching area gates, except `dod-plan.sh` promotes
 `dod.fullLocalSkipPaths` (hosted-runtime-only workflow/CD orchestration whose
 behavior local full CI cannot exercise). Hosted CI is otherwise the full gate.
 
+## Commit messages
+
+Use the `conventional-commits` skill for commit messages and PR titles.
+`gh pr create --fill` takes its title from the commit/PR title, so keep it in
+Conventional Commits form.
+
 ## 1. Rebase on the latest default branch, then open the PR yourself
 
 Before opening the PR — not on every later push, see the note below — bring
