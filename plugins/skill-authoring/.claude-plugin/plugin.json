@@ -1,0 +1,7 @@
+{
+  "name": "skill-authoring",
+  "description": "Skill authoring and evaluation: skill-placement-review decides where a skill belongs, and skill-evals tests whether a skill works, which model/effort it needs, and whether it is still useful.",
+  "author": {
+    "name": "xdoubleu"
+  }
+}

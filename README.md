@@ -13,24 +13,36 @@ marketplace, and as a plain skills source by any other agent through the
 
 ```
 /plugin marketplace add xdoubleu/skills
-/plugin install core@xdoubleu-skills
-/plugin install session-ui@xdoubleu-skills
+/plugin install config@xdoubleu-skills
+/plugin install development@xdoubleu-skills
+/plugin install product-analysis@xdoubleu-skills
+/plugin install operations@xdoubleu-skills
+/plugin install skill-authoring@xdoubleu-skills
+/plugin install doc-budgets@xdoubleu-skills
+/plugin install session-ui-claude@xdoubleu-skills
 ```
 
-### OpenCode (skills + the core hooks as a plugin)
+`config` is the shared config loader (`config:repo-config`) that the other
+portable plugins need. `product-analysis` files tasks through its own
+`refine-task`; `operations` calls `product-analysis:refine-task` and
+`development:dod`. `development`'s `finish-task`/`dod` call its own
+`session-retro`.
+
+### OpenCode (skills + hooks as plugins)
 
 Install fresh from GitHub, globally:
 
 ```
 npx skills add xdoubleu/skills -g -a opencode --skill '*'
-opencode plugin add 'github:xdoubleu/skills#main::path:plugins/core'
+opencode plugin add 'github:xdoubleu/skills#main::path:plugins/development'
+opencode plugin add 'github:xdoubleu/skills#main::path:plugins/doc-budgets'
 ```
 
 The skills CLI writes `~/.agents/skills/` (OpenCode finds it by itself; update
-with `npx skills update -g`). The plugin is `plugins/core`: its OpenCode port
-(`opencode/server.js`) runs the same hooks as the Claude Code plugin — the
-`dod` push gate, the doc-budgets edit check, the capture-context reminder and
-the git-cleanup script — and a plugin added from the `main` branch follows it.
+with `npx skills update -g`). The hook-owning plugins ship their own OpenCode
+packages: `development` runs the `dod` push gate, the capture-context reminder,
+git-cleanup and the PR stop guard; `doc-budgets` runs the doc-budgets edit check.
+A plugin added from the `main` branch follows it.
 
 ### Any other agent (skills only, via the skills CLI)
 
@@ -46,48 +58,49 @@ Hooks and commands are Claude Code plugin mechanics; OpenCode gets them
 through the plugin above, and other agents only get the skills.
 
 Maintain a persistent local clone at `~/github/skills` for editing
-this repo — see `plugins/core/skills/skill-placement-review`.
+this repo — see `plugins/skill-authoring/skills/skill-placement-review`.
 
 ## Plugins
 
-- **core** — every portable skill and hook (skills are `core:<skill>`; index
-  in `plugins/core/README.md`):
-  - task lifecycle: `plan` (on request: a ~25-line plan in `plan-for-review.md`, then wait), `implement-work` (orchestrates a plan slice by slice: Opus writes failing tests, Sonnet implements, gates, read-only reviewers, `FOLLOWUPS.md`), `capture-context` (writes the user's added context and decisions down in the same turn), `dod` (every gate before a push, enforced by a `PreToolUse` hook), `start-task`, `finish-task`, `refine-task`, `refine-feature` for
-    factory-board tasks, the git steps they wrap (`task-worktree`: fresh
-    worktree off the default branch; `ship-pr`: rebase, push, PR, auto-merge
-    policy (never by default), wait for CI in the foreground; a `Stop` hook
-    blocks stopping on pending/red/conflicting PRs) and `git-cleanup` (a `SessionStart`
-    hook plus a skill that prune merged worktrees and branches, squash merges
-    included). Fully config-driven via `.agents/repo.json`
-    (gates per area, board tool names, labels, auto-merge policy, PR wait
-    command); schema in `plugins/core/README.md`. `FACTORY_JOB` mode is
-    retained for when the factory returns; the legacy factory/runner is paused.
-  - ops routines: `sentry-triage`, `postmortem`, `monitoring-sweep`,
-    `dependabot-triage`, `red-pr-repair`, `mobile-review`, `posthog-ux-discovery`,
-    `factory-retro`, `board-hygiene`, `prod-pentest`. Procedure lives here; tool
-    names come from the `ops` block of `.agents/repo.json` and repo facts
-    from the repo's `AGENTS.md` files; keys in `plugins/core/ops-routines.md`.
-    A skill whose tools aren't configured stops. Invoke them manually: the
-    scheduled routines are paused (deferred until the factory returns, or
-    dropped for board hygiene).
-  - agent hygiene: `session-retro` (reflects on a session's own
-    tool-call/CI history and ships the smallest fix as its own PR when
-    something real turns up), `skill-placement-review` (after creating or
-    editing a skill anywhere: project-specific or marketplace).
-  - `grilling`: vendored, unmodified copy of Matt Pocock's skill (MIT;
-    licence and source commit in `plugins/core/skills/grilling/`).
-  - doc budgets: per-file line budgets and a dead-path check for docs,
-    with built-in defaults (optional `.agents/doc-budgets.json`); `PostToolUse` hook, OpenCode plugin
-    and CI scripts (tag `doc-budgets-vX.Y.Z`). See `plugins/core/doc-budgets.md`.
-- **session-ui** — Claude Code-only UI (an OpenCode equivalent would be a
-  separate plugin). The `outbox` pane (`/outbox`: this session's worktrees, PRs
-  with CI state, artifacts, board tasks and docs), a plan sidebar (shows
-  `plan-for-review.md` when the `plan` skill writes it; `/plan-sidebar`), and
-  the status line (model/effort, context %, 5h/7d limits,
-  repo, every worktree the session visited, and a badge when the session's
-  marketplace version is behind the clone or upstream) plus `setup-statusline`.
-  A plugin can't register `statusLine`, so add it once to
-  `~/.claude/settings.json` and run `setup-statusline` to link the script:
+- **config** — shared config loader (skills are `config:<skill>`):
+  - `repo-config` loads and validates `.agents/repo.json` for every other
+    plugin; schema in `plugins/config/README.md`.
+- **development** — the coding and shipping loop (skills are
+  `development:<skill>`; index in `plugins/development/README.md`):
+  - `plan` (on request: a ~25-line plan in `plan-for-review.md`, then wait),
+    `implement-work` (orchestrates a plan slice by slice: Opus writes failing
+    tests, Sonnet implements, gates, read-only reviewers, `FOLLOWUPS.md`),
+    `code-design`, `capture-context`, `dod` (gates before a push, enforced by a
+    `PreToolUse` hook), `start-task`, `finish-task`, `task-worktree`,
+    `ship-pr` (rebase, push, PR, auto-merge policy (never by default), wait for
+    CI in the foreground; a `Stop` hook blocks stopping on pending/red PRs),
+    `git-cleanup`, and `session-retro`. Fully config-driven via
+    `.agents/repo.json`; schema in `plugins/config/README.md`. `FACTORY_JOB` mode
+    is retained for when the factory returns; the legacy factory/runner is
+    paused.
+- **product-analysis** — product, board and UX analysis (skills are
+  `product-analysis:<skill>`): `refine-task`, `refine-feature`, `board-hygiene`,
+  `factory-retro`, `posthog-ux-discovery`, `mobile-review`, plus `grilling`
+  (vendored, unmodified copy of Matt Pocock's skill, MIT; licence and source
+  commit in `plugins/product-analysis/skills/grilling/`). Config keys in
+  `plugins/product-analysis/README.md`.
+- **operations** — manual ops procedures (skills are `operations:<skill>`):
+  `sentry-triage`, `postmortem`, `monitoring-sweep`, `dependabot-triage`,
+  `red-pr-repair`, `prod-pentest`. Procedure and keys in
+  `plugins/operations/operations.md`. A skill whose tools aren't configured
+  stops. Scheduled routines are paused.
+- **skill-authoring** — skill authoring and evaluation (skills are
+  `skill-authoring:<skill>`): `skill-placement-review`, `skill-evals`.
+- **doc-budgets** — per-file line budgets and a dead-path check for docs, with
+  built-in defaults (optional `.agents/doc-budgets.json`); `PostToolUse` hook,
+  OpenCode package and CI scripts (tag `doc-budgets-vX.Y.Z`). See
+  `plugins/doc-budgets/doc-budgets.md`.
+- **session-ui-claude** — Claude Code-only UI (an OpenCode equivalent would be a
+  separate plugin). The `outbox` pane (`/outbox`), a plan sidebar (shows
+  `plan-for-review.md` when the `plan` skill writes it; `/plan-sidebar`), a
+  follow-ups sidebar, and the status line plus `setup-statusline`. A plugin
+  can't register `statusLine`, so add it once to `~/.claude/settings.json` and
+  run `setup-statusline` to link the script:
   ```json
   "statusLine": { "type": "command", "command": "~/.claude/statusline.sh" }
   ```
@@ -103,5 +116,5 @@ these skills in a project's `.claude/skills/`: OpenCode gets skills and hooks
 only from the marketplace, with no local copies, and repo-specific wrappers
 like the old `tools.xdoubleu.com` ones are gone. If a skill needs a new knob,
 add it to the marketplace skill and read it from config. Use
-`core:skill-placement-review` skill to decide this each time a skill is
+`skill-authoring:skill-placement-review` skill to decide this each time a skill is
 created or edited, anywhere.

@@ -1,0 +1,9 @@
+{
+  "name": "xdoubleu-skills-development",
+  "version": "0.0.0",
+  "description": "OpenCode package for the development plugin of xdoubleu/skills: the same hooks as the Claude Code plugin (dod push gate, capture-context reminder, git-cleanup). Install from the marketplace: opencode plugin add 'github:xdoubleu/skills#main::path:plugins/development'.",
+  "type": "module",
+  "exports": {
+    ".": "./opencode/server.js"
+  }
+}

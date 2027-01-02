@@ -1,0 +1,9 @@
+{
+  "name": "xdoubleu-skills-doc-budgets",
+  "version": "0.0.0",
+  "description": "OpenCode package for the doc-budgets plugin of xdoubleu/skills: the same PostToolUse edit hook as the Claude Code plugin. Install from the marketplace: opencode plugin add 'github:xdoubleu/skills#main::path:plugins/doc-budgets'.",
+  "type": "module",
+  "exports": {
+    ".": "./opencode/server.js"
+  }
+}

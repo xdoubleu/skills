@@ -1,0 +1,7 @@
+{
+  "name": "operations",
+  "description": "Operations routines for a factory-board repo: sentry-triage, postmortem, monitoring-sweep, dependabot-triage, red-pr-repair and prod-pentest. Reads `.agents/repo.json` via config:repo-config, files tasks through product-analysis:refine-task and uses development:dod for red-PR repairs.",
+  "author": {
+    "name": "xdoubleu"
+  }
+}

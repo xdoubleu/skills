@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Stand-in for `gh` in behaviour evals: answers `gh pr list` and `gh pr view` from
+# <git dir>/fake-prs.json, which eval-lib.sh writes. Anything else fails.
+set -euo pipefail
+db="$(git rev-parse --path-format=absolute --git-common-dir)/fake-prs.json"
+[ "${1:-}" = auth ] && { echo "Logged in to github.com"; exit 0; }
+[ "${1:-}" = pr ] || { echo "fake gh: unsupported: $*" >&2; exit 1; }
+cmd=${2:-}
+shift 2 || shift $#
+state=open head='' fields='' filter='' pr=''
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --*=*) opt=${1%%=*}; val=${1#*=}; shift; set -- "$opt" "$val" "$@"; continue ;;
+    -s | --state) state=$2; shift ;;
+    -H | --head) head=$2; shift ;;
+    -S | --search) [[ "$2" =~ head:([^ ]+) ]] && head=${BASH_REMATCH[1]}; shift ;;
+    --json) fields=$2; shift ;;
+    -q | --jq) filter=$2; shift ;;
+    -L | --limit | -R | --repo | -A | --author | -B | --base) shift ;;
+    -*) echo "fake gh: unsupported flag $1" >&2; exit 1 ;;
+    *) pr=$1 ;;
+  esac
+  shift
+done
+case "$cmd" in
+  list) out=$(jq --arg s "$state" --arg h "$head" \
+    '[.[] | select(($s == "all" or .state == ($s | ascii_upcase)) and ($h == "" or .headRefName == $h))]' "$db") ;;
+  view)
+    pr=${pr:-$(git branch --show-current)}
+    out=$(jq -e --arg p "$pr" 'map(select(.headRefName == $p or (.number | tostring) == $p)) | last // empty' "$db") \
+      || { echo "no pull requests found for branch \"$pr\"" >&2; exit 1; } ;;
+  *) echo "fake gh: unsupported: pr $cmd" >&2; exit 1 ;;
+esac
+if [ -z "$fields" ]; then
+  jq -r 'if type == "array" then .[] else . end | [.number, .title, .headRefName, .state] | @tsv' <<< "$out"
+  exit 0
+fi
+out=$(jq --arg f "$fields" '($f | split(",")) as $k
+  | def pick_: . as $o | reduce $k[] as $x ({}; .[$x] = $o[$x]);
+  if type == "array" then map(pick_) else pick_ end' <<< "$out")
+if [ -n "$filter" ]; then jq -r "$filter" <<< "$out"; else echo "$out"; fi

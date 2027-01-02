@@ -18,11 +18,11 @@ These are structural checks. Model-backed evals are run by hand, not by `make ch
 - **Triggers**: `evals/triggers.json` holds should/should-not-trigger prompts per skill
   (the docs gate requires two of each); `scripts/eval-triggers.sh` runs them against the
   descriptions.
-- **Behaviour**: `plugins/core/evals/<case>/` holds end-to-end cases: `setup.sh` builds a
+- **Behaviour**: each plugin's `evals/<case>/` holds end-to-end cases: `setup.sh` builds a
   repo (helpers in `evals/bin/eval-lib.sh`), `case.yaml` checks what the agent left behind.
   `scripts/eval-ladder.sh [case ...]` finds the cheapest model that passes each;
-  `scripts/eval-behaviour.sh` runs one model with and without the plugin. Skills that need
-  a board, an error tracker, production or real CI have no case yet.
+  `scripts/eval-behaviour.sh` runs one model with and without one plugin (`PLUGIN=<name>` or
+  `--case`). Skills that need a board, an error tracker, production or real CI have no case yet.
 - **Install**: `scripts/smoke.sh claude|opencode` installs the marketplace and checks
   every skill is listed.
 
@@ -47,7 +47,8 @@ Review by default: nothing auto-merges (`.agents/repo.json` `autoMerge` is absen
 `never`), and skills never arm auto-merge unless a repo explicitly allows it. The owner
 reads PRs; a change to a `SKILL.md` body or a hook script is `Verify: review`. Because
 consumers pin (below), a bad merge reaches no one until a pin is bumped, which is the
-second review.
+second review. A new plugin also needs its name added to the consumer's enabled
+plugins before its skills appear there.
 
 ## Versioning
 
@@ -60,7 +61,7 @@ second review.
   consumer's marketplace config and the `git-refs` datasource for
   `https://github.com/xdoubleu/skills`. The PR is the review point.
 - **Release tags** only where a consumer runs the scripts from CI rather than as a
-  plugin: `doc-budgets-vX.Y.Z` (see `plugins/core/doc-budgets.md`). Nothing else needs tags.
+  plugin: `doc-budgets-vX.Y.Z` (see `plugins/doc-budgets/doc-budgets.md`). Nothing else needs tags.
 
 ## Open work
 

@@ -1,0 +1,7 @@
+{
+  "name": "development",
+  "description": "The development loop: plan, implement-work, code-design, capture-context, dod, start/finish board tasks, task-worktree, ship-pr, git-cleanup and session-retro, with the SessionStart, dod push-gate and PR Stop hooks and their OpenCode package. Repo specifics come from `.agents/repo.json` via config:repo-config.",
+  "author": {
+    "name": "xdoubleu"
+  }
+}
