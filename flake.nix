@@ -1,4 +1,4 @@
-# The tools `make check` needs, for CI, factory jobs and local dev: `nix develop`.
+# The tools `make check` needs, for CI and local dev: `nix develop`.
 # nixpkgs (flake.lock) is the pin.
 {
   description = "xdoubleu/skills gates: shellcheck, jq and make";

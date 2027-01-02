@@ -11,7 +11,7 @@
           },
           {
             "type": "command",
-            "command": "[ -n \"$FACTORY_JOB\" ] || echo 'When the user comments on work (code, a PR, a text, how you worked) or corrects you, invoke the capture-context skill in that same turn: fix it, then answer \"how can this be made into a structural check?\".'",
+            "command": "echo 'When the user comments on work (code, a PR, a text, how you worked) or corrects you, invoke the capture-context skill in that same turn: fix it, then answer \"how can this be made into a structural check?\".'",
             "timeout": 5
           }
         ]

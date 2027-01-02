@@ -1,21 +1,19 @@
 ---
 name: red-pr-repair
-description: Drive every red or stuck PR in scope (the owner's, agent branches, Renovate/Dependabot) back to green and mergeable — diagnose the CI failure, rebase a conflict, re-run stale checks, or comment why it can't be fixed; never abandon. Handles a red default branch first. Use for "fix the red PRs", "unstall the dependency PRs", "run the red-PR repair sweep"; factory-job mode is diagnose only. Reads .agents/repo.json.
+description: Drive every red or stuck PR in scope (the owner's, agent branches, Renovate/Dependabot) back to green and mergeable — diagnose the CI failure, rebase a conflict, re-run stale checks, or comment why it can't be fixed; never abandon. Handles a red default branch first. Use for "fix the red PRs", "unstall the dependency PRs", "run the red-PR repair sweep". Reads .agents/repo.json.
 ---
 
 # red-pr-repair
 
 ## Config
 
-Load config with `config:repo-config`, required keys: `repoId`, `defaultBranch`, `ops.redPr.agentBranchPrefix`; read optional `autoMerge` from the same file. Unless `autoMerge` is explicitly `"allow"`, never arm auto-merge or merge. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop.
+Load config with `config:repo-config`, required keys: `repoId`, `defaultBranch`, `ops.redPr.agentBranchPrefix`; read optional `autoMerge` from the same file. Unless `autoMerge` is explicitly `"allow"`, never arm auto-merge or merge. Tool keys follow `config:repo-config`.
 
-Then read the repo's `AGENTS.md`, the `AGENTS.md` of each module in scope, and what they link for this work: the repo's docs, which hold its own tools, paths, thresholds and exceptions. They win on repo facts, this skill on procedure.
+Read repo facts as `config:repo-config` describes.
 
-A red default branch blocks deploys, so it always goes first. Always run
-unattended, even when a human invokes this: every decision is "act, or
-comment why not", never a question. This skill is invoked manually; its
-scheduled factory routine is deferred until the factory returns, and
-`monitoring-sweep` files tasks for PRs that stay red.
+A red default branch blocks deploys, so it always goes first. Never ask a
+question: every decision is "act, or comment why not". This skill is invoked
+manually; `monitoring-sweep` files tasks for PRs that stay red.
 
 **Scope (the only one; leave every other PR alone):**
 
@@ -114,23 +112,3 @@ why. Then move the PR's task (its `Task: … (<id>)` line, using whatever id
 format the card has) to Needs you with
 `board.moveTask`, and add a `board.commentTask` that links the comment. Never
 close or merge.
-
-A repair job commits on its own job branch, merging `origin/<pr-head>` into
-it (never checking out the PR head), and the runner pushes that to the PR's
-head branch. After a merge that moved files, `go build ./...` (or the
-area's build gate) in every touched module is required before publishing,
-even when lint or test can't run.
-
-## 4. Factory-job mode (diagnose only; when the factory runs)
-
-Used when run under `FACTORY_JOB`; the scheduled routine is deferred with the
-factory. The job's sandbox has no `gh`. Read GitHub with
-`curl -fsS --noproxy '*' "$WARDCASE_PROXY/cred-gh/<REST path>"` (GET only),
-using the `pulls`, `actions/runs` and `actions/jobs/<id>/logs` endpoints
-(the proxy follows the log redirect). Use the sweep's scope and trust rules;
-a red default branch is in scope and goes first. Work the candidates one at a
-time in this session. For each, file one refined task through `product-analysis:refine-task`,
-or comment on the existing one (Backlog, label `routine-found`; never Ready), with
-the failing job, the root cause and a concrete fix. Say when a failure is a
-flake, and mark a diagnosis without a log as unconfirmed. Never push, branch
-or open a PR. The outcome file's first line is the one-line summary.

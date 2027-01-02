@@ -7,9 +7,9 @@ description: Review freshly-written frontend code for mobile usability — measu
 
 ## Config
 
-Load config with `config:repo-config`, required keys: `ops.web.dir`, `ops.web.viewport`. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop.
+Load config with `config:repo-config`, required keys: `ops.web.dir`, `ops.web.viewport`. Tool keys follow `config:repo-config`.
 
-Then read the repo's `AGENTS.md`, the `AGENTS.md` of each module in scope, and what they link for this work: the repo's docs, which hold its own tools, paths, thresholds and exceptions. They win on repo facts, this skill on procedure.
+Read repo facts as `config:repo-config` describes.
 
 This skill runs before `finish-task`. It opens no tasks or PRs: deferred
 findings go on the current task or a `refine-task` follow-up.

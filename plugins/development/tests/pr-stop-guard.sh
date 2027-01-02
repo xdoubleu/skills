@@ -77,10 +77,7 @@ cat > "$json" <<'JSON'
 JSON
 expect 0 "{\"cwd\":\"$tmp\",\"stop_hook_active\":true}"
 
-# Factory jobs and repos without config are outside this guard.
-if printf '%s' "$payload" | FACTORY_JOB=1 sh "$guard" >/dev/null 2>&1; then :; else
-  echo "FAIL: guard blocked in FACTORY_JOB" >&2; exit 1
-fi
+# Repos without config are outside this guard.
 mv .agents/repo.json repo.json
 expect 0 "$payload"
 mv repo.json .agents/repo.json

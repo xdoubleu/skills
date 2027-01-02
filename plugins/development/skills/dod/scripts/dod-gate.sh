@@ -1,8 +1,7 @@
 #!/bin/sh
 # PreToolUse hook: block `git push` / `gh pr create` unless HEAD carries a valid dod stamp.
-# Active only in repos with .agents/repo.json; never in factory jobs.
+# Active only in repos with .agents/repo.json.
 input=$(cat)
-[ -z "${FACTORY_JOB:-}" ] || exit 0
 cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // empty' 2>/dev/null) || exit 0
 printf '%s' "$cmd" | grep -Eq '(^|[;&|(]|&&)[[:space:]]*(git([[:space:]]+(-C|-c)[[:space:]]+[^[:space:]]+|[[:space:]]+-[^[:space:]]+)*[[:space:]]+push|gh[[:space:]]+pr[[:space:]]+create)([[:space:]]|$)' || exit 0
 # Check the repo the command targets: `git -C <dir>`, else the last `cd <dir>`, else the hook's cwd.

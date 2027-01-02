@@ -7,9 +7,9 @@ description: Check unresolved production errors in the error tracker (Sentry), r
 
 ## Config
 
-Load config with `config:repo-config`, required keys: `repoId`, `board.listTasks`, `board.createTask`, `ops.tools.errors`. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop.
+Load config with `config:repo-config`, required keys: `repoId`, `board.listTasks`, `board.createTask`, `ops.tools.errors`. Tool keys follow `config:repo-config`.
 
-Then read the repo's `AGENTS.md`, the `AGENTS.md` of each module in scope, and what they link for this work: the repo's docs, which hold its own tools, paths, thresholds and exceptions. They win on repo facts, this skill on procedure.
+Read repo facts as `config:repo-config` describes.
 
 Every untracked unresolved error gets a root-caused board task. An error
 resolves through the fix's deploy, never through triage.

@@ -162,8 +162,8 @@ wait for review.
 
 The development plugin's `Stop` hook (`scripts/pr-stop-guard.sh`) blocks ending a turn
 while the branch's open PR has pending or failing checks or a merge conflict,
-and points you back here; it is off under `FACTORY_JOB` and after one block per
-turn, so still run the wait script rather than relying on it.
+and points you back here; it is off after one block per turn, so still run the
+wait script rather than relying on it.
 
 ## 4. Before calling it ready
 

@@ -56,7 +56,7 @@ plugins before its skills appear there.
   by version; with none, the commit SHA is the version and every new commit is an update.
 - **Consumers pin the marketplace to a commit**, the same as the third-party
   marketplaces. Device configs that float `xdoubleu-skills` should pin too: a floating
-  `main` means one bad merge reaches every harness and every unattended job at once.
+  `main` means one bad merge reaches every harness at once.
 - **Bumping the pin**: Renovate with a `customManagers` regex manager over the
   consumer's marketplace config and the `git-refs` datasource for
   `https://github.com/xdoubleu/skills`. The PR is the review point.

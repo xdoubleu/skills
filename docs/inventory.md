@@ -1,9 +1,8 @@
 # Inventory
 
 Seven plugins, 28 skills. Consumers are the repos and harnesses that install
-them: `wardcase` (via its `[[marketplace]]` config, which feeds every harness
-and, when the factory runs, every unattended job), `tools.xdoubleu.com`, and
-device configs (floating `xdoubleu-skills`). Per-repo usage is not recorded
+them: `wardcase` (via its `[[marketplace]]` config, which feeds every harness),
+`tools.xdoubleu.com`, and device configs (floating `xdoubleu-skills`). Per-repo usage is not recorded
 here; the consumer's own config is the source of truth, so
 `grep -r xdoubleu-skills` there.
 
@@ -12,8 +11,8 @@ Portable plugins:
 | Plugin | Skills / hooks | What it does | Config it reads | Overlaps |
 |---|---|---|---|---|
 | `config` | `repo-config` | shared `.agents/repo.json` loader | none | none |
-| `development` | `plan`, `implement-work`, `code-design`, `conventional-commits`, `capture-context`, `dod`, `start-task`, `finish-task`, `task-worktree`, `ship-pr`, `git-cleanup`, `session-retro` (+ SessionStart, PreToolUse and Stop hooks, OpenCode package) | coding/shipping loop: gates per area, Checks line, worktree, PR, foreground CI wait, prune merged branches, session retro | `.agents/repo.json` (`start`/`finish` only) | `finish-task` CI repair vs `red-pr-repair`; `session-retro` vs `factory-retro` |
-| `product-analysis` | `refine-task`, `refine-feature`, `board-hygiene`, `factory-retro`, `posthog-ux-discovery`, `mobile-review`, `grilling` (vendored) | product specs, board/factory analysis, UX audits, round-by-round interview | board keys, `ops.tools.jobStats`, `ops.tools.analytics`, `ops.analyticsQueries`, `ops.web` | none |
+| `development` | `plan`, `implement-work`, `code-design`, `conventional-commits`, `capture-context`, `dod`, `start-task`, `finish-task`, `task-worktree`, `ship-pr`, `git-cleanup`, `session-retro` (+ SessionStart, PreToolUse and Stop hooks, OpenCode package) | coding/shipping loop: gates per area, worktree, PR, foreground CI wait, prune merged branches, session retro | `.agents/repo.json` (`start`/`finish` only) | `finish-task` CI repair vs `red-pr-repair` |
+| `product-analysis` | `refine-task`, `refine-feature`, `board-hygiene`, `posthog-ux-discovery`, `mobile-review`, `grilling` (vendored) | product specs, board analysis, UX audits, round-by-round interview | board keys, `ops.tools.analytics`, `ops.analyticsQueries`, `ops.web` | none |
 | `operations` | `sentry-triage`, `postmortem`, `monitoring-sweep`, `dependabot-triage`, `red-pr-repair`, `prod-pentest` | manual ops procedures; scheduled routines paused | `ops` block of `.agents/repo.json` plus the repo's `AGENTS.md` files | `red-pr-repair` vs `finish-task` CI repair |
 | `skill-authoring` | `skill-placement-review`, `skill-evals` | skill placement and evals | none | none |
 | `doc-budgets` | PostToolUse hook, OpenCode package, CI scripts | per-file line budgets, dead-path check | built-in defaults; optional `.agents/doc-budgets.json` | none |

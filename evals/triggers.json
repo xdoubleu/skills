@@ -49,16 +49,6 @@
       "Why is my lockfile out of date?"
     ]
   },
-  "factory-retro": {
-    "should": [
-      "Run the factory retro",
-      "Review recent factory jobs for recurring failures"
-    ],
-    "should_not": [
-      "Run a retro on this chat session's tool calls",
-      "Write a sprint retrospective for the team"
-    ]
-  },
   "mobile-review": {
     "should": [
       "Review the web UI at phone sizes",
@@ -136,8 +126,8 @@
       "How could this session have been done more efficiently?"
     ],
     "should_not": [
-      "Run the factory retro over recent jobs",
-      "Summarize what we did today"
+      "Run the board hygiene pass",
+      "Write a sprint retrospective for the team"
     ]
   },
   "skill-placement-review": {
