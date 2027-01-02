@@ -9,7 +9,7 @@ Generic opening move for a board task; wraps `task-worktree`.
 
 ## Config
 
-Load config with `core:repo-config`, required keys: `repoId`, `board.getTask`, `board.moveTask`, `board.commentTask`. Call the board tools by the names under `board.*`; tasks live on the factory board, there is no GitHub-issue mode.
+Load config with `config:repo-config`, required keys: `repoId`, `board.getTask`, `board.moveTask`, `board.commentTask`. Call the board tools by the names under `board.*`; tasks live on the factory board, there is no GitHub-issue mode.
 
 1. Fetch the task with `board.getTask`. Read the body, comments and linked jobs.
 2. Fit check: if it clearly cannot be done in one job (several areas, or a migration plus new API plus UI), do not start. Slice it with `board.createTask` (Backlog, `repoId`) and comment the ids on the task.

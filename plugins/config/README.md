@@ -1,21 +1,19 @@
-# core
+# config
 
-Shared portable foundations for this marketplace (skills are `core:<skill>`):
+Shared config loader for this marketplace (skills are `config:<skill>`):
 
 - `repo-config` — loads and validates `.agents/repo.json` for every other plugin.
-  Other plugins call `core:repo-config`; it owns no repo-specific behavior.
-- `grilling` — vendored, unmodified copy of Matt Pocock's skill (MIT; licence and
-  source commit in `skills/grilling/`).
+  Other plugins call `config:repo-config`; it owns no repo-specific behavior.
 
-Install with `/plugin install core@xdoubleu-skills`. It has no hooks and no
-OpenCode package; the hook-owning plugins ship their own. `core` exists so that
-other plugins can call one shared config loader (`core:repo-config`) by skill
+Install with `/plugin install config@xdoubleu-skills`. It has no hooks and no
+OpenCode package; the hook-owning plugins ship their own. `config` exists so that
+other plugins can call one shared config loader (`config:repo-config`) by skill
 name instead of duplicating its script or depending on a domain plugin (which
 would install that plugin's hooks).
 
 ## Config: `.agents/repo.json`
 
-Every portable plugin reads this file through `core:repo-config`
+Every portable plugin reads this file through `config:repo-config`
 (`skills/repo-config/scripts/repo-config.sh <key> ...`): a missing file, invalid
 JSON or missing required key stops the skill with
 `repo.json: missing key "<dotted.path>"` (or `invalid JSON` / `not found` /
@@ -92,4 +90,4 @@ UX-audit keys live with `product-analysis` (`product-analysis/README.md`).
 
 ## Tests
 
-`bash plugins/core/tests/run.sh` (run by `make check`).
+`bash plugins/config/tests/run.sh` (run by `make check`).

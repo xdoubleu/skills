@@ -7,7 +7,7 @@ description: Drive every red or stuck PR in scope (the owner's, agent branches, 
 
 ## Config
 
-Load config with `core:repo-config`, required keys: `repoId`, `defaultBranch`, `ops.redPr.agentBranchPrefix`; read optional `autoMerge` from the same file. Unless `autoMerge` is explicitly `"allow"`, never arm auto-merge or merge. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop.
+Load config with `config:repo-config`, required keys: `repoId`, `defaultBranch`, `ops.redPr.agentBranchPrefix`; read optional `autoMerge` from the same file. Unless `autoMerge` is explicitly `"allow"`, never arm auto-merge or merge. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop.
 
 Then read the repo's `AGENTS.md`, the `AGENTS.md` of each module in scope, and what they link for this work: the repo's docs, which hold its own tools, paths, thresholds and exceptions. They win on repo facts, this skill on procedure.
 

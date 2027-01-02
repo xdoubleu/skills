@@ -5,14 +5,14 @@ description: Refine one factory-board task — grill its scope, then write the s
 
 # Refine Task
 
-Single-task refinement; wraps `core:grilling`.
+Single-task refinement; wraps `product-analysis:grilling`.
 
 ## Config
 
-Load config with `core:repo-config`, required keys: `repoId`, `board.getTask`, `board.updateTask`, `labels.types`, `labels.scopes`, `priorityRule`. Call the board tools by the names under `board.*`; tasks live on the factory board, there is no GitHub-issue mode.
+Load config with `config:repo-config`, required keys: `repoId`, `board.getTask`, `board.updateTask`, `labels.types`, `labels.scopes`, `priorityRule`. Call the board tools by the names under `board.*`; tasks live on the factory board, there is no GitHub-issue mode.
 
 1. `board.getTask`; search `board.listTasks` (no filter on repo if a dependency may live elsewhere) for duplicates and dependencies.
-2. Invoke `core:grilling` on the scope, round by round, until acceptance criteria are concrete. Ask; do not guess.
+2. Invoke `product-analysis:grilling` on the scope, round by round, until acceptance criteria are concrete. Ask; do not guess.
 3. `board.updateTask`: a body in the card's spec format, one type and one scope from the config lists (`labels.fallbackScope` if none fits), and priority by `priorityRule`.
    - **Feature:** **Outcome**, **Evidence** (a docs line, signal or request), **Done when** — each Done when line ends `→ check:` with a test or command; `owner retest (<what>)` only for what no agent can check.
    - **Bug:** **Signal** (with repro), **Root cause**; done when the reported bug is gone. An unknown root cause makes it a spike.

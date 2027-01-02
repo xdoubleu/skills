@@ -1,9 +1,9 @@
 # product-analysis
 
 Product and board analysis (skills are `product-analysis:<skill>`). Install with
-`/plugin install product-analysis@xdoubleu-skills`; it needs `core`
-(`core:repo-config`, `core:grilling`). Refining tasks files through this same
-plugin; only the owner moves cards to Ready.
+`/plugin install product-analysis@xdoubleu-skills`; it needs `config`
+(`config:repo-config`). Refining tasks files through this same plugin; only the
+owner moves cards to Ready.
 
 | Skill | Needs | Does |
 |---|---|---|
@@ -13,6 +13,7 @@ plugin; only the owner moves cards to Ready.
 | `factory-retro` | `ops.tools.jobStats` | Cluster job retros and timings, mark duplicate retros, and file the gaps. |
 | `posthog-ux-discovery` | `ops.tools.analytics` | Mine PostHog for friction signals and file evidence-backed tasks. |
 | `mobile-review` | `ops.web.dir`, `ops.web.viewport` | Measure and read changed web code at phone size. |
+| `grilling` | none | Vendored Matt Pocock interview (MIT; licence and source commit in `skills/grilling/`), used by `refine-*`. |
 
 ## Config
 
@@ -41,8 +42,8 @@ plugin; only the owner moves cards to Ready.
 A referenced tool key is a full MCP tool name or its tail, matched
 case-insensitively against the end of a session tool's name; absent from the
 session counts as not configured, so the skill says so and stops. All also need
-`repoId` and the `board.*` tools they call (see the `core` plugin README), loaded
-through `core:repo-config`. Repo facts (app layout, routes, targets) come from
+`repoId` and the `board.*` tools they call (see the `config` plugin README), loaded
+through `config:repo-config`. Repo facts (app layout, routes, targets) come from
 the repo's `AGENTS.md` files and docs; never from skill-specific files in the
 repo.
 

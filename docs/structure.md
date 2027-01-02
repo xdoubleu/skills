@@ -27,16 +27,17 @@ plugins/<plugin>/
 - The plugin-level `scripts/` is only for code no skill runs (a hook's own helper).
 - Another plugin's script is never called by path: invoke its skill
   (`<plugin>:<skill>`) instead, since plugins install independently.
-- Portable skills are split by domain: shared foundations in `core`
-  (`repo-config`, vendored `grilling`), the coding/shipping loop in
-  `development`, product/board/UX analysis in `product-analysis`, ops routines in
+- Portable skills are split by domain: the shared config loader in `config`
+  (`repo-config`), the coding/shipping loop in `development`, product/board/UX
+  analysis and vendored `grilling` in `product-analysis`, ops routines in
   `operations`, skill authoring/evaluation in `skill-authoring`, and doc rules
   with their hook in `doc-budgets`. Hooks live in the plugin whose skills own
   their scripts; a hook-owning plugin ships its own OpenCode package. A
-  Claude Code-specific plugin is named with `claude` (`claude-session-ui`).
+  Claude Code-specific plugin has `claude` in its name but does not start with
+  `claude-` (`session-ui-claude`).
 - Each plugin may have several `tests/*.sh`; its `tests/run.sh` runs them all.
   Behaviour evals live in the owning plugin's `evals/`.
-- Repo config is read through `core:repo-config`, never by a skill's own
+- Repo config is read through `config:repo-config`, never by a skill's own
   prose; the file is `.agents/repo.json` in the consuming repo.
 - Fast commit-time checks belong in the repo's real git pre-commit hook, not a
   `dod` config list; `dod` enforces area gates and full-local commands before push.

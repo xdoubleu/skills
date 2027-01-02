@@ -75,7 +75,7 @@ whether it *could* be split into a generic core plus repo config — see Step 3
 be config-driven (read a small JSON/YAML file at a conventional path in the
 consuming project, falling back to asking the user and writing that file on
 first use) over parameterizing every value inline — see
-`core`'s `.agents/repo.json` convention for the pattern to
+`config`'s `.agents/repo.json` convention for the pattern to
 copy. Continue to Step 2.
 
 ## Step 2 — Add or update the plugin in the marketplace
@@ -85,7 +85,7 @@ In the `~/github/skills` checkout:
 1. `git pull` first — don't work from a stale clone.
 2. New portable skill: put it in the functional plugin that owns it in this
    marketplace (`plugins/development`, `plugins/product-analysis`,
-   `plugins/operations`, `plugins/skill-authoring`, the shared `plugins/core`,
+   `plugins/operations`, `plugins/skill-authoring`, the shared `plugins/config`,
    or `plugins/doc-budgets` for doc rules). Skills that work in both Claude Code
    and OpenCode stay portable; only a harness-specific skill (Claude Code UI)
    gets its own plugin: `plugins/<name>/.claude-plugin/plugin.json` plus an

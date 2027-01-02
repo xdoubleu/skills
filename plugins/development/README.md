@@ -2,8 +2,8 @@
 
 The coding and shipping loop for repos whose tasks live on the factory board.
 Skills are `development:<skill>`. Install with
-`/plugin install development@xdoubleu-skills`; it also needs the `core`
-plugin for `core:repo-config`.
+`/plugin install development@xdoubleu-skills`; it also needs the `config`
+plugin for `config:repo-config`.
 
 | Skill | Wraps | Does |
 |---|---|---|
@@ -22,7 +22,7 @@ plugin for `core:repo-config`.
 Refinement and board analysis live in `product-analysis`; routine operations
 live in `operations`. No skill hard-codes a repo: a repo with only
 `.agents/repo.json` can run `start-task` and `finish-task`. There is no
-GitHub-issue mode. The `.agents/repo.json` schema is in the `core` plugin README.
+GitHub-issue mode. The `.agents/repo.json` schema is in the `config` plugin README.
 
 ## Hooks
 

@@ -1,6 +1,6 @@
 {
   "name": "product-analysis",
-  "description": "Product and board analysis: refine-task and refine-feature turn vague work into sliced specs; board-hygiene and factory-retro reconcile and analyze the board and factory jobs; posthog-ux-discovery and mobile-review audit product UX. Reads `.agents/repo.json` via core:repo-config.",
+  "description": "Product, board and UX analysis, plus the vendored grilling interview: refine-task and refine-feature turn vague work into sliced specs; board-hygiene and factory-retro reconcile and analyze the board and factory jobs; posthog-ux-discovery and mobile-review audit product UX. Reads `.agents/repo.json` via config:repo-config.",
   "author": {
     "name": "xdoubleu"
   }

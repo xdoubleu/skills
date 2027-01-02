@@ -7,5 +7,5 @@ Vendored, unmodified, from <https://github.com/mattpocock/skills>.
 - Licence: MIT, Copyright (c) 2026 Matt Pocock (see `LICENSE`)
 
 To update, copy the directory again from a newer upstream commit and change the
-commit above (keep `LICENSE` and this file). Ships in the `core` plugin
-(`core:grilling`).
+commit above (keep `LICENSE` and this file). Ships in the `product-analysis` plugin
+(`product-analysis:grilling`).

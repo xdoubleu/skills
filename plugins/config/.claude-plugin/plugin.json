@@ -1,0 +1,7 @@
+{
+  "name": "config",
+  "description": "Shared config loader: `repo-config` loads and validates `.agents/repo.json` for every other portable plugin. Other plugins depend on this one.",
+  "author": {
+    "name": "xdoubleu"
+  }
+}

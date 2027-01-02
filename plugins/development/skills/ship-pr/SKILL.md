@@ -154,7 +154,7 @@ production behavior. Once the script exits 0, report the PR URL. If step 2
 armed auto-merge, report that it will merge on green; otherwise, stop here and
 wait for review.
 
-The core plugin's `Stop` hook (`scripts/pr-stop-guard.sh`) blocks ending a turn
+The development plugin's `Stop` hook (`scripts/pr-stop-guard.sh`) blocks ending a turn
 while the branch's open PR has pending or failing checks or a merge conflict,
 and points you back here; it is off under `FACTORY_JOB` and after one block per
 turn, so still run the wait script rather than relying on it.

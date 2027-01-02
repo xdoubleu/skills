@@ -7,7 +7,7 @@ description: Mine PostHog product analytics and session replay for friction sign
 
 ## Config
 
-Load config with `core:repo-config`, required keys: `repoId`, `board.listTasks`, `board.createTask`, `board.moveTask`, `ops.tools.analytics`. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop.
+Load config with `config:repo-config`, required keys: `repoId`, `board.listTasks`, `board.createTask`, `board.moveTask`, `ops.tools.analytics`. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop.
 
 Then read the repo's `AGENTS.md`, the `AGENTS.md` of each module in scope, and what they link for this work: the repo's docs, which hold its own tools, paths, thresholds and exceptions. They win on repo facts, this skill on procedure.
 

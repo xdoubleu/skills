@@ -1,7 +1,0 @@
-{
-  "name": "core",
-  "description": "Shared portable foundations for xdoubleu/skills: `repo-config` loads and validates `.agents/repo.json` for every other plugin, and `grilling` is the vendored Matt Pocock interview skill (MIT). Other portable plugins depend on this one.",
-  "author": {
-    "name": "xdoubleu"
-  }
-}

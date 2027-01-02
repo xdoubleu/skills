@@ -23,7 +23,7 @@ Board reconciliation, factory retros and product/UX audits live in the
 `product-analysis` plugin.
 
 All of them also need `repoId` and the `board.*` tools they call (see the
-`core` plugin README), load them through `core:repo-config`, and file tasks through
+`config` plugin README), load them through `config:repo-config`, and file tasks through
 `product-analysis:refine-task` in **Backlog** — only the owner moves cards to Ready. A skill
 whose keys or tools are missing stops.
 OpenCode: `npx skills add xdoubleu/skills -a opencode --skill <name> …`.

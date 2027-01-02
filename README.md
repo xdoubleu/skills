@@ -13,17 +13,17 @@ marketplace, and as a plain skills source by any other agent through the
 
 ```
 /plugin marketplace add xdoubleu/skills
-/plugin install core@xdoubleu-skills
+/plugin install config@xdoubleu-skills
 /plugin install development@xdoubleu-skills
 /plugin install product-analysis@xdoubleu-skills
 /plugin install operations@xdoubleu-skills
 /plugin install skill-authoring@xdoubleu-skills
 /plugin install doc-budgets@xdoubleu-skills
-/plugin install claude-session-ui@xdoubleu-skills
+/plugin install session-ui-claude@xdoubleu-skills
 ```
 
-`core` is the shared foundation (`core:repo-config`, `core:grilling`) that the
-other portable plugins need. `product-analysis` files tasks through its own
+`config` is the shared config loader (`config:repo-config`) that the other
+portable plugins need. `product-analysis` files tasks through its own
 `refine-task`; `operations` calls `product-analysis:refine-task` and
 `development:dod`. `development`'s `finish-task`/`dod` call its own
 `session-retro`.
@@ -62,11 +62,9 @@ this repo — see `plugins/skill-authoring/skills/skill-placement-review`.
 
 ## Plugins
 
-- **core** — shared portable foundations (skills are `core:<skill>`):
+- **config** — shared config loader (skills are `config:<skill>`):
   - `repo-config` loads and validates `.agents/repo.json` for every other
-    plugin; schema in `plugins/core/README.md`.
-  - `grilling`: vendored, unmodified copy of Matt Pocock's skill (MIT;
-    licence and source commit in `plugins/core/skills/grilling/`).
+    plugin; schema in `plugins/config/README.md`.
 - **development** — the coding and shipping loop (skills are
   `development:<skill>`; index in `plugins/development/README.md`):
   - `plan` (on request: a ~25-line plan in `plan-for-review.md`, then wait),
@@ -77,12 +75,14 @@ this repo — see `plugins/skill-authoring/skills/skill-placement-review`.
     `ship-pr` (rebase, push, PR, auto-merge policy (never by default), wait for
     CI in the foreground; a `Stop` hook blocks stopping on pending/red PRs),
     `git-cleanup`, and `session-retro`. Fully config-driven via
-    `.agents/repo.json`; schema in `plugins/core/README.md`. `FACTORY_JOB` mode
+    `.agents/repo.json`; schema in `plugins/config/README.md`. `FACTORY_JOB` mode
     is retained for when the factory returns; the legacy factory/runner is
     paused.
-- **product-analysis** — product and board analysis (skills are
+- **product-analysis** — product, board and UX analysis (skills are
   `product-analysis:<skill>`): `refine-task`, `refine-feature`, `board-hygiene`,
-  `factory-retro`, `posthog-ux-discovery`, `mobile-review`. Config keys in
+  `factory-retro`, `posthog-ux-discovery`, `mobile-review`, plus `grilling`
+  (vendored, unmodified copy of Matt Pocock's skill, MIT; licence and source
+  commit in `plugins/product-analysis/skills/grilling/`). Config keys in
   `plugins/product-analysis/README.md`.
 - **operations** — manual ops procedures (skills are `operations:<skill>`):
   `sentry-triage`, `postmortem`, `monitoring-sweep`, `dependabot-triage`,
@@ -95,7 +95,7 @@ this repo — see `plugins/skill-authoring/skills/skill-placement-review`.
   built-in defaults (optional `.agents/doc-budgets.json`); `PostToolUse` hook,
   OpenCode package and CI scripts (tag `doc-budgets-vX.Y.Z`). See
   `plugins/doc-budgets/doc-budgets.md`.
-- **claude-session-ui** — Claude Code-only UI (an OpenCode equivalent would be a
+- **session-ui-claude** — Claude Code-only UI (an OpenCode equivalent would be a
   separate plugin). The `outbox` pane (`/outbox`), a plan sidebar (shows
   `plan-for-review.md` when the `plan` skill writes it; `/plan-sidebar`), a
   follow-ups sidebar, and the status line plus `setup-statusline`. A plugin
