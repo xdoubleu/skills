@@ -21,6 +21,16 @@ repo this is just the matching area gates, except `dod-plan.sh` promotes
 `dod.fullLocalSkipPaths` (hosted-runtime-only workflow/CD orchestration whose
 behavior local full CI cannot exercise). Hosted CI is otherwise the full gate.
 
+## Commit messages
+
+Use Conventional Commits everywhere: `<type>[(<scope>)][!]: <summary>`.
+`type` is one of `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`,
+`build`, `ci`, `chore` or `revert`; `scope` is optional (module, app or area,
+e.g. `api`, `web`, `infra`); the summary is imperative, lowercase and has no
+trailing period. Mark a breaking change with `!` before the colon and explain
+it in a `BREAKING CHANGE:` footer. One logical change per commit. Use the same
+form for PR titles, including `gh pr create --fill`.
+
 ## 1. Rebase on the latest default branch, then open the PR yourself
 
 Before opening the PR — not on every later push, see the note below — bring

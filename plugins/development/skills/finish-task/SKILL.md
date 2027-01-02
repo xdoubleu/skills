@@ -17,7 +17,7 @@ Invoke `dod`: its `dod-plan.sh` evaluates `.agents/repo.json` for the changed fi
 
 ## 2. Factory job (`FACTORY_JOB` set)
 
-Offline: no `gh`, no push, no PR wait. Commit locally. Write `$FACTORY_OUTCOME_PATH`: first line the PR title, then what was done and what is left. The final line is exactly one `Checks: <gate>=<pass|fail|not run>, ...` line (one entry per gate run, no text after it); keep exactly one when rewriting. Stop here.
+Offline: no `gh`, no push, no PR wait. Commit locally with a Conventional Commit message (`<type>[(<scope>)]: <summary>`; rules in `ship-pr`). Write `$FACTORY_OUTCOME_PATH`: first line the PR title (same Conventional Commit form), then what was done and what is left. The final line is exactly one `Checks: <gate>=<pass|fail|not run>, ...` line (one entry per gate run, no text after it); keep exactly one when rewriting. Stop here.
 
 ## 3. Interactive
 

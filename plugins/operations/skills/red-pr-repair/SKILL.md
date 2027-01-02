@@ -50,7 +50,9 @@ earlier comments.
      2. **Determinable fix** (dependency conflict, lint, a test updated for
         a bump's behaviour change, a merge conflict). Fix it, verify it
         locally with the `development:dod` skill (PR dependencies are untrusted
-        code), commit and push. In a `dod.pushGate: ci` repo run the fast
+        code), commit with a Conventional Commit message (e.g.
+        `fix(deps): update lockfile` or `chore(ci): repair workflow`; rules in
+        `development:ship-pr`), and push. In a `dod.pushGate: ci` repo run the fast
         configured pre-flight and targeted checks for the failing job; do not
         run the full local matrix on every repair push unless `dod-plan.sh`
         sets `fullLocal: true` because a changed file matches
