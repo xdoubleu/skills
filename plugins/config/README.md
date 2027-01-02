@@ -58,8 +58,7 @@ whose config has every requested key and adds `_root` (its path).
     "commands": ["make ci"],
     "ciOnly": ["Kobo Gateway (macOS)", "Nix Flake"],
     "ciCheck": "ci-pass"
-  },
-  "factory": { "finishCommand": "make factory/finish" }
+  }
 }
 ```
 
@@ -83,9 +82,8 @@ whose config has every requested key and adds `_root` (its path).
 | `prWaitCommand` | no | Overrides the bundled `development:ship-pr` script `skills/ship-pr/scripts/pr_wait.sh <pr> [merged\|mergeable]`, which waits for the PR's checks, then its merge (default `mergeable`: green and conflict-free, for review without auto-merge). |
 | `worktreeRoot` | no | Where `task-worktree` puts this repo's worktrees; `~` and `{repo}` expand, relative paths are from the repo root. Default `<parent of the main checkout>/_worktrees/<repo>` (e.g. `~/github/_worktrees/tools`). |
 | `decisionLog` | no | Optional path of the decision log `capture-context` appends to (`~` expands). Absent: `capture-context` writes to the plan or doc the session is already working from and says so; it never invents a path. |
-| `factory.finishCommand` | no | Single command that runs every gate offline and prints the `Checks:` line. If absent, the skill runs each area's gates itself. |
 
-Ops keys live with `operations` (`operations/operations.md`); board, factory and
+Ops keys live with `operations` (`operations/operations.md`); board and
 UX-audit keys live with `product-analysis` (`product-analysis/README.md`).
 
 ## Tests

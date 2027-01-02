@@ -9,7 +9,7 @@ The one definition of "ready to push". `ship-pr`, `finish-task` and `red-pr-repa
 
 ## Config
 
-Load config with `repo-config`. The gates are `dod.commands` (repo-wide, e.g. the repo's full local CI) and, when the repo splits them by path, `areas[]`. A repo with neither has no definition of done: say so and stop. Never guess a gate.
+Load config with `config:repo-config`. The gates are `dod.commands` (repo-wide, e.g. the repo's full local CI) and, when the repo splits them by path, `areas[]`. A repo with neither has no definition of done: say so and stop. Never guess a gate.
 
 Evaluate the plan with `sh "scripts/dod-plan.sh"` (the script lives in this skill's folder) from the repo root — `cd` to `_root` first if `repo-config` resolved a multi-repo workspace child. It reads `.agents/repo.json` and the changed files and prints JSON: `localCommands` (run these), `delegatedCommands` (left to CI), `fullLocal`, `fullLocalMatches`, `fullLocalSkipMatches`, `areas`, `ciOnly` and `ciCheck`. Follow the plan; never decide the scope yourself. Rerun it whenever the config or diff changes.
 
@@ -40,8 +40,7 @@ A gate that cannot run here (needs docker, nix, macOS, secrets) is `not run: <re
 When the change touches code, a reviewer checks it as `code-design` describes under
 Reviewing. One review covers the change: run it again only when later commits alter the
 design (a new type, interface, dependency or decision), not for a small fix. Fix `REWORK`
-findings and rerun the gates; name the debt you leave in the report. Under `FACTORY_JOB`
-skip it and leave it out of the report.
+findings and rerun the gates; name the debt you leave in the report.
 
 ## 3. Record
 
@@ -65,10 +64,10 @@ Before reporting work as done or a gate as passed:
 
 ## 5. Report
 
-One line per `localCommands` entry using its label: `<area>/<gate>` or `dod.commands`. Then `design=<verdict>|not run (<reason>)`, the `delegatedCommands`/`ciOnly` delegation lines when `pushGate` is `ci`, and `fullLocal=<reason> (<matched files>)` when a `fullLocalPaths` match promoted the full gate, or `fullLocal=delegated (<skipped files>)` when `fullLocalSkipPaths` kept them on CI. Add how long the slowest gate took and which gates failed before they passed. Under `FACTORY_JOB` this feeds the `Checks:` line `finish-task` writes.
+One line per `localCommands` entry using its label: `<area>/<gate>` or `dod.commands`. Then `design=<verdict>|not run (<reason>)`, the `delegatedCommands`/`ciOnly` delegation lines when `pushGate` is `ci`, and `fullLocal=<reason> (<matched files>)` when a `fullLocalPaths` match promoted the full gate, or `fullLocal=delegated (<skipped files>)` when `fullLocalSkipPaths` kept them on CI. Add how long the slowest gate took and which gates failed before they passed.
 
 ## 6. Retro
 
 Once the push's PR checks have finished, invoke `session-retro` with those times and
 failures, whether or not a task or `finish-task` is involved. Run it once per piece of work,
-not per push; for a stack of PRs, once at the end. Skip it under `FACTORY_JOB`.
+not per push; for a stack of PRs, once at the end.

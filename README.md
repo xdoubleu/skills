@@ -75,12 +75,10 @@ this repo — see `plugins/skill-authoring/skills/skill-placement-review`.
     `ship-pr` (rebase, push, PR, auto-merge policy (never by default), wait for
     CI in the foreground; a `Stop` hook blocks stopping on pending/red PRs),
     `git-cleanup`, and `session-retro`. Fully config-driven via
-    `.agents/repo.json`; schema in `plugins/config/README.md`. `FACTORY_JOB` mode
-    is retained for when the factory returns; the legacy factory/runner is
-    paused.
+    `.agents/repo.json`; schema in `plugins/config/README.md`. 
 - **product-analysis** — product, board and UX analysis (skills are
   `product-analysis:<skill>`): `refine-task`, `refine-feature`, `board-hygiene`,
-  `factory-retro`, `posthog-ux-discovery`, `mobile-review`, plus `grilling`
+  `posthog-ux-discovery`, `mobile-review`, plus `grilling`
   (vendored, unmodified copy of Matt Pocock's skill, MIT; licence and source
   commit in `plugins/product-analysis/skills/grilling/`). Config keys in
   `plugins/product-analysis/README.md`.

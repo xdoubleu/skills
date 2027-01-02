@@ -32,7 +32,7 @@ GitHub-issue mode. The `.agents/repo.json` schema is in the `config` plugin READ
 - **SessionStart**: `git-cleanup.sh`, and the `capture-context` reminder.
 - **PreToolUse on Bash**: in a repo with `.agents/repo.json`, blocks `git push`
   and `gh pr create` unless `HEAD` carries a valid stamp `dod-mark.sh` writes to
-  `.git/dod-pass`; any new commit invalidates it. It is off under `FACTORY_JOB`.
+  `.git/dod-pass`; any new commit invalidates it.
   `dod-mark.sh` calls `dod-run.sh`, which evaluates config and changed files
   with `dod-plan.sh` into the exact `localCommands` (including promoting
   `dod.commands` when `dod.fullLocalPaths` matches), runs every missing/stale
@@ -52,15 +52,6 @@ and the hooks with
 `opencode plugin add 'github:xdoubleu/skills#main::path:plugins/development'`
 (the package's `opencode/server.js` runs the same hook scripts as
 `hooks/hooks.json`, including the PR guard after a push).
-
-## Factory jobs (when the factory runs)
-
-The legacy factory and runner are paused/removed; this mode is retained for
-when the factory returns and is not active today. When `FACTORY_JOB` is set,
-`finish-task` runs the gates offline, never calls `gh` or the PR wait, and does
-not push: it commits, writes the outcome to `$FACTORY_OUTCOME_PATH` (first line
-= PR title) and ends it with a single `Checks: lint=pass, test=pass, ...` line
-the runner parses.
 
 ## Spikes
 

@@ -1,9 +1,8 @@
 #!/bin/sh
 # Stop hook: block ending a turn while the branch's open PR has pending or
 # failing checks, or merge conflicts. Active only in repos with
-# .agents/repo.json; never in factory jobs or on a stop-hook continuation.
+# .agents/repo.json; never on a stop-hook continuation.
 input=$(cat)
-[ -z "${FACTORY_JOB:-}" ] || exit 0
 [ "$(printf '%s' "$input" | jq -r '.stop_hook_active // false' 2>/dev/null)" = true ] && exit 0
 cwd=$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)
 [ -z "$cwd" ] || cd "$cwd" 2>/dev/null || true

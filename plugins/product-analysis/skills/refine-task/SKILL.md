@@ -9,7 +9,7 @@ Single-task refinement; wraps `product-analysis:grilling`.
 
 ## Config
 
-Load config with `config:repo-config`, required keys: `repoId`, `board.getTask`, `board.updateTask`, `labels.types`, `labels.scopes`, `priorityRule`. Call the board tools by the names under `board.*`; tasks live on the factory board, there is no GitHub-issue mode.
+Load config with `config:repo-config`, required keys: `repoId`, `board.getTask`, `board.updateTask`, `labels.types`, `labels.scopes`, `priorityRule`. Call board tools as `config:repo-config` describes.
 
 1. `board.getTask`; search `board.listTasks` (no filter on repo if a dependency may live elsewhere) for duplicates and dependencies.
 2. Invoke `product-analysis:grilling` on the scope, round by round, until acceptance criteria are concrete. Ask; do not guess.

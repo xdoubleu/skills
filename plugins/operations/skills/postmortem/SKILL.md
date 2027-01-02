@@ -7,9 +7,9 @@ description: Take one production incident (an error-tracker issue, a failing job
 
 ## Config
 
-Load config with `config:repo-config`, required keys: `repoId`, `board.listTasks`, `board.createTask`. A tool key (`board.*`, `ops.tools.*`) is a full MCP tool name or its tail (`get_alerts`, `sentry__search_issues`), matched case-insensitively against the end of a session tool's name; a configured tool missing from the session counts as not configured, so say so and stop.
+Load config with `config:repo-config`, required keys: `repoId`, `board.listTasks`, `board.createTask`. Tool keys follow `config:repo-config`.
 
-Then read the repo's `AGENTS.md`, the `AGENTS.md` of each module in scope, and what they link for this work: the repo's docs, which hold its own tools, paths, thresholds and exceptions. They win on repo facts, this skill on procedure.
+Read repo facts as `config:repo-config` describes.
 
 Root cause plus detection for one incident. This skill reads and files tasks;
 it writes no code. Fixes go through `start-task`/`finish-task`.

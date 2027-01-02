@@ -20,7 +20,7 @@
     },
     {
       "name": "product-analysis",
-      "description": "Product, board and UX analysis: refine-task, refine-feature, board-hygiene, factory-retro, posthog-ux-discovery, mobile-review and the vendored grilling interview (MIT).",
+      "description": "Product, board and UX analysis: refine-task, refine-feature, board-hygiene, posthog-ux-discovery, mobile-review and the vendored grilling interview (MIT).",
       "source": "./plugins/product-analysis",
       "category": "workflow"
     },

@@ -6,5 +6,5 @@ Skills are `operations:<skill>`. Install with
 (`config:repo-config`), `product-analysis` (`product-analysis:refine-task`) and
 `development` (`development:dod` for `red-pr-repair`).
 
-See `operations.md` for the procedure, skills table, `.agents/repo.json` `ops`
-keys this plugin reads, and factory-job notes.
+See `operations.md` for the procedure, skills table and the `.agents/repo.json`
+`ops` keys this plugin reads.

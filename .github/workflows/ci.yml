@@ -43,7 +43,7 @@ jobs:
       - run: ./scripts/smoke.sh opencode
         if: matrix.job == 'smoke-opencode'
 
-  # The one required check: the factory runner and auto-merge wait for it.
+  # The one required check: auto-merge waits for it.
   ci-pass:
     name: ci-pass
     if: always()

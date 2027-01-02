@@ -1,10 +1,8 @@
 # Operations
 
-The operations routine skills of the `operations` plugin, for a repo whose
-tasks live on the factory board. Invoke them manually: the factory is paused,
-so they are not currently scheduled. `prod-pentest` and `red-pr-repair` are
-deferred as scheduled routines until the factory returns. The `FACTORY_JOB`
-mode in these skills applies when the factory runs.
+The operations routine skills of the `operations` plugin, for a repo whose tasks
+live on the factory board. Invoke them manually; scheduled routines are not
+active.
 
 No skill names a repo, app, path or tool: it all comes from `.agents/repo.json`
 (the file the development skills read; these skills add the `ops` block) and
@@ -19,8 +17,8 @@ from the repo's own `AGENTS.md` files and docs.
 | `red-pr-repair` | `ops.redPr.agentBranchPrefix` | Drive red and stuck PRs to green and mergeable; red default branch first. |
 | `prod-pentest` | `ops.pentest.target` | Non-destructive production security checks, one task per finding. |
 
-Board reconciliation, factory retros and product/UX audits live in the
-`product-analysis` plugin.
+Board reconciliation and product/UX audits live in the `product-analysis`
+plugin.
 
 All of them also need `repoId` and the `board.*` tools they call (see the
 `config` plugin README), load them through `config:repo-config`, and file tasks through
@@ -39,11 +37,6 @@ OpenCode: `npx skills add xdoubleu/skills -a opencode --skill <name> …`.
     "logs": "get_logs"
   },
   "sweepQueries": [{ "name": "api 5xx rate", "query": "sum(rate(http_5xx[5m]))", "threshold": 1 }],
-  "gather": { "mcp": [
-    { "route": "/mcp", "calls": [{ "key": "alerts", "tool": "get_alerts" }] },
-    { "route": "/mcp-sentry", "calls": [{ "key": "errors", "tool": "search_issues",
-      "args": { "naturalLanguageQuery": "is:unresolved", "limit": 25 } }] }
-  ] },
   "redPr": { "agentBranchPrefix": "agent/", "commentAuthor": "my-routines-bot" },
   "pentest": { "target": "https://example.com" }
 }
@@ -53,8 +46,7 @@ OpenCode: `npx skills add xdoubleu/skills -a opencode --skill <name> …`.
 |---|---|---|
 | `ops.tools.*` | see table | An MCP tool: the full name or its tail, matched case-insensitively against the end of a session tool's name, so `get_alerts` matches `mcp__board__get_alerts`. Absent from the session counts as not configured. |
 | `ops.sweepQueries[]` | `monitoring-sweep`, optional | `{name, query, threshold}` run through `ops.tools.metrics`. |
-| `ops.gather.mcp[]` | `monitoring-sweep`, optional | `{route, calls: [{key, tool, args?, path?}]}`: what `gather.mjs` calls on each factory proxy route; `path` picks a field of the result before it is shortened. |
-| `ops.redPr.agentBranchPrefix` | `red-pr-repair` | Branch prefix of factory job PRs. `commentAuthor` (optional) marks the routine's own comments. |
+| `ops.redPr.agentBranchPrefix` | `red-pr-repair` | Branch prefix of agent PRs. `commentAuthor` (optional) marks the routine's own comments. |
 | `ops.pentest.target` | `prod-pentest` | The only origin it may probe. |
 
 ## Repo facts
@@ -62,11 +54,3 @@ OpenCode: `npx skills add xdoubleu/skills -a opencode --skill <name> …`.
 The skills say what to do; the repo says where things are: its config keys
 above, and its `AGENTS.md` files and the docs they link. No skill-specific
 files live in the repo.
-
-## Factory jobs (when the factory runs)
-
-In a factory job (`FACTORY_JOB`), GitHub is read through the wardcase
-credential route, `curl -fsS --noproxy '*' "$WARDCASE_PROXY/cred-gh/<path>"`,
-GET only. The routines file tasks there, and never push or open PRs. The
-legacy factory and runner are paused/removed, so this mode is not active
-today.

@@ -9,7 +9,7 @@ Feature-level refinement; wraps `product-analysis:grilling`, then applies `refin
 
 ## Config
 
-Load config with `config:repo-config`, required keys: `repoId`, `board.createTask`, `board.updateTask`, `board.commentTask`, `labels`, `priorityRule`. Call the board tools by the names under `board.*`; tasks live on the factory board, there is no GitHub-issue mode.
+Load config with `config:repo-config`, required keys: `repoId`, `board.createTask`, `board.updateTask`, `board.commentTask`, `labels`, `priorityRule`. Call board tools as `config:repo-config` describes.
 
 1. Invoke `product-analysis:grilling` on the feature: goal, users, non-goals, risks, order of delivery.
 2. Slice it so each task fits one job (one area, one concern; never a migration plus RPCs plus UI together). Each slice is created with `board.createTask` in Backlog with label `epic:<slug>`, a type and scope from the config, and a priority by `priorityRule`.

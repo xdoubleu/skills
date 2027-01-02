@@ -25,7 +25,6 @@ git -c user.email=t@t -c user.name=t commit -q --allow-empty -m two
 expect 2 "git push origin HEAD"
 echo dirty > f && git add f
 if sh "$here/skills/dod/scripts/dod-mark.sh" 2>/dev/null; then echo "FAIL: marked dirty tree" >&2; exit 1; fi
-FACTORY_JOB=1 expect 0 "git push"
 rm -r .agents
 expect 0 "git push"
 # The repo the command targets is checked, not the shell's.

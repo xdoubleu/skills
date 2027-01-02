@@ -1,6 +1,6 @@
 ---
 name: finish-task
-description: Finish a board task — run the configured gates for the changed areas, ship the PR, wait for CI, run the retro, and move the task once merged. Use when a task's code is complete. Reads .agents/repo.json; under FACTORY_JOB runs offline and writes the Checks line.
+description: Finish a board task — run the configured gates for the changed areas, ship the PR, wait for CI, run the retro, and move the task once merged. Use when a task's code is complete. Reads .agents/repo.json.
 ---
 
 # Finish Task
@@ -9,17 +9,13 @@ Generic closing move; wraps `ship-pr` and `session-retro`.
 
 ## Config
 
-Load config with `config:repo-config`, required keys: `board.moveTask` and `board.commentTask`. Call the board tools by the names under `board.*`; tasks live on the factory board, there is no GitHub-issue mode. The invoking prompt or task context must supply the board task's title and id, using whatever id format the card has (a number, `T-123`, a UUID or a slug; never assume a prefix).
+Load config with `config:repo-config`, required keys: `board.moveTask` and `board.commentTask`. Call board tools as `config:repo-config` describes. The invoking prompt or task context must supply the board task's title and id, using whatever id format the card has (a number, `T-123`, a UUID or a slug; never assume a prefix).
 
 ## 1. Gates
 
-Invoke `dod`: its `dod-plan.sh` evaluates `.agents/repo.json` for the changed files and returns the exact `localCommands`. With `dod.pushGate: local` that is every matching area's gates (`lint`, `test`, `coverage`, `build`, `docs`) plus `dod.commands`; with `dod.pushGate: ci` it is the local area gates, plus `dod.commands` when a changed file matches `dod.fullLocalPaths` and not `dod.fullLocalSkipPaths` (CI/workflow/build/tooling/infra config, excluding hosted-runtime-only workflow/CD orchestration); otherwise `dod.commands` and `dod.ciOnly` stay delegated to hosted CI. Report gates that cannot run as `not run`, with the reason. Under `FACTORY_JOB` run `factory.finishCommand` instead when set. Never skip a local gate or call it not-needed.
+Invoke `dod`: its `dod-plan.sh` evaluates `.agents/repo.json` for the changed files and returns the exact `localCommands`. With `dod.pushGate: local` that is every matching area's gates (`lint`, `test`, `coverage`, `build`, `docs`) plus `dod.commands`; with `dod.pushGate: ci` it is the local area gates, plus `dod.commands` when a changed file matches `dod.fullLocalPaths` and not `dod.fullLocalSkipPaths` (CI/workflow/build/tooling/infra config, excluding hosted-runtime-only workflow/CD orchestration); otherwise `dod.commands` and `dod.ciOnly` stay delegated to hosted CI. Report gates that cannot run as `not run`, with the reason. Never skip a local gate or call it not-needed.
 
-## 2. Factory job (`FACTORY_JOB` set)
-
-Offline: no `gh`, no push, no PR wait. Commit locally using the `conventional-commits` skill. Write `$FACTORY_OUTCOME_PATH`: first line the PR title (same Conventional Commits form), then what was done and what is left. The final line is exactly one `Checks: <gate>=<pass|fail|not run>, ...` line (one entry per gate run, no text after it); keep exactly one when rewriting. Stop here.
-
-## 3. Interactive
+## 2. Ship and close (refactor(skills): remove factory job mode and centralize shared guidance)
 
 1. Invoke `ship-pr` (rebase, push, open PR, auto-merge policy). Ensure the PR
    body links the board task on its own line, `Task: <task title> (<task id>)`
@@ -33,5 +29,4 @@ Offline: no `gh`, no push, no PR wait. Commit locally using the `conventional-co
    after merge `board.moveTask` the task to `done` and `board.commentTask` the PR
    link. A PR handed off for review (green and mergeable, not merged) is not
    done: leave the task and worktree in place and report the PR URL for the
-   owner's review. A repo whose factory follows merges itself may move the task
-   for you.
+   owner's review.
