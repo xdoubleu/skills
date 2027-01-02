@@ -100,9 +100,9 @@ In the `~/github/skills` checkout:
    entry, not for content-only edits to an existing one.
 4. Update `README.md`'s plugin list if a plugin was added or its shape
    changed enough that the one-line description there is now wrong.
-5. Commit on a branch with a Conventional Commit message
-   (`<type>[(<scope>)]: <summary>`, e.g. `feat(skills): add ...`), run
-   `make check`, open a PR and watch CI to green;
+5. Commit on a branch using the Conventional Commits format
+   (`development:conventional-commits`), run `make check`, open a PR and
+   watch CI to green;
    `ci-pass` is the required check and nothing auto-merges, so wait for the
    owner's review. Never push directly to `main`.
 

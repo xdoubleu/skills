@@ -19,7 +19,7 @@ You are the orchestrator. You plan, delegate, run gates and decide; you do not w
 3. **Gates.** Run `dod` gates for the changed areas yourself. Fix failures by sending them back to the implementer, not by patching.
 4. **Review.** Spawn read-only reviewers in parallel (`model: opus`, told not to edit): design (as `code-design` describes under Reviewing), test validity (do the tests fail for the right reason, do they assert behaviour), and size and shape (files over the cap, long functions, duplication). Each returns ranked findings with file and line.
 5. **Feed back.** Findings about this slice go to the Sonnet implementer; repeat 3 to 5 until a review pass is clean. Findings about code outside the slice go to `FOLLOWUPS.md`, one line each: file, problem, suggested task title. Add with Edit or Write. Do not fix them here.
-6. Commit the slice with a Conventional Commit message (`<type>[(<scope>)]: <summary>`, e.g. `feat(api): add export flag`; rules in `ship-pr`).
+6. Commit the slice using the `conventional-commits` skill.
 
 ## Before the PR
 

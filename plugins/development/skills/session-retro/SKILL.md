@@ -158,7 +158,7 @@ codebase, not other sessions) for these patterns:
      completely fresh worktree off the default branch and a new tracking
      issue (describing the inefficiency observed and the fix) — not a
      comment tacked onto the original issue.
-   - Make the change with a Conventional Commit message (`<type>[(<scope>)]: <summary>`; rules in `ship-pr`).
+   - Make the change using the `conventional-commits` skill for the commit message.
    - Use this repo's own shipping skill (e.g. `development:ship-pr`) to ship it —
      lint/test/build as applicable, PR opened and referencing the new
      issue, CI watched to green. The repo's auto-merge policy applies

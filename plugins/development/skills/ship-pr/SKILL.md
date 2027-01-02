@@ -23,13 +23,9 @@ behavior local full CI cannot exercise). Hosted CI is otherwise the full gate.
 
 ## Commit messages
 
-Use Conventional Commits everywhere: `<type>[(<scope>)][!]: <summary>`.
-`type` is one of `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`,
-`build`, `ci`, `chore` or `revert`; `scope` is optional (module, app or area,
-e.g. `api`, `web`, `infra`); the summary is imperative, lowercase and has no
-trailing period. Mark a breaking change with `!` before the colon and explain
-it in a `BREAKING CHANGE:` footer. One logical change per commit. Use the same
-form for PR titles, including `gh pr create --fill`.
+Use the `conventional-commits` skill for commit messages and PR titles.
+`gh pr create --fill` takes its title from the commit/PR title, so keep it in
+Conventional Commits form.
 
 ## 1. Rebase on the latest default branch, then open the PR yourself
 

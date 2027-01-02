@@ -284,5 +284,15 @@
       "Should this skill live in the marketplace or in the project?",
       "Run the unit tests"
     ]
+  },
+  "conventional-commits": {
+    "should": [
+      "Write the commit message for this change",
+      "What should the PR title be for this fix?"
+    ],
+    "should_not": [
+      "Show me the git diff",
+      "Write release notes for version 2"
+    ]
   }
 }

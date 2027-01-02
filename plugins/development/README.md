@@ -10,6 +10,7 @@ plugin for `config:repo-config`.
 | `plan` | none | On request: a ~25-line plan in `plan-for-review.md`, then wait. |
 | `implement-work` | `task-worktree`, `code-design`, `dod` | Orchestrates a plan slice by slice: Opus writes failing tests, Sonnet implements, gates, read-only reviewers, `FOLLOWUPS.md`. |
 | `code-design` | none | Design rules for reviews and implementation. |
+| `conventional-commits` | none | Commit message and PR title format (Conventional Commits). |
 | `capture-context` | none | Writes the user's added context and decisions down in the same turn. |
 | `dod` | none | Run every gate for the changed areas plus the repo's extra checks, then stamp `HEAD`; a `PreToolUse` hook blocks `git push` / `gh pr create` without the stamp. |
 | `start-task` | `task-worktree` | Read the task, move it to In progress, fresh worktree, plan. |
